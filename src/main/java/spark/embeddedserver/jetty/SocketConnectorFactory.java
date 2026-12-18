@@ -24,7 +24,6 @@ package spark.embeddedserver.jetty;
 
 import java.util.concurrent.TimeUnit;
 
-import org.eclipse.jetty.http.UriCompliance;
 import org.eclipse.jetty.server.ForwardedRequestCustomizer;
 import org.eclipse.jetty.server.HttpConfiguration;
 import org.eclipse.jetty.server.HttpConnectionFactory;
@@ -119,14 +118,10 @@ public class SocketConnectorFactory {
     private static HttpConnectionFactory createHttpConnectionFactory(boolean trustForwardHeaders, boolean secure) {
         HttpConfiguration httpConfig = new HttpConfiguration();
         httpConfig.setSecureScheme("https");
-        // Encoded path separators (%2F) in path parameters and splats are supported by Spark, as before.
-        httpConfig.setUriCompliance(UriCompliance.DEFAULT.with("SPARK", UriCompliance.Violation.AMBIGUOUS_PATH_SEPARATOR));
         if (secure) {
-            // Required since Jetty 10 for the servlet layer to see TLS information (secure flag, certificates).
-            // The SNI host check is disabled to keep accepting any host name, as previous versions did.
-            SecureRequestCustomizer secureRequestCustomizer = new SecureRequestCustomizer();
-            secureRequestCustomizer.setSniHostCheck(false);
-            httpConfig.addCustomizer(secureRequestCustomizer);
+            // Gives the servlet layer the TLS information (secure flag, certificates) and, as is the Jetty default,
+            // rejects requests whose host does not match the certificate that was served (SNI host check).
+            httpConfig.addCustomizer(new SecureRequestCustomizer());
         }
         if(trustForwardHeaders)
             httpConfig.addCustomizer(new ForwardedRequestCustomizer());

@@ -1,6 +1,5 @@
-[![](https://img.shields.io/travis/perwendel/spark.svg)](https://travis-ci.org/perwendel/spark)
-[![](https://img.shields.io/github/license/perwendel/spark.svg)](./LICENSE)
-[![](https://img.shields.io/maven-central/v/com.sparkjava/spark-core.svg)](http://mvnrepository.com/artifact/com.sparkjava/spark-core)
+[![](https://github.com/instreest/roast-web/actions/workflows/ci.yml/badge.svg)](https://github.com/instreest/roast-web/actions/workflows/ci.yml)
+[![](https://img.shields.io/github/license/instreest/roast-web.svg)](./LICENSE)
 
 Spark - a tiny web framework for Java (roast-web fork: Jakarta Servlet 6.1 / Java 25)
 ==============================================
@@ -18,7 +17,21 @@ Spark - a tiny web framework for Java (roast-web fork: Jakarta Servlet 6.1 / Jav
 >
 > The modifications are listed in [NOTICE](./NOTICE) and are distributed under the same Apache License 2.0;
 > modified files carry a "NOTICE OF MODIFICATION" comment. See [Migrating to this fork](#migrating-to-this-fork)
-> for what changes for applications. The text below is the original Spark README.
+> for what changes for applications.
+>
+> The fork has its own Maven coordinates. It is not published to Maven Central: build and install it locally with
+> `./mvnw install` (the Java packages are still `spark.*`).
+>
+> ```xml
+> <dependency>
+>     <groupId>io.github.instreest</groupId>
+>     <artifactId>roast-web</artifactId>
+>     <version>3.0.0-SNAPSHOT</version>
+> </dependency>
+> ```
+>
+> The text below is the original Spark README; the `com.sparkjava:spark-core` coordinates in it refer to the
+> original project.
 
 **Spark 2.9.4 is out!!**
 ```xml
@@ -84,6 +97,13 @@ Migrating to this fork
 * Custom embedded servers: `spark.embeddedserver.jetty.JettyHandler` is now a Jetty
   `org.eclipse.jetty.ee11.servlet.ServletContextHandler`, and `JettyServerFactory` returns a Jetty 12 `Server`.
 * With Jetty 12, key store and trust store files passed to `secure(...)` must exist when the server starts.
+* Requests whose path contains an encoded slash (`%2F`) are rejected with `400 Bad Request`, as Jakarta Servlet 6
+  requires for ambiguous URIs. Pass such values as query parameters or in the request body instead.
+* HTTPS: requests whose host name does not match the served certificate are rejected with `400 Invalid SNI`
+  (the Jetty default). The certificate has to cover every host name (subject alternative names) the server is
+  reached by.
+* Maven: the coordinates are `io.github.instreest:roast-web` (see above), and `jetty-ee11-webapp` is no longer a
+  transitive dependency; declare it yourself if you use Jetty's `WebAppContext`.
 
 Examples
 ---------

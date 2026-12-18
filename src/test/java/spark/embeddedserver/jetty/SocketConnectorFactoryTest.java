@@ -7,6 +7,8 @@
 package spark.embeddedserver.jetty;
 
 import org.eclipse.jetty.server.ConnectionFactory;
+import org.eclipse.jetty.server.HttpConnectionFactory;
+import org.eclipse.jetty.server.SecureRequestCustomizer;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.ServerConnector;
 import org.eclipse.jetty.server.SslConnectionFactory;
@@ -137,6 +139,12 @@ public class SocketConnectorFactoryTest {
         assertTrue("Should return the Truststore file specified",
                 sslContextFactory.getTrustStorePath().endsWith(truststoreFile));
 
+
+        SecureRequestCustomizer secureRequestCustomizer = serverConnector.getConnectionFactory(HttpConnectionFactory.class)
+            .getHttpConfiguration().getCustomizer(SecureRequestCustomizer.class);
+        assertNotNull("Should have a SecureRequestCustomizer because the connector is secure", secureRequestCustomizer);
+        assertTrue("Should check that the request host matches the served certificate",
+                   secureRequestCustomizer.isSniHostCheck());
     }
 
 }

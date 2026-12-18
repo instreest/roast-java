@@ -350,24 +350,23 @@ public class GenericIntegrationTest {
     }
 
     @Test
-    public void testParamWithEncodedSlash() throws Exception {
+    public void testParamWithEncodedSlash_isRejected() throws Exception {
+        // An encoded path separator (%2F) makes the URI ambiguous: it is rejected, as Jakarta Servlet 6 requires
         String polyglot = "te/st";
         String encoded = URLEncoder.encode(polyglot, "UTF-8");
         UrlResponse response = testUtil.doMethod("GET", "/param/" + encoded, null);
-        Assert.assertEquals(200, response.status);
-        Assert.assertEquals("echo: " + polyglot, response.body);
+        Assert.assertEquals(400, response.status);
     }
 
     @Test
-    public void testSplatWithEncodedSlash() throws Exception {
+    public void testSplatWithEncodedSlash_isRejected() throws Exception {
         String param = "fo/shizzle";
         String encodedParam = URLEncoder.encode(param, "UTF-8");
         String splat = "mah/FRIEND";
         String encodedSplat = URLEncoder.encode(splat, "UTF-8");
         UrlResponse response = testUtil.doMethod("GET",
                                                  "/paramandwild/" + encodedParam + "/stuff/" + encodedSplat, null);
-        Assert.assertEquals(200, response.status);
-        Assert.assertEquals("paramandwild: " + param + splat, response.body);
+        Assert.assertEquals(400, response.status);
     }
 
     @Test

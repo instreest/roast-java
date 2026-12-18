@@ -131,6 +131,9 @@ The changes are distributed under the same Apache License, Version 2.0:
   Jetty WebSocket API.
 * The minimum Java version is now Java 25.
 * Build and test dependencies were updated accordingly (PowerMock was removed).
+* The Maven coordinates were changed from com.sparkjava:spark-core to io.github.instreest:roast-web and the
+  build no longer inherits from org.sonatype.oss:oss-parent.
+* The Travis CI configuration was removed; the build runs on GitHub Actions.
 
 Every modified source file carries a "NOTICE OF MODIFICATION" comment. The original copyright, license and
 attribution notices above and in the source files are retained unchanged.

@@ -21,4 +21,4 @@ jobs:
           java-version: ${{ matrix.java }}
           architecture: x64
           cache: maven
-      - run: ./mvnw test
+      - run: ./mvnw -B verify

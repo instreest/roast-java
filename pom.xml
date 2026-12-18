@@ -2,37 +2,37 @@
   NOTICE OF MODIFICATION:
   This file has been modified from the original Spark source (https://github.com/perwendel/spark)
   by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
-  and Java 25. The original copyright and license notices are retained.
+  and Java 25; the project is built stand-alone under the fork's own Maven coordinates.
+  The original copyright and license notices are retained.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    <parent>
-        <groupId>org.sonatype.oss</groupId>
-        <artifactId>oss-parent</artifactId>
-        <version>7</version>
-    </parent>
-    <groupId>com.sparkjava</groupId>
-    <artifactId>spark-core</artifactId>
+    <!-- Coordinates of the fork: "com.sparkjava" is the namespace of the original project and is not used. -->
+    <groupId>io.github.instreest</groupId>
+    <artifactId>roast-web</artifactId>
     <packaging>bundle</packaging>
-    <version>2.9.4-SNAPSHOT</version>
-    <name>Spark</name>
-    <description>A micro framework for creating web applications in Kotlin and Java with minimal effort (Jakarta Servlet 6.1 / Jetty 12 / Java 25)</description>
-    <url>http://www.sparkjava.com</url>
+    <version>3.0.0-SNAPSHOT</version>
+    <name>roast-web</name>
+    <description>A micro framework for creating web applications in Kotlin and Java with minimal effort. Fork of Spark (com.sparkjava:spark-core) for Jakarta Servlet 6.1 / Jetty 12 / Java 25</description>
+    <url>https://github.com/instreest/roast-web</url>
+    <inceptionYear>2011</inceptionYear>
     <licenses>
         <license>
-            <name>The Apache Software License, Version 2.0</name>
-            <url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
             <distribution>repo</distribution>
         </license>
     </licenses>
     <scm>
-        <connection>scm:git:git@github.com:perwendel/spark.git</connection>
-        <developerConnection>scm:git:git@github.com:perwendel/spark.git</developerConnection>
-        <url>scm:git:git@github.com:perwendel/spark.git</url>
+        <connection>scm:git:https://github.com/instreest/roast-web.git</connection>
+        <developerConnection>scm:git:git@github.com:instreest/roast-web.git</developerConnection>
+        <url>https://github.com/instreest/roast-web</url>
     </scm>
-    <developers>
-    </developers>
+    <issueManagement>
+        <system>GitHub</system>
+        <url>https://github.com/instreest/roast-web/issues</url>
+    </issueManagement>
 
     <properties>
         <java.version>25</java.version>
@@ -40,7 +40,9 @@
         <jetty.version>12.1.16</jetty.version>
         <jakarta.servlet.version>6.1.0</jakarta.servlet.version>
         <slf4j.version>2.0.17</slf4j.version>
+        <maven.version>3.9.0</maven.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <mockito.version>5.25.0</mockito.version>
     </properties>
 
@@ -80,15 +82,17 @@
         </dependency>
 
         <dependency>
-            <groupId>org.eclipse.jetty.ee11</groupId>
-            <artifactId>jetty-ee11-webapp</artifactId>
-            <version>${jetty.version}</version>
-        </dependency>
-
-        <dependency>
             <groupId>org.eclipse.jetty.ee11.websocket</groupId>
             <artifactId>jetty-ee11-websocket-jetty-server</artifactId>
             <version>${jetty.version}</version>
+        </dependency>
+
+        <!-- Only used to test the deployment as a web application (spark.servlet.SparkFilter) -->
+        <dependency>
+            <groupId>org.eclipse.jetty.ee11</groupId>
+            <artifactId>jetty-ee11-webapp</artifactId>
+            <version>${jetty.version}</version>
+            <scope>test</scope>
         </dependency>
 
         <!-- JUNIT DEPENDENCY FOR TESTING -->
@@ -149,6 +153,37 @@
             </resource>
         </resources>
 
+        <!-- Versions of the plugins of the default lifecycle, so that builds are reproducible -->
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-clean-plugin</artifactId>
+                    <version>3.5.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-resources-plugin</artifactId>
+                    <version>3.5.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-install-plugin</artifactId>
+                    <version>3.2.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-deploy-plugin</artifactId>
+                    <version>3.2.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-source-plugin</artifactId>
+                    <version>3.4.0</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
@@ -165,12 +200,15 @@
                 <version>3.6.2</version>
                 <executions>
                     <execution>
-                        <id>enforce-java</id>
+                        <id>enforce-build-environment</id>
                         <goals>
                             <goal>enforce</goal>
                         </goals>
                         <configuration>
                             <rules>
+                                <requireMavenVersion>
+                                    <version>[${maven.version},)</version>
+                                </requireMavenVersion>
                                 <requireJavaVersion>
                                     <version>[${java.version},)</version>
                                 </requireJavaVersion>
@@ -196,6 +234,7 @@
                 <version>3.12.0</version>
                 <configuration>
                     <failOnError>false</failOnError>
+                    <doclint>none</doclint>
                 </configuration>
             </plugin>
             <plugin>
@@ -206,4 +245,39 @@
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <!-- mvn -Prelease package: additionally builds the sources and javadoc jars -->
+        <profile>
+            <id>release</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-source-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>attach-sources</id>
+                                <goals>
+                                    <goal>jar-no-fork</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-javadoc-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>attach-javadocs</id>
+                                <goals>
+                                    <goal>jar</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

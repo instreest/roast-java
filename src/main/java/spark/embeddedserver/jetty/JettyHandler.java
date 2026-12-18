@@ -59,10 +59,6 @@ public class JettyHandler extends ServletContextHandler {
         super("/", ServletContextHandler.SESSIONS);
         this.filter = filter;
 
-        // Spark matches routes against the raw request URI, so URIs with encoded separators (e.g. %2F) that are
-        // let through by the connector must not be rejected by the servlet layer.
-        getServletHandler().setDecodeAmbiguousURIs(true);
-
         // Spark writes the response body itself: the content type set by the application is sent as it is, no
         // charset is to be inferred from it by Jetty (e.g. "text/plain" would become "text/plain;charset=iso-8859-1").
         getMimeTypes().setFrom(new NoInferredCharsetMimeTypes());
