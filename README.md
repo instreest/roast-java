@@ -105,6 +105,17 @@ Migrating to this fork
 * Maven: the coordinates are `io.github.instreest:roast-web` (see above), and `jetty-ee11-webapp` is no longer a
   transitive dependency; declare it yourself if you use Jetty's `WebAppContext`.
 
+Releasing this fork
+-------------------
+
+Releases go to Maven Central through the Sonatype Central Portal. With a Portal user token stored as server `central`
+in `~/.m2/settings.xml`, a GPG key whose public key is on a key server, and a non-SNAPSHOT version in `pom.xml`:
+
+    ./mvnw -Prelease deploy
+
+This builds the sources and javadoc jars, signs everything and uploads it for validation. Nothing is published by the
+build: publish the validated deployment by hand in the Central Portal. A published version can not be changed or removed.
+
 Examples
 ---------
 

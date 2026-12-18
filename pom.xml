@@ -29,6 +29,13 @@
         <developerConnection>scm:git:git@github.com:instreest/roast-web.git</developerConnection>
         <url>https://github.com/instreest/roast-web</url>
     </scm>
+    <developers>
+        <developer>
+            <id>instreest</id>
+            <name>instreest</name>
+            <url>https://github.com/instreest</url>
+        </developer>
+    </developers>
     <issueManagement>
         <system>GitHub</system>
         <url>https://github.com/instreest/roast-web/issues</url>
@@ -151,6 +158,16 @@
                     <exclude>**/*.java</exclude>
                 </excludes>
             </resource>
+            <!-- The Apache License 2.0 requires the license and the notices to be distributed with the work -->
+            <resource>
+                <filtering>false</filtering>
+                <directory>${project.basedir}</directory>
+                <includes>
+                    <include>LICENSE</include>
+                    <include>NOTICE</include>
+                </includes>
+                <targetPath>META-INF</targetPath>
+            </resource>
         </resources>
 
         <!-- Versions of the plugins of the default lifecycle, so that builds are reproducible -->
@@ -180,6 +197,11 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-source-plugin</artifactId>
                     <version>3.4.0</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-gpg-plugin</artifactId>
+                    <version>3.2.8</version>
                 </plugin>
             </plugins>
         </pluginManagement>
@@ -247,7 +269,14 @@
     </build>
 
     <profiles>
-        <!-- mvn -Prelease package: additionally builds the sources and javadoc jars -->
+        <!--
+          Release to Maven Central (Sonatype Central Portal):
+            ./mvnw -Prelease deploy
+          builds the sources and javadoc jars, signs all artifacts with GPG and uploads them for validation.
+          Nothing is published by the build: the deployment is published by hand in the Central Portal
+          (autoPublish is off). The Portal user token is read from the server "central" in ~/.m2/settings.xml.
+          "./mvnw -Prelease -Dgpg.skip verify" builds the same artifacts without signing them.
+        -->
         <profile>
             <id>release</id>
             <build>
@@ -275,6 +304,29 @@
                                 </goals>
                             </execution>
                         </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-gpg-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>sign-artifacts</id>
+                                <phase>verify</phase>
+                                <goals>
+                                    <goal>sign</goal>
+                                </goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.sonatype.central</groupId>
+                        <artifactId>central-publishing-maven-plugin</artifactId>
+                        <version>0.12.0</version>
+                        <extensions>true</extensions>
+                        <configuration>
+                            <publishingServerId>central</publishingServerId>
+                            <autoPublish>false</autoPublish>
+                        </configuration>
                     </plugin>
                 </plugins>
             </build>
