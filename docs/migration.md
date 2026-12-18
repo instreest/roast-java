@@ -1,0 +1,33 @@
+Migrating from Spark to roast-web
+=================================
+
+roast-web is a fork of [Spark](https://github.com/perwendel/spark) 2.9.4. The API (`spark.*` packages) is the same, the
+platform is not:
+
+| | Spark 2.9.4 | roast-web |
+|---|---|---|
+| Servlet API | Java Servlet 3.1 (`javax.servlet`) | Jakarta Servlet 6.1 (`jakarta.servlet`, Jakarta EE 11) |
+| Embedded server | Jetty 9.4 | Jetty 12.1 (EE11) |
+| Java | 8+ | 25+ |
+| Maven coordinates | `com.sparkjava:spark-core` | `io.github.instreest:roast-web` |
+
+What changes for an application
+-------------------------------
+
+* Java 25 or newer is required, to build and to run.
+* Replace `javax.servlet.*` imports with `jakarta.servlet.*` (e.g. when using `request.raw()`, `response.raw()` or
+  `MultipartConfigElement`). When deploying to an external container with `spark.servlet.SparkFilter`, the container
+  has to support Jakarta Servlet 6.1 (e.g. Jetty 12.1 EE11, Tomcat 11).
+* WebSocket handlers use the Jetty 12 WebSocket API: `@OnWebSocketConnect` is now `@OnWebSocketOpen`,
+  `WebSocketListener`/`WebSocketAdapter` are now `Session.Listener`/`Session.Listener.Abstract`, and messages are sent
+  with `session.sendText(text, Callback.NOOP)` instead of `session.getRemote().sendString(text)`.
+* Custom embedded servers: `spark.embeddedserver.jetty.JettyHandler` is now a Jetty
+  `org.eclipse.jetty.ee11.servlet.ServletContextHandler`, and `JettyServerFactory` returns a Jetty 12 `Server`.
+* With Jetty 12, key store and trust store files passed to `secure(...)` must exist when the server starts.
+* Requests whose path contains an encoded slash (`%2F`) are rejected with `400 Bad Request`, as Jakarta Servlet 6
+  requires for ambiguous URIs. Pass such values as query parameters or in the request body instead.
+* HTTPS: requests whose host name does not match the served certificate are rejected with `400 Invalid SNI`
+  (the Jetty default). The certificate has to cover every host name (subject alternative names) the server is
+  reached by.
+* Maven: the coordinates are `io.github.instreest:roast-web` (see the [README](../README.md)), and `jetty-ee11-webapp` is no longer a
+  transitive dependency; declare it yourself if you use Jetty's `WebAppContext`.

@@ -1,65 +1,31 @@
 [![](https://github.com/instreest/roast-web/actions/workflows/ci.yml/badge.svg)](https://github.com/instreest/roast-web/actions/workflows/ci.yml)
 [![](https://img.shields.io/github/license/instreest/roast-web.svg)](./LICENSE)
 
-Spark - a tiny web framework for Java (roast-web fork: Jakarta Servlet 6.1 / Java 25)
+roast-web - a tiny web framework for Java 25
 ==============================================
 
-> **About this fork**
->
-> This repository is a fork of [Spark](https://github.com/perwendel/spark) (Copyright 2011-2015 Per Wendel,
-> [Apache License 2.0](./LICENSE)). It has been modified to run on current platforms:
->
-> | | Original Spark 2.9.4 | This fork |
-> |---|---|---|
-> | Servlet API | Java Servlet 3.1 (`javax.servlet`) | Jakarta Servlet 6.1 (`jakarta.servlet`, Jakarta EE 11) |
-> | Embedded server | Jetty 9.4 | Jetty 12.1 (EE11) |
-> | Java | 8+ | 25+ |
->
-> The modifications are listed in [NOTICE](./NOTICE) and are distributed under the same Apache License 2.0;
-> modified files carry a "NOTICE OF MODIFICATION" comment. See [Migrating to this fork](#migrating-to-this-fork)
-> for what changes for applications.
->
-> The fork has its own Maven coordinates. It is not published to Maven Central: build and install it locally with
-> `./mvnw install` (the Java packages are still `spark.*`).
->
-> ```xml
-> <dependency>
->     <groupId>io.github.instreest</groupId>
->     <artifactId>roast-web</artifactId>
->     <version>3.0.0-SNAPSHOT</version>
-> </dependency>
-> ```
->
-> The text below is the original Spark README; the `com.sparkjava:spark-core` coordinates in it refer to the
-> original project.
+roast-web is a fork of [Spark](https://github.com/perwendel/spark) for Jakarta Servlet 6.1, Jetty 12 and Java 25.
 
-**Spark 2.9.4 is out!!**
-```xml
-<dependency>
-    <groupId>com.sparkjava</groupId>
-    <artifactId>spark-core</artifactId>
-    <version>2.9.4</version>
-</dependency>
-```
+The API is the one of Spark, so the Spark documentation applies: http://sparkjava.com/documentation
 
-Sponsor the project here https://github.com/sponsors/perwendel
-
-For documentation please go to: http://sparkjava.com/documentation
-
-For usage questions, please use [stack overflow with the “spark-java” tag](http://stackoverflow.com/questions/tagged/spark-java) 
-
-Javadoc: http://javadoc.io/doc/com.sparkjava/spark-core
-
-When committing to the project please use Spark format configured in https://github.com/perwendel/spark/blob/master/config/spark_formatter_intellij.xml
+Coming from Spark? See [Migrating from Spark to roast-web](./docs/migration.md).
 
 Getting started
 ---------------
 
+roast-web needs Java 25 or newer. It is not on Maven Central yet, so install it into your local Maven repository first:
+
+    git clone https://github.com/instreest/roast-web.git
+    cd roast-web
+    ./mvnw install
+
+Add it to your project:
+
 ```xml
 <dependency>
-    <groupId>com.sparkjava</groupId>
-    <artifactId>spark-core</artifactId>
-    <version>2.9.4</version>
+    <groupId>io.github.instreest</groupId>
+    <artifactId>roast-web</artifactId>
+    <version>3.0.0-SNAPSHOT</version>
 </dependency>
 ```
 
@@ -78,43 +44,13 @@ View at: http://localhost:4567/hello
 
 Check out and try the examples in the source code.
 You can also check out the javadoc. After getting the source from
-[github](https://github.com/perwendel/spark) run: 
+[github](https://github.com/instreest/roast-web) run:
 
-    mvn javadoc:javadoc
+    ./mvnw javadoc:javadoc
 
-The result is put in /target/site/apidocs
+The result is put in /target/reports/apidocs
 
-Migrating to this fork
-----------------------
-
-* Java 25 or newer is required, to build and to run.
-* Replace `javax.servlet.*` imports with `jakarta.servlet.*` (e.g. when using `request.raw()`, `response.raw()` or
-  `MultipartConfigElement`). When deploying to an external container with `spark.servlet.SparkFilter`, the container
-  has to support Jakarta Servlet 6.1 (e.g. Jetty 12.1 EE11, Tomcat 11).
-* WebSocket handlers use the Jetty 12 WebSocket API: `@OnWebSocketConnect` is now `@OnWebSocketOpen`,
-  `WebSocketListener`/`WebSocketAdapter` are now `Session.Listener`/`Session.Listener.Abstract`, and messages are sent
-  with `session.sendText(text, Callback.NOOP)` instead of `session.getRemote().sendString(text)`.
-* Custom embedded servers: `spark.embeddedserver.jetty.JettyHandler` is now a Jetty
-  `org.eclipse.jetty.ee11.servlet.ServletContextHandler`, and `JettyServerFactory` returns a Jetty 12 `Server`.
-* With Jetty 12, key store and trust store files passed to `secure(...)` must exist when the server starts.
-* Requests whose path contains an encoded slash (`%2F`) are rejected with `400 Bad Request`, as Jakarta Servlet 6
-  requires for ambiguous URIs. Pass such values as query parameters or in the request body instead.
-* HTTPS: requests whose host name does not match the served certificate are rejected with `400 Invalid SNI`
-  (the Jetty default). The certificate has to cover every host name (subject alternative names) the server is
-  reached by.
-* Maven: the coordinates are `io.github.instreest:roast-web` (see above), and `jetty-ee11-webapp` is no longer a
-  transitive dependency; declare it yourself if you use Jetty's `WebAppContext`.
-
-Releasing this fork
--------------------
-
-Releases go to Maven Central through the Sonatype Central Portal. With a Portal user token stored as server `central`
-in `~/.m2/settings.xml`, a GPG key whose public key is on a key server, and a non-SNAPSHOT version in `pom.xml`:
-
-    ./mvnw -Prelease deploy
-
-This builds the sources and javadoc jars, signs everything and uploads it for validation. Nothing is published by the
-build: publish the validated deployment by hand in the Central Portal. A published version can not be changed or removed.
+When committing to the project please use the Spark format configured in [config/spark_formatter_intellij.xml](./config/spark_formatter_intellij.xml)
 
 Examples
 ---------
@@ -510,6 +446,10 @@ public class TransformerExample {
 }
 ```
 
-Debugging
-------------------
-See [Spark-debug-tools](https://github.com/perwendel/spark-debug-tools) as a separate module.
+License
+-------
+
+roast-web is licensed under the [Apache License, Version 2.0](./LICENSE).
+
+It is a modified version of [Spark](https://github.com/perwendel/spark), Copyright 2011-2015 Per Wendel. The changes
+made by this fork are listed in [NOTICE](./NOTICE).
