@@ -1,3 +1,9 @@
+/*
+ * NOTICE OF MODIFICATION:
+ * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
+ * by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
+ * and Java 25. The original copyright and license notices are retained.
+ */
 package spark.embeddedserver.jetty;
 
 import org.eclipse.jetty.server.ConnectionFactory;
@@ -6,11 +12,7 @@ import org.eclipse.jetty.server.ServerConnector;
 import org.eclipse.jetty.server.SslConnectionFactory;
 import org.eclipse.jetty.util.ssl.SslContextFactory;
 import org.junit.Test;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.reflect.Whitebox;
 import spark.ssl.SslStores;
-
-import java.util.Map;
 
 import static org.junit.Assert.*;
 
@@ -50,9 +52,9 @@ public class SocketConnectorFactoryTest {
         Server server = new Server();
         ServerConnector serverConnector = SocketConnectorFactory.createSocketConnector(server, "localhost", 8888, true);
 
-        String internalHost = Whitebox.getInternalState(serverConnector, "_host");
-        int internalPort = Whitebox.getInternalState(serverConnector, "_port");
-        Server internalServerConnector = Whitebox.getInternalState(serverConnector, "_server");
+        String internalHost = serverConnector.getHost();
+        int internalPort = serverConnector.getPort();
+        Server internalServerConnector = serverConnector.getServer();
 
         assertEquals("Server Connector Host should be set to the specified server", host, internalHost);
         assertEquals("Server Connector Port should be set to the specified port", port, internalPort);
@@ -98,42 +100,42 @@ public class SocketConnectorFactoryTest {
 
 
     @Test
-    @PrepareForTest({ServerConnector.class})
     public void testCreateSecureSocketConnector() throws  Exception {
 
         final String host = "localhost";
         final int port = 8888;
 
-        final String keystoreFile = "keystoreFile.jks";
+        // Jetty 12 requires the key/trust store files to exist
+        final String keystoreFile = "keystore.jks";
         final String keystorePassword = "keystorePassword";
-        final String truststoreFile = "truststoreFile.jks";
+        final String truststoreFile = "keystore.jks";
         final String trustStorePassword = "trustStorePassword";
 
-        SslStores sslStores = SslStores.create(keystoreFile, keystorePassword, truststoreFile, trustStorePassword);
+        SslStores sslStores = SslStores.create("./src/test/resources/" + keystoreFile, keystorePassword,
+                                               "./src/test/resources/" + truststoreFile, trustStorePassword);
 
         Server server = new Server();
 
         ServerConnector serverConnector = SocketConnectorFactory.createSecureSocketConnector(server, host, port, sslStores, true);
 
-        String internalHost = Whitebox.getInternalState(serverConnector, "_host");
-        int internalPort = Whitebox.getInternalState(serverConnector, "_port");
+        String internalHost = serverConnector.getHost();
+        int internalPort = serverConnector.getPort();
 
         assertEquals("Server Connector Host should be set to the specified server", host, internalHost);
         assertEquals("Server Connector Port should be set to the specified port", port, internalPort);
 
-        Map<String, ConnectionFactory> factories = Whitebox.getInternalState(serverConnector, "_factories");
+        ConnectionFactory sslFactory = serverConnector.getConnectionFactory("ssl");
 
-        assertTrue("Should return true because factory for SSL should have been set",
-                factories.containsKey("ssl") && factories.get("ssl") != null);
+        assertTrue("Should return true because factory for SSL should have been set", sslFactory != null);
 
-        SslConnectionFactory sslConnectionFactory = (SslConnectionFactory) factories.get("ssl");
+        SslConnectionFactory sslConnectionFactory = (SslConnectionFactory) sslFactory;
         SslContextFactory sslContextFactory = sslConnectionFactory.getSslContextFactory();
 
-        assertEquals("Should return the Keystore file specified", keystoreFile,
-                sslContextFactory.getKeyStoreResource().getFile().getName());
+        assertTrue("Should return the Keystore file specified",
+                sslContextFactory.getKeyStorePath().endsWith(keystoreFile));
 
-        assertEquals("Should return the Truststore file specified", truststoreFile,
-                sslContextFactory.getTrustStoreResource().getFile().getName());
+        assertTrue("Should return the Truststore file specified",
+                sslContextFactory.getTrustStorePath().endsWith(truststoreFile));
 
     }
 

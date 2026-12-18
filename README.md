@@ -2,8 +2,23 @@
 [![](https://img.shields.io/github/license/perwendel/spark.svg)](./LICENSE)
 [![](https://img.shields.io/maven-central/v/com.sparkjava/spark-core.svg)](http://mvnrepository.com/artifact/com.sparkjava/spark-core)
 
-Spark - a tiny web framework for Java 8
+Spark - a tiny web framework for Java (roast-web fork: Jakarta Servlet 6.1 / Java 25)
 ==============================================
+
+> **About this fork**
+>
+> This repository is a fork of [Spark](https://github.com/perwendel/spark) (Copyright 2011-2015 Per Wendel,
+> [Apache License 2.0](./LICENSE)). It has been modified to run on current platforms:
+>
+> | | Original Spark 2.9.4 | This fork |
+> |---|---|---|
+> | Servlet API | Java Servlet 3.1 (`javax.servlet`) | Jakarta Servlet 6.1 (`jakarta.servlet`, Jakarta EE 11) |
+> | Embedded server | Jetty 9.4 | Jetty 12.1 (EE11) |
+> | Java | 8+ | 25+ |
+>
+> The modifications are listed in [NOTICE](./NOTICE) and are distributed under the same Apache License 2.0;
+> modified files carry a "NOTICE OF MODIFICATION" comment. See [Migrating to this fork](#migrating-to-this-fork)
+> for what changes for applications. The text below is the original Spark README.
 
 **Spark 2.9.4 is out!!**
 ```xml
@@ -55,6 +70,20 @@ You can also check out the javadoc. After getting the source from
     mvn javadoc:javadoc
 
 The result is put in /target/site/apidocs
+
+Migrating to this fork
+----------------------
+
+* Java 25 or newer is required, to build and to run.
+* Replace `javax.servlet.*` imports with `jakarta.servlet.*` (e.g. when using `request.raw()`, `response.raw()` or
+  `MultipartConfigElement`). When deploying to an external container with `spark.servlet.SparkFilter`, the container
+  has to support Jakarta Servlet 6.1 (e.g. Jetty 12.1 EE11, Tomcat 11).
+* WebSocket handlers use the Jetty 12 WebSocket API: `@OnWebSocketConnect` is now `@OnWebSocketOpen`,
+  `WebSocketListener`/`WebSocketAdapter` are now `Session.Listener`/`Session.Listener.Abstract`, and messages are sent
+  with `session.sendText(text, Callback.NOOP)` instead of `session.getRemote().sendString(text)`.
+* Custom embedded servers: `spark.embeddedserver.jetty.JettyHandler` is now a Jetty
+  `org.eclipse.jetty.ee11.servlet.ServletContextHandler`, and `JettyServerFactory` returns a Jetty 12 `Server`.
+* With Jetty 12, key store and trust store files passed to `secure(...)` must exist when the server starts.
 
 Examples
 ---------

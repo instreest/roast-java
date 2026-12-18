@@ -1,3 +1,9 @@
+/*
+ * NOTICE OF MODIFICATION:
+ * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
+ * by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
+ * and Java 25. The original copyright and license notices are retained.
+ */
 package spark.embeddedserver.jetty.websocket;
 
 import static java.util.Objects.requireNonNull;
@@ -14,8 +20,8 @@ public class WebSocketHandlerClassWrapper implements WebSocketHandlerWrapper {
     @Override
     public Object getHandler() {
         try {
-            return handlerClass.newInstance();
-        } catch (InstantiationException | IllegalAccessException ex) {
+            return handlerClass.getDeclaredConstructor().newInstance();
+        } catch (ReflectiveOperationException ex) {
             throw new RuntimeException("Could not instantiate websocket handler", ex);
         }
     }

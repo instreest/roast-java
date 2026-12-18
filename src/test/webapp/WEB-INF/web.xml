@@ -1,8 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<web-app version="3.1"
-         xmlns="http://xmlns.jcp.org/xml/ns/javaee"
+<!--
+  NOTICE OF MODIFICATION:
+  This file has been modified from the original Spark source (https://github.com/perwendel/spark)
+  by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
+  and Java 25. The original copyright and license notices are retained.
+-->
+<web-app version="6.1"
+         xmlns="https://jakarta.ee/xml/ns/jakartaee"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/javaee http://xmlns.jcp.org/xml/ns/javaee/web-app_3_1.xsd">
+         xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd">
     <display-name>Archetype Created Web Application</display-name>
     <filter>
         <filter-name>SparkFilter</filter-name>

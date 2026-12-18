@@ -14,13 +14,20 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * NOTICE OF MODIFICATION:
+ * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
+ * by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
+ * and Java 25. The original copyright and license notices are retained.
+ */
 package spark.examples.websocket;
 
 import java.io.IOException;
 
+import org.eclipse.jetty.websocket.api.Callback;
 import org.eclipse.jetty.websocket.api.Session;
 import org.eclipse.jetty.websocket.api.annotations.OnWebSocketClose;
-import org.eclipse.jetty.websocket.api.annotations.OnWebSocketConnect;
+import org.eclipse.jetty.websocket.api.annotations.OnWebSocketOpen;
 import org.eclipse.jetty.websocket.api.annotations.OnWebSocketMessage;
 import org.eclipse.jetty.websocket.api.annotations.WebSocket;
 
@@ -28,7 +35,7 @@ import org.eclipse.jetty.websocket.api.annotations.WebSocket;
 public class EchoWebSocket {
     private Session session;
 
-    @OnWebSocketConnect
+    @OnWebSocketOpen
     public void connected(Session session) {
         this.session = session;
     }
@@ -41,6 +48,6 @@ public class EchoWebSocket {
     @OnWebSocketMessage
     public void message(String message) throws IOException {
         System.out.println("Got: " + message);
-        session.getRemote().sendString(message);
+        session.sendText(message, Callback.NOOP);
     }
 }

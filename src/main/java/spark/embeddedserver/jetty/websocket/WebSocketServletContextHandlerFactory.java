@@ -14,16 +14,27 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * NOTICE OF MODIFICATION:
+ * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
+ * by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
+ * and Java 25. The original copyright and license notices are retained.
+ */
 package spark.embeddedserver.jetty.websocket;
 
+import java.time.Duration;
+import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
-import org.eclipse.jetty.http.pathmap.ServletPathSpec;
-import org.eclipse.jetty.servlet.ServletContextHandler;
-import org.eclipse.jetty.websocket.server.NativeWebSocketConfiguration;
-import org.eclipse.jetty.websocket.server.WebSocketUpgradeFilter;
-import org.eclipse.jetty.websocket.servlet.WebSocketCreator;
+import jakarta.servlet.DispatcherType;
+
+import org.eclipse.jetty.ee11.servlet.FilterHolder;
+import org.eclipse.jetty.ee11.servlet.ServletContextHandler;
+import org.eclipse.jetty.ee11.websocket.server.JettyWebSocketCreator;
+import org.eclipse.jetty.ee11.websocket.server.config.JettyWebSocketServletContainerInitializer;
+import org.eclipse.jetty.ee11.websocket.servlet.WebSocketUpgradeFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -46,19 +57,9 @@ public class WebSocketServletContextHandlerFactory {
         ServletContextHandler webSocketServletContextHandler = null;
         if (webSocketHandlers != null) {
             try {
-                webSocketServletContextHandler = new ServletContextHandler(null, "/", true, false);
-                WebSocketUpgradeFilter webSocketUpgradeFilter = WebSocketUpgradeFilter.configureContext(webSocketServletContextHandler);
-                if (webSocketIdleTimeoutMillis.isPresent()) {
-                    webSocketUpgradeFilter.getFactory().getPolicy().setIdleTimeout(webSocketIdleTimeoutMillis.get());
-                }
-                // Since we are configuring WebSockets before the ServletContextHandler and WebSocketUpgradeFilter is
-                // even initialized / started, then we have to pre-populate the configuration that will eventually
-                // be used by Jetty's WebSocketUpgradeFilter.
-                NativeWebSocketConfiguration webSocketConfiguration = (NativeWebSocketConfiguration) webSocketServletContextHandler
-                    .getServletContext().getAttribute(NativeWebSocketConfiguration.class.getName());
-                for (String path : webSocketHandlers.keySet()) {
-                    WebSocketCreator webSocketCreator = WebSocketCreatorFactory.create(webSocketHandlers.get(path));
-                    webSocketConfiguration.addMapping(new ServletPathSpec(path), webSocketCreator);
+                webSocketServletContextHandler = new ServletContextHandler("/", ServletContextHandler.SESSIONS);
+                if (!configure(webSocketServletContextHandler, webSocketHandlers, webSocketIdleTimeoutMillis)) {
+                    webSocketServletContextHandler = null;
                 }
             } catch (Exception ex) {
                 logger.error("creation of websocket context handler failed.", ex);
@@ -66,6 +67,48 @@ public class WebSocketServletContextHandlerFactory {
             }
         }
         return webSocketServletContextHandler;
+    }
+
+    /**
+     * Configures web sockets on an existing (not yet started) servlet context handler. The WebSocket upgrade filter
+     * is appended to the filters that are already registered on the context.
+     *
+     * @param servletContextHandler      the servlet context handler to add the web sockets to
+     * @param webSocketHandlers          webSocketHandlers
+     * @param webSocketIdleTimeoutMillis webSocketIdleTimeoutMillis
+     * @return true if the web sockets were configured, false if there was nothing to configure or it failed.
+     */
+    public static boolean configure(ServletContextHandler servletContextHandler,
+                                    Map<String, WebSocketHandlerWrapper> webSocketHandlers,
+                                    Optional<Long> webSocketIdleTimeoutMillis) {
+        if (servletContextHandler == null || webSocketHandlers == null) {
+            return false;
+        }
+        try {
+            // Resolve the creators up front so that configuration problems are reported here and not on start.
+            Map<String, JettyWebSocketCreator> creators = new LinkedHashMap<>();
+            for (Map.Entry<String, WebSocketHandlerWrapper> entry : webSocketHandlers.entrySet()) {
+                creators.put(entry.getKey(), WebSocketCreatorFactory.create(entry.getValue()));
+            }
+
+            // Register the upgrade filter explicitly: Jetty would otherwise put it in front of all other filters.
+            // It is found by Jetty through its name.
+            FilterHolder upgradeFilter = new FilterHolder(WebSocketUpgradeFilter.class);
+            upgradeFilter.setName(WebSocketUpgradeFilter.class.getName());
+            upgradeFilter.setAsyncSupported(true);
+            servletContextHandler.addFilter(upgradeFilter, "/*", EnumSet.of(DispatcherType.REQUEST));
+
+            JettyWebSocketServletContainerInitializer.configure(servletContextHandler, (servletContext, container) -> {
+                if (webSocketIdleTimeoutMillis != null && webSocketIdleTimeoutMillis.isPresent()) {
+                    container.setIdleTimeout(Duration.ofMillis(webSocketIdleTimeoutMillis.get()));
+                }
+                creators.forEach(container::addMapping);
+            });
+            return true;
+        } catch (Exception ex) {
+            logger.error("configuration of websocket context handler failed.", ex);
+            return false;
+        }
     }
 
 }
