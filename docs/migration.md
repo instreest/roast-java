@@ -8,13 +8,13 @@ platform is not:
 |---|---|---|
 | Servlet API | Java Servlet 3.1 (`javax.servlet`) | Jakarta Servlet 6.1 (`jakarta.servlet`, Jakarta EE 11) |
 | Embedded server | Jetty 9.4 | Jetty 12.1 (EE11) |
-| Java | 8+ | 25+ |
+| Java | 8+ | 17+ |
 | Maven coordinates | `com.sparkjava:spark-core` | `io.github.instreest:roast-web` |
 
 What changes for an application
 -------------------------------
 
-* Java 25 or newer is required, to build and to run.
+* Java 17 or newer is required, to build and to run.
 * Replace `javax.servlet.*` imports with `jakarta.servlet.*` (e.g. when using `request.raw()`, `response.raw()` or
   `MultipartConfigElement`). When deploying to an external container with `spark.servlet.SparkFilter`, the container
   has to support Jakarta Servlet 6.1 (e.g. Jetty 12.1 EE11, Tomcat 11).
