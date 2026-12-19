@@ -96,6 +96,7 @@ public final class Service extends Routable {
     };
 
     private boolean trustForwardHeaders = true;
+    private boolean virtualThreads = true;
 
     /**
      * Creates a new Service (a Spark instance). This should be used instead of the static API if the user wants
@@ -324,6 +325,26 @@ public final class Service extends Routable {
         this.maxThreads = maxThreads;
         this.minThreads = minThreads;
         this.threadIdleTimeoutMillis = idleTimeoutMillis;
+
+        return this;
+    }
+
+    /**
+     * Sets if the embedded web server handles requests on virtual threads. This is the default.
+     * <p>
+     * With virtual threads the thread pool configured by {@link #threadPool(int, int, int)} is only used for the
+     * internal work of the server and does not limit the number of requests that are handled at the same time.
+     * When disabled, requests are handled on the platform threads of that thread pool.
+     *
+     * @param virtualThreads true to handle requests on virtual threads, false to use platform threads
+     * @return the object with the use of virtual threads configured
+     */
+    public synchronized Service virtualThreads(boolean virtualThreads) {
+        if (initialized) {
+            throwBeforeRouteMappingException();
+        }
+
+        this.virtualThreads = virtualThreads;
 
         return this;
     }
@@ -629,6 +650,7 @@ public final class Service extends Routable {
 
                     server.configureWebSockets(webSocketHandlers, webSocketIdleTimeoutMillis);
                     server.trustForwardHeaders(trustForwardHeaders);
+                    server.virtualThreads(virtualThreads);
 
                     port = server.ignite(
                             ipAddress,

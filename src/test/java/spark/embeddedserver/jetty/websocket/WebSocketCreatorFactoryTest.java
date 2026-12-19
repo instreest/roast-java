@@ -1,8 +1,14 @@
+/*
+ * NOTICE OF MODIFICATION:
+ * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
+ * by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
+ * and Java 25. The original copyright and license notices are retained.
+ */
 package spark.embeddedserver.jetty.websocket;
 
-import org.eclipse.jetty.websocket.api.WebSocketAdapter;
+import org.eclipse.jetty.websocket.api.Session;
 import org.eclipse.jetty.websocket.api.annotations.WebSocket;
-import org.eclipse.jetty.websocket.servlet.WebSocketCreator;
+import org.eclipse.jetty.ee11.websocket.server.JettyWebSocketCreator;
 import org.junit.Test;
 
 import spark.embeddedserver.jetty.websocket.WebSocketCreatorFactory.SparkWebSocketCreator;
@@ -15,12 +21,12 @@ public class WebSocketCreatorFactoryTest {
 
     @Test
     public void testCreateWebSocketHandler() {
-        WebSocketCreator annotated =
+        JettyWebSocketCreator annotated =
                 WebSocketCreatorFactory.create(new WebSocketHandlerClassWrapper(AnnotatedHandler.class));
         assertTrue(annotated instanceof SparkWebSocketCreator);
         assertTrue(SparkWebSocketCreator.class.cast(annotated).getHandler() instanceof AnnotatedHandler);
 
-        WebSocketCreator listener =
+        JettyWebSocketCreator listener =
                 WebSocketCreatorFactory.create(new WebSocketHandlerClassWrapper(ListenerHandler.class));
         assertTrue(listener instanceof SparkWebSocketCreator);
         assertTrue(SparkWebSocketCreator.class.cast(listener).getHandler() instanceof ListenerHandler);
@@ -33,7 +39,7 @@ public class WebSocketCreatorFactoryTest {
             fail("Handler creation should have thrown an IllegalArgumentException");
         } catch (IllegalArgumentException ex) {
             assertEquals(
-                    "WebSocket handler must implement 'WebSocketListener' or be annotated as '@WebSocket'",
+                    "WebSocket handler must implement 'Session.Listener' or be annotated as '@WebSocket'",
                     ex.getMessage());
         }
     }
@@ -59,7 +65,7 @@ public class WebSocketCreatorFactoryTest {
 
     }
 
-    static class ListenerHandler extends WebSocketAdapter {
+    static class ListenerHandler extends Session.Listener.Abstract {
 
     }
 

@@ -15,6 +15,12 @@
 //  You may elect to redistribute this code under either of these licenses.
 //  ========================================================================
 //
+/*
+ * NOTICE OF MODIFICATION:
+ * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
+ * by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
+ * and Java 25. The original copyright and license notices are retained.
+ */
 package spark.utils.urldecoding;
 
 import java.io.IOException;
@@ -88,7 +94,7 @@ public abstract class Utf8Appendable {
             _appendable.append(REPLACEMENT);
             int state = _state;
             _state = UTF8_ACCEPT;
-            throw new org.eclipse.jetty.util.Utf8Appendable.NotUtf8Exception("char appended in state " + state);
+            throw new NotUtf8Exception("char appended in state " + state);
         }
     }
 
@@ -145,7 +151,7 @@ public abstract class Utf8Appendable {
                     _codep = 0;
                     _state = UTF8_ACCEPT;
                     _appendable.append(REPLACEMENT);
-                    throw new org.eclipse.jetty.util.Utf8Appendable.NotUtf8Exception(reason);
+                    throw new NotUtf8Exception(reason);
 
                 default:
                     _state = next;
@@ -174,7 +180,7 @@ public abstract class Utf8Appendable {
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
-            throw new org.eclipse.jetty.util.Utf8Appendable.NotUtf8Exception("incomplete UTF8 sequence");
+            throw new NotUtf8Exception("incomplete UTF8 sequence");
         }
     }
 

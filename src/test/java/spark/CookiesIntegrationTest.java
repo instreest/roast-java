@@ -1,3 +1,9 @@
+/*
+ * NOTICE OF MODIFICATION:
+ * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
+ * by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
+ * and Java 25. The original copyright and license notices are retained.
+ */
 package spark;
 
 import static org.junit.Assert.assertEquals;
@@ -6,6 +12,8 @@ import static spark.Spark.*;
 
 import org.apache.http.HttpResponse;
 import org.apache.http.client.HttpClient;
+import org.apache.http.client.config.CookieSpecs;
+import org.apache.http.client.config.RequestConfig;
 import org.apache.http.client.methods.HttpPost;
 import org.apache.http.impl.client.HttpClientBuilder;
 import org.junit.AfterClass;
@@ -20,7 +28,10 @@ import org.junit.Test;
 public class CookiesIntegrationTest {
 
     private static final String DEFAULT_HOST_URL = "http://localhost:4567";
-    private HttpClient httpClient = HttpClientBuilder.create().build();
+    // The standard (RFC 6265) cookie spec is needed to understand the "Expires" attribute of removed cookies
+    private HttpClient httpClient = HttpClientBuilder.create()
+        .setDefaultRequestConfig(RequestConfig.custom().setCookieSpec(CookieSpecs.STANDARD).build())
+        .build();
 
     @BeforeClass
     public static void initRoutes() throws InterruptedException {
@@ -78,6 +89,7 @@ public class CookiesIntegrationTest {
             return "";
         });
 
+        Spark.awaitInitialization();
     }
 
     @AfterClass

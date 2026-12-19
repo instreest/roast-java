@@ -1277,6 +1277,19 @@ public class Spark {
         getInstance().internalServerError(route);
     }
 
+    /**
+     * Sets if the embedded web server handles requests on virtual threads. This is the default.
+     * This has to be called before any route mapping is done.
+     * <p>
+     * With virtual threads the thread pool configured by {@link #threadPool(int, int, int)} is only used for the
+     * internal work of the server and does not limit the number of requests that are handled at the same time.
+     *
+     * @param virtualThreads true to handle requests on virtual threads, false to use platform threads
+     */
+    public static void virtualThreads(boolean virtualThreads) {
+        getInstance().virtualThreads(virtualThreads);
+    }
+
     ////////////////
     // Security //
 

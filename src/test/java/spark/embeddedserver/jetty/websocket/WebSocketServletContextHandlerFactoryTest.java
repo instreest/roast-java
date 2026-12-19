@@ -1,33 +1,74 @@
+/*
+ * NOTICE OF MODIFICATION:
+ * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
+ * by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
+ * and Java 25. The original copyright and license notices are retained.
+ */
 package spark.embeddedserver.jetty.websocket;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import java.net.URI;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 
-import javax.servlet.ServletContext;
-
-import org.eclipse.jetty.http.pathmap.MappedResource;
-import org.eclipse.jetty.http.pathmap.PathSpec;
-import org.eclipse.jetty.servlet.ServletContextHandler;
-import org.eclipse.jetty.websocket.server.NativeWebSocketConfiguration;
-import org.eclipse.jetty.websocket.server.WebSocketServerFactory;
-import org.eclipse.jetty.websocket.server.WebSocketUpgradeFilter;
-import org.eclipse.jetty.websocket.servlet.WebSocketCreator;
+import org.eclipse.jetty.ee11.servlet.ServletContextHandler;
+import org.eclipse.jetty.ee11.websocket.server.JettyWebSocketServerContainer;
+import org.eclipse.jetty.ee11.websocket.servlet.WebSocketUpgradeFilter;
+import org.eclipse.jetty.server.Server;
+import org.eclipse.jetty.server.ServerConnector;
+import org.eclipse.jetty.websocket.client.WebSocketClient;
+import org.junit.After;
 import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
 
-@RunWith(PowerMockRunner.class)
 public class WebSocketServletContextHandlerFactoryTest {
 
     final String webSocketPath = "/websocket";
+
     private ServletContextHandler servletContextHandler;
+    private Server server;
+
+    @After
+    public void tearDown() throws Exception {
+        if (server != null) {
+            server.stop();
+        }
+    }
+
+    /**
+     * Web sockets are configured when the context starts, so the handler is started on an ephemeral port.
+     */
+    private int start(ServletContextHandler handler) throws Exception {
+        server = new Server();
+        ServerConnector connector = new ServerConnector(server);
+        connector.setHost("localhost");
+        connector.setPort(0);
+        server.addConnector(connector);
+        server.setHandler(handler);
+        server.start();
+        return connector.getLocalPort();
+    }
+
+    private void assertWebSocketIsMapped(int port) throws Exception {
+        WebSocketClient client = new WebSocketClient();
+        client.start();
+        try {
+            WebSocketTestClient ws = new WebSocketTestClient();
+            client.connect(ws, URI.create("ws://localhost:" + port + webSocketPath)).get(10, TimeUnit.SECONDS);
+            assertTrue("Should be able to talk to the WebSocket path specified when context handler was created",
+                       ws.awaitClose(10, TimeUnit.SECONDS));
+        } finally {
+            client.stop();
+        }
+    }
 
     @Test
     public void testCreate_whenWebSocketHandlersIsNull_thenReturnNull() throws Exception {
@@ -46,30 +87,18 @@ public class WebSocketServletContextHandlerFactoryTest {
         webSocketHandlers.put(webSocketPath, new WebSocketHandlerClassWrapper(WebSocketTestHandler.class));
 
         servletContextHandler = WebSocketServletContextHandlerFactory.create(webSocketHandlers, Optional.empty());
-    
-        ServletContext servletContext = servletContextHandler.getServletContext();
-    
-        WebSocketUpgradeFilter webSocketUpgradeFilter =
-            (WebSocketUpgradeFilter) servletContext.getAttribute("org.eclipse.jetty.websocket.server.WebSocketUpgradeFilter");
 
-        assertNotNull("Should return a WebSocketUpgradeFilter because we configured it to have one", webSocketUpgradeFilter);
-    
-        NativeWebSocketConfiguration webSocketConfiguration =
-            (NativeWebSocketConfiguration) servletContext.getAttribute(NativeWebSocketConfiguration.class.getName());
-        
-        MappedResource<WebSocketCreator> mappedResource = webSocketConfiguration.getMatch("/websocket");
-        PathSpec pathSpec = mappedResource.getPathSpec();
+        assertNotNull("Should return a context handler because WebSocket Handlers were passed", servletContextHandler);
+        assertEquals("Should have a WebSocketUpgradeFilter because we configured it to have one",
+                     1, servletContextHandler.getServletHandler().getFilters().length);
+        assertEquals(WebSocketUpgradeFilter.class,
+                     servletContextHandler.getServletHandler().getFilters()[0].getHeldClass());
 
-        assertEquals("Should return the WebSocket path specified when context handler was created",
-                webSocketPath, pathSpec.getDeclaration());
-        
-        // Because spark works on a non-initialized / non-started ServletContextHandler and WebSocketUpgradeFilter
-        // the stored WebSocketCreator is wrapped for persistence through the start/stop of those contexts.
-        // You cannot unwrap or cast to that WebSocketTestHandler this way.
-        // Only websockets that are added during a live context can be cast this way.
-        // WebSocketCreator sc = mappedResource.getResource();
-        // assertTrue("Should return true because handler should be an instance of the one we passed when it was created",
-        //        sc.getHandler() instanceof WebSocketTestHandler);
+        int port = start(servletContextHandler);
+
+        assertNotNull("Should have a WebSocket container once started",
+                      JettyWebSocketServerContainer.getContainer(servletContextHandler.getServletContext()));
+        assertWebSocketIsMapped(port);
     }
 
     @Test
@@ -82,45 +111,25 @@ public class WebSocketServletContextHandlerFactoryTest {
         webSocketHandlers.put(webSocketPath, new WebSocketHandlerClassWrapper(WebSocketTestHandler.class));
 
         servletContextHandler = WebSocketServletContextHandlerFactory.create(webSocketHandlers, Optional.of(timeout));
-    
-        ServletContext servletContext = servletContextHandler.getServletContext();
 
-        WebSocketUpgradeFilter webSocketUpgradeFilter =
-                (WebSocketUpgradeFilter) servletContext.getAttribute("org.eclipse.jetty.websocket.server.WebSocketUpgradeFilter");
+        assertNotNull("Should return a context handler because WebSocket Handlers were passed", servletContextHandler);
 
-        assertNotNull("Should return a WebSocketUpgradeFilter because we configured it to have one", webSocketUpgradeFilter);
-    
-        NativeWebSocketConfiguration webSocketConfiguration =
-            (NativeWebSocketConfiguration) servletContext.getAttribute(NativeWebSocketConfiguration.class.getName());
+        int port = start(servletContextHandler);
 
-        WebSocketServerFactory webSocketServerFactory = webSocketConfiguration.getFactory();
+        JettyWebSocketServerContainer container =
+            JettyWebSocketServerContainer.getContainer(servletContextHandler.getServletContext());
+
         assertEquals("Timeout value should be the same as the timeout specified when context handler was created",
-                timeout.longValue(), webSocketServerFactory.getPolicy().getIdleTimeout());
-
-        MappedResource<WebSocketCreator> mappedResource = webSocketConfiguration.getMatch("/websocket");
-        PathSpec pathSpec = mappedResource.getPathSpec();
-
-        assertEquals("Should return the WebSocket path specified when context handler was created",
-                webSocketPath, pathSpec.getDeclaration());
-
-        // Because spark works on a non-initialized / non-started ServletContextHandler and WebSocketUpgradeFilter
-        // the stored WebSocketCreator is wrapped for persistence through the start/stop of those contexts.
-        // You cannot unwrap or cast to that WebSocketTestHandler this way.
-        // Only websockets that are added during a live context can be cast this way.
-        // WebSocketCreator sc = mappedResource.getResource();
-        // assertTrue("Should return true because handler should be an instance of the one we passed when it was created",
-        //        sc.getHandler() instanceof WebSocketTestHandler);
+                     Duration.ofMillis(timeout), container.getIdleTimeout());
+        assertWebSocketIsMapped(port);
     }
 
     @Test
-    @PrepareForTest(WebSocketServletContextHandlerFactory.class)
+    @SuppressWarnings("unchecked")
     public void testCreate_whenWebSocketContextHandlerCreationFails_thenThrowException() throws Exception {
 
-        PowerMockito.whenNew(ServletContextHandler.class).withAnyArguments().thenThrow(new Exception(""));
-
-        Map<String, WebSocketHandlerWrapper> webSocketHandlers = new HashMap<>();
-
-        webSocketHandlers.put(webSocketPath, new WebSocketHandlerClassWrapper(WebSocketTestHandler.class));
+        Map<String, WebSocketHandlerWrapper> webSocketHandlers = mock(Map.class);
+        when(webSocketHandlers.entrySet()).thenThrow(new IllegalStateException(""));
 
         servletContextHandler = WebSocketServletContextHandlerFactory.create(webSocketHandlers, Optional.empty());
 

@@ -14,21 +14,26 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * NOTICE OF MODIFICATION:
+ * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
+ * by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
+ * and Java 25. The original copyright and license notices are retained.
+ */
 package spark.embeddedserver.jetty;
 
 import java.io.IOException;
 import java.net.ServerSocket;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.Executors;
 
 import org.eclipse.jetty.server.Connector;
 import org.eclipse.jetty.server.Handler;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.ServerConnector;
-import org.eclipse.jetty.server.handler.HandlerList;
-import org.eclipse.jetty.servlet.ServletContextHandler;
+import org.eclipse.jetty.ee11.servlet.ServletContextHandler;
+import org.eclipse.jetty.util.VirtualThreads;
 import org.eclipse.jetty.util.thread.ThreadPool;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -47,6 +52,7 @@ public class EmbeddedJettyServer implements EmbeddedServer {
 
     private static final int SPARK_DEFAULT_PORT = 4567;
     private static final String NAME = "Spark";
+    private static final String VIRTUAL_THREAD_PREFIX = "spark-virtual-";
 
     private final JettyServerFactory serverFactory;
     private final Handler handler;
@@ -59,6 +65,7 @@ public class EmbeddedJettyServer implements EmbeddedServer {
 
     private ThreadPool threadPool = null;
     private boolean trustForwardHeaders = true; // true by default
+    private boolean virtualThreads = true; // true by default
 
     public EmbeddedJettyServer(JettyServerFactory serverFactory, Handler handler) {
         this.serverFactory = serverFactory;
@@ -76,6 +83,11 @@ public class EmbeddedJettyServer implements EmbeddedServer {
     @Override
     public void trustForwardHeaders(boolean trust) {
         this.trustForwardHeaders = trust;
+    }
+
+    @Override
+    public void virtualThreads(boolean enabled) {
+        this.virtualThreads = enabled;
     }
 
     /**
@@ -103,6 +115,15 @@ public class EmbeddedJettyServer implements EmbeddedServer {
         // Create instance of jetty server with either default or supplied queued thread pool
         if(threadPool == null) {
             server = serverFactory.create(maxThreads, minThreads, threadIdleTimeoutMillis);
+
+            // Requests are handled on virtual threads, the thread pool keeps doing the internal work of the server
+            // (accepting and selecting connections). A thread pool supplied by the application is left as it is.
+            if (virtualThreads
+                && server.getThreadPool() instanceof VirtualThreads.Configurable configurable
+                && configurable.getVirtualThreadsExecutor() == null) {
+                configurable.setVirtualThreadsExecutor(
+                    Executors.newThreadPerTaskExecutor(Thread.ofVirtual().name(VIRTUAL_THREAD_PREFIX, 0).factory()));
+            }
         } else {
             server = serverFactory.create(threadPool);
         }
@@ -115,7 +136,7 @@ public class EmbeddedJettyServer implements EmbeddedServer {
             connector = SocketConnectorFactory.createSecureSocketConnector(server, host, port, sslStores, trustForwardHeaders);
         }
 
-        Connector previousConnectors[] = server.getConnectors();
+        Connector[] previousConnectors = server.getConnectors();
         server = connector.getServer();
         if (previousConnectors.length != 0) {
             server.setConnectors(previousConnectors);
@@ -124,24 +145,28 @@ public class EmbeddedJettyServer implements EmbeddedServer {
             server.setConnectors(new Connector[] {connector});
         }
 
-        ServletContextHandler webSocketServletContextHandler =
-            WebSocketServletContextHandlerFactory.create(webSocketHandlers, webSocketIdleTimeoutMillis);
-
         // Handle web socket routes
-        if (webSocketServletContextHandler == null) {
+        if (webSocketHandlers == null) {
+            server.setHandler(handler);
+        } else if (handler instanceof ServletContextHandler) {
+            // The WebSocket upgrade filter is added after the already registered (Spark) filters of the context,
+            // so web sockets are still tried last.
+            if (!WebSocketServletContextHandlerFactory.configure((ServletContextHandler) handler,
+                                                                 webSocketHandlers,
+                                                                 webSocketIdleTimeoutMillis)) {
+                logger.error("web sockets could not be configured, they will not be available");
+            }
             server.setHandler(handler);
         } else {
-            List<Handler> handlersInList = new ArrayList<>();
-            handlersInList.add(handler);
+            ServletContextHandler webSocketServletContextHandler =
+                WebSocketServletContextHandlerFactory.create(webSocketHandlers, webSocketIdleTimeoutMillis);
 
-            // WebSocket handler must be the last one
-            if (webSocketServletContextHandler != null) {
-                handlersInList.add(webSocketServletContextHandler);
+            if (webSocketServletContextHandler == null) {
+                server.setHandler(handler);
+            } else {
+                // WebSocket handler must be the last one
+                server.setHandler(new Handler.Sequence(handler, webSocketServletContextHandler));
             }
-
-            HandlerList handlers = new HandlerList();
-            handlers.setHandlers(handlersInList.toArray(new Handler[handlersInList.size()]));
-            server.setHandler(handlers);
         }
 
         logger.info("== {} has ignited ...", NAME);

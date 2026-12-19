@@ -1,3 +1,9 @@
+/*
+ * NOTICE OF MODIFICATION:
+ * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
+ * by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
+ * and Java 25. The original copyright and license notices are retained.
+ */
 package spark;
 
 import java.io.ByteArrayInputStream;
@@ -13,7 +19,6 @@ import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 import org.eclipse.jetty.util.URIUtil;
-import org.eclipse.jetty.websocket.client.ClientUpgradeRequest;
 import org.eclipse.jetty.websocket.client.WebSocketClient;
 import org.junit.AfterClass;
 import org.junit.Assert;
@@ -345,24 +350,23 @@ public class GenericIntegrationTest {
     }
 
     @Test
-    public void testParamWithEncodedSlash() throws Exception {
+    public void testParamWithEncodedSlash_isRejected() throws Exception {
+        // An encoded path separator (%2F) makes the URI ambiguous: it is rejected, as Jakarta Servlet 6 requires
         String polyglot = "te/st";
         String encoded = URLEncoder.encode(polyglot, "UTF-8");
         UrlResponse response = testUtil.doMethod("GET", "/param/" + encoded, null);
-        Assert.assertEquals(200, response.status);
-        Assert.assertEquals("echo: " + polyglot, response.body);
+        Assert.assertEquals(400, response.status);
     }
 
     @Test
-    public void testSplatWithEncodedSlash() throws Exception {
+    public void testSplatWithEncodedSlash_isRejected() throws Exception {
         String param = "fo/shizzle";
         String encodedParam = URLEncoder.encode(param, "UTF-8");
         String splat = "mah/FRIEND";
         String encodedSplat = URLEncoder.encode(splat, "UTF-8");
         UrlResponse response = testUtil.doMethod("GET",
                                                  "/paramandwild/" + encodedParam + "/stuff/" + encodedSplat, null);
-        Assert.assertEquals(200, response.status);
-        Assert.assertEquals("paramandwild: " + param + splat, response.body);
+        Assert.assertEquals(400, response.status);
     }
 
     @Test
@@ -497,7 +501,7 @@ public class GenericIntegrationTest {
 
         try {
             client.start();
-            client.connect(ws, URI.create(uri), new ClientUpgradeRequest());
+            client.connect(ws, URI.create(uri));
             ws.awaitClose(30, TimeUnit.SECONDS);
         } finally {
             client.stop();

@@ -1,47 +1,41 @@
-[![](https://img.shields.io/travis/perwendel/spark.svg)](https://travis-ci.org/perwendel/spark)
-[![](https://img.shields.io/github/license/perwendel/spark.svg)](./LICENSE)
-[![](https://img.shields.io/maven-central/v/com.sparkjava/spark-core.svg)](http://mvnrepository.com/artifact/com.sparkjava/spark-core)
+[![](https://github.com/instreest/roast-web/actions/workflows/ci.yml/badge.svg)](https://github.com/instreest/roast-web/actions/workflows/ci.yml)
+[![](https://img.shields.io/github/license/instreest/roast-web.svg)](./LICENSE)
 
-Spark - a tiny web framework for Java 8
+roast-web - a tiny web framework for Java 25
 ==============================================
 
-**Spark 2.9.4 is out!!**
-```xml
-<dependency>
-    <groupId>com.sparkjava</groupId>
-    <artifactId>spark-core</artifactId>
-    <version>2.9.4</version>
-</dependency>
-```
+roast-web is a fork of [Spark](https://github.com/perwendel/spark) for Jakarta Servlet 6.1, Jetty 12 and Java 25.
 
-Sponsor the project here https://github.com/sponsors/perwendel
+The API is the one of Spark, so the Spark documentation applies: http://sparkjava.com/documentation
 
-For documentation please go to: http://sparkjava.com/documentation
+Coming from Spark? See [Migrating from Spark to roast-web](./docs/migration.md).
 
-For usage questions, please use [stack overflow with the “spark-java” tag](http://stackoverflow.com/questions/tagged/spark-java) 
-
-Javadoc: http://javadoc.io/doc/com.sparkjava/spark-core
-
-When committing to the project please use Spark format configured in https://github.com/perwendel/spark/blob/master/config/spark_formatter_intellij.xml
+Virtual threads, compact source files and compact object headers: see [Java 25 features](./docs/java-25.md).
 
 Getting started
 ---------------
 
+roast-web needs Java 25 or newer. It is not on Maven Central yet, so install it into your local Maven repository first:
+
+    git clone https://github.com/instreest/roast-web.git
+    cd roast-web
+    ./mvnw install
+
+Add it to your project:
+
 ```xml
 <dependency>
-    <groupId>com.sparkjava</groupId>
-    <artifactId>spark-core</artifactId>
-    <version>2.9.4</version>
+    <groupId>io.github.instreest</groupId>
+    <artifactId>roast-web</artifactId>
+    <version>3.0.0-SNAPSHOT</version>
 </dependency>
 ```
 
 ```java
 import static spark.Spark.*;
 
-public class HelloWorld {
-    public static void main(String[] arg){
-        get("/hello", (request, response) -> "Hello World!");
-    }
+void main() {
+    get("/hello", (request, response) -> "Hello World!");
 }
 ```
 
@@ -50,11 +44,13 @@ View at: http://localhost:4567/hello
 
 Check out and try the examples in the source code.
 You can also check out the javadoc. After getting the source from
-[github](https://github.com/perwendel/spark) run: 
+[github](https://github.com/instreest/roast-web) run:
 
-    mvn javadoc:javadoc
+    ./mvnw javadoc:javadoc
 
-The result is put in /target/site/apidocs
+The result is put in /target/reports/apidocs
+
+When committing to the project please use the Spark format configured in [config/spark_formatter_intellij.xml](./config/spark_formatter_intellij.xml)
 
 Examples
 ---------
@@ -450,6 +446,10 @@ public class TransformerExample {
 }
 ```
 
-Debugging
-------------------
-See [Spark-debug-tools](https://github.com/perwendel/spark-debug-tools) as a separate module.
+License
+-------
+
+roast-web is licensed under the [Apache License, Version 2.0](./LICENSE).
+
+It is a modified version of [Spark](https://github.com/perwendel/spark), Copyright 2011-2015 Per Wendel. The changes
+made by this fork are listed in [NOTICE](./NOTICE).

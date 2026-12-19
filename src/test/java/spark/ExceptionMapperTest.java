@@ -1,7 +1,13 @@
+/*
+ * NOTICE OF MODIFICATION:
+ * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
+ * by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
+ * and Java 25. The original copyright and license notices are retained.
+ */
 package spark;
 
 import org.junit.Test;
-import org.powermock.reflect.Whitebox;
+import spark.util.Whitebox;
 
 import static org.junit.Assert.assertEquals;
 

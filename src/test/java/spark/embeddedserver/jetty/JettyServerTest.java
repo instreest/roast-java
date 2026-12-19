@@ -1,9 +1,14 @@
+/*
+ * NOTICE OF MODIFICATION:
+ * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
+ * by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
+ * and Java 25. The original copyright and license notices are retained.
+ */
 package spark.embeddedserver.jetty;
 
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.util.thread.QueuedThreadPool;
 import org.junit.Test;
-import org.powermock.reflect.Whitebox;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
@@ -15,9 +20,9 @@ public class JettyServerTest {
 
         QueuedThreadPool threadPool = (QueuedThreadPool) server.getThreadPool();
 
-        int minThreads = Whitebox.getInternalState(threadPool, "_minThreads");
-        int maxThreads = Whitebox.getInternalState(threadPool, "_maxThreads");
-        int idleTimeout = Whitebox.getInternalState(threadPool, "_idleTimeout");
+        int minThreads = threadPool.getMinThreads();
+        int maxThreads = threadPool.getMaxThreads();
+        int idleTimeout = threadPool.getIdleTimeout();
 
         assertEquals("Server thread pool default minThreads should be 8", 8, minThreads);
         assertEquals("Server thread pool default maxThreads should be 200", 200, maxThreads);
@@ -30,9 +35,9 @@ public class JettyServerTest {
 
         QueuedThreadPool threadPool = (QueuedThreadPool) server.getThreadPool();
 
-        int minThreads = Whitebox.getInternalState(threadPool, "_minThreads");
-        int maxThreads = Whitebox.getInternalState(threadPool, "_maxThreads");
-        int idleTimeout = Whitebox.getInternalState(threadPool, "_idleTimeout");
+        int minThreads = threadPool.getMinThreads();
+        int maxThreads = threadPool.getMaxThreads();
+        int idleTimeout = threadPool.getIdleTimeout();
 
         assertEquals("Server thread pool default minThreads should be 8", 8, minThreads);
         assertEquals("Server thread pool default maxThreads should be the same as specified", 9, maxThreads);

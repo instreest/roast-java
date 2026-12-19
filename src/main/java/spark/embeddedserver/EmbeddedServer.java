@@ -61,6 +61,15 @@ public interface EmbeddedServer {
      * @param webSocketHandlers          - web socket handlers.
      * @param webSocketIdleTimeoutMillis - Optional WebSocket idle timeout (ms).
      */
+    /**
+     * Sets if requests are handled on virtual threads. Does nothing if the server does not support it.
+     *
+     * @param enabled true to handle requests on virtual threads
+     */
+    default void virtualThreads(boolean enabled) {
+
+    }
+
     default void configureWebSockets(Map<String, WebSocketHandlerWrapper> webSocketHandlers,
                                      Optional<Long> webSocketIdleTimeoutMillis) {
 

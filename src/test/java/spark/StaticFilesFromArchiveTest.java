@@ -14,12 +14,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+/*
+ * NOTICE OF MODIFICATION:
+ * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
+ * by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
+ * and Java 25. The original copyright and license notices are retained.
+ */
 package spark;
 
-import static java.lang.ClassLoader.getSystemClassLoader;
-import static java.lang.System.arraycopy;
 import static org.junit.Assert.assertEquals;
 
+import java.io.File;
 import java.lang.reflect.Method;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -66,16 +71,20 @@ public class StaticFilesFromArchiveTest {
         classLoader = extendedClassLoader;
     }
 
-    private static URLClassLoader createExtendedClassLoader() {
-        URL[] parentURLs = ((URLClassLoader) getSystemClassLoader()).getURLs();
-        URL[] urls = new URL[parentURLs.length + 1];
-        arraycopy(parentURLs, 0, urls, 0, parentURLs.length);
+    private static URLClassLoader createExtendedClassLoader() throws Exception {
+        // The system class loader is no longer an URLClassLoader (Java 9+), so the class path is read instead.
+        String[] classPath = System.getProperty("java.class.path").split(File.pathSeparator);
+        URL[] urls = new URL[classPath.length + 1];
+        for (int i = 0; i < classPath.length; i++) {
+            urls[i] = new File(classPath[i]).toURI().toURL();
+        }
 
         URL publicJar = StaticFilesFromArchiveTest.class.getResource("/public-jar.zip");
         urls[urls.length - 1] = publicJar;
 
-        // no parent classLoader because Spark and the static resources need to be loaded from the same classloader
-        return new URLClassLoader(urls, null);
+        // no application classLoader as parent because Spark and the static resources need to be loaded from the
+        // same classloader
+        return new URLClassLoader(urls, ClassLoader.getPlatformClassLoader());
     }
 
     @Test
