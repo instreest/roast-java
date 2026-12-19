@@ -36,6 +36,7 @@ Documents
 ----------
 
 [Migrating from Spark](./docs/migration.md)
+
 [Java 25 features](./docs/java-25.md)
 
 Check out and try the examples in the source code.
