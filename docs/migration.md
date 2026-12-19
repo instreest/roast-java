@@ -62,5 +62,22 @@ What changes for an application
   `response.raw()` writes UTF-8.
 
   These defaults of the embedded server are described in [The embedded server](./embedded-server.md).
+* `response.redirect(location, status)` sends an empty response with that status and the `Location` header. It used
+  to send an error page as the body, together with `Cache-Control: must-revalidate,no-cache,no-store`.
+* API that was deprecated in Spark was removed:
+
+  | Removed | Use instead |
+  |---|---|
+  | `Roast.setPort(int)`, `Roast.setIpAddress(String)`, `Roast.setSecure(...)` | `port(int)`, `ipAddress(String)`, `secure(...)` |
+  | `HaltException.getStatusCode()`, `HaltException.getBody()` | `statusCode()`, `body()` |
+  | `Routable.addRoute(String, RouteImpl)`, `Routable.addFilter(String, FilterImpl)` | the methods that take an `HttpMethod` |
+  | `Routes.add(String, String, Object)`, `route.SimpleRouteMatcher` | `Routes.add(HttpMethod, RouteImpl)`, `Routes.add(HttpMethod, FilterImpl)` |
+  | `ExceptionMapper.getInstance()` | `ExceptionMapper.getServletInstance()` |
+  | `ApplicationFilter.getApplication(FilterConfig)` | `getApplications(FilterConfig)`, `getApplication(String)` |
+  | `EmbeddedServers.create(...)` and `EmbeddedServerFactory.create(...)` without an `ExceptionMapper` | the methods that take an `ExceptionMapper` |
+  | `staticfiles.StaticFilesFolder` | no replacement, it was not used |
+* The helper classes in `io.github.instreest.roast.utils` are internal. `IOUtils` was removed, as were the members of
+  the other helpers that nothing used; the JDK does the same (`InputStream.readAllBytes()`,
+  `InputStream.transferTo(...)`, `new String(bytes, charset)`).
 * Maven: the coordinates are `io.github.instreest:roast-java` (see the [README](../README.md)), and `jetty-ee11-webapp` is no longer a
   transitive dependency; declare it yourself if you use Jetty's `WebAppContext`.
