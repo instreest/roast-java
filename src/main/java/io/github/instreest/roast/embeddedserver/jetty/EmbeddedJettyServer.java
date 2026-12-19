@@ -25,14 +25,17 @@ package io.github.instreest.roast.embeddedserver.jetty;
 
 import java.io.IOException;
 import java.net.ServerSocket;
+import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeoutException;
 
 import org.eclipse.jetty.server.Connector;
 import org.eclipse.jetty.server.Handler;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.ServerConnector;
+import org.eclipse.jetty.server.handler.GracefulHandler;
 import org.eclipse.jetty.ee11.servlet.ServletContextHandler;
 import org.eclipse.jetty.util.VirtualThreads;
 import org.eclipse.jetty.util.thread.ThreadPool;
@@ -54,6 +57,7 @@ public class EmbeddedJettyServer implements EmbeddedServer {
     private static final int DEFAULT_PORT = 4567;
     private static final String NAME = "Roast";
     private static final String VIRTUAL_THREAD_PREFIX = "roast-virtual-";
+    private static final Duration DEFAULT_STOP_TIMEOUT = Duration.ofSeconds(30);
 
     private final JettyServerFactory serverFactory;
     private final Handler handler;
@@ -67,6 +71,8 @@ public class EmbeddedJettyServer implements EmbeddedServer {
     private ThreadPool threadPool = null;
     private boolean trustForwardHeaders = false; // forwarded headers can be sent by any client
     private boolean virtualThreads = true; // true by default
+    private boolean http2 = true; // true by default, only used by secure connectors
+    private Duration stopTimeout = DEFAULT_STOP_TIMEOUT;
 
     public EmbeddedJettyServer(JettyServerFactory serverFactory, Handler handler) {
         this.serverFactory = serverFactory;
@@ -89,6 +95,16 @@ public class EmbeddedJettyServer implements EmbeddedServer {
     @Override
     public void virtualThreads(boolean enabled) {
         this.virtualThreads = enabled;
+    }
+
+    @Override
+    public void http2(boolean enabled) {
+        this.http2 = enabled;
+    }
+
+    @Override
+    public void stopTimeout(Duration timeout) {
+        this.stopTimeout = timeout;
     }
 
     /**
@@ -134,7 +150,7 @@ public class EmbeddedJettyServer implements EmbeddedServer {
         if (sslStores == null) {
             connector = SocketConnectorFactory.createSocketConnector(server, host, port, trustForwardHeaders);
         } else {
-            connector = SocketConnectorFactory.createSecureSocketConnector(server, host, port, sslStores, trustForwardHeaders);
+            connector = SocketConnectorFactory.createSecureSocketConnector(server, host, port, sslStores, trustForwardHeaders, http2);
         }
 
         Connector[] previousConnectors = server.getConnectors();
@@ -146,28 +162,19 @@ public class EmbeddedJettyServer implements EmbeddedServer {
             server.setConnectors(new Connector[] {connector});
         }
 
-        // Handle web socket routes
-        if (webSocketHandlers == null) {
-            server.setHandler(handler);
-        } else if (handler instanceof ServletContextHandler) {
-            // The WebSocket upgrade filter is added after the already registered (Roast) filters of the context,
-            // so web sockets are still tried last.
-            if (!WebSocketServletContextHandlerFactory.configure((ServletContextHandler) handler,
-                                                                 webSocketHandlers,
-                                                                 webSocketIdleTimeoutMillis)) {
-                logger.error("web sockets could not be configured, they will not be available");
-            }
-            server.setHandler(handler);
-        } else {
-            ServletContextHandler webSocketServletContextHandler =
-                WebSocketServletContextHandlerFactory.create(webSocketHandlers, webSocketIdleTimeoutMillis);
+        // Errors that Jetty answers itself (e.g. a malformed request) do not describe the server either
+        server.setErrorHandler(new PlainErrorHandler());
 
-            if (webSocketServletContextHandler == null) {
-                server.setHandler(handler);
-            } else {
-                // WebSocket handler must be the last one
-                server.setHandler(new Handler.Sequence(handler, webSocketServletContextHandler));
-            }
+        Handler requestHandler = withWebSockets(handler);
+
+        if (stopTimeout.isPositive()) {
+            // Graceful stop: connections are no longer accepted, requests that are being handled get the time to
+            // complete. The same happens when the JVM is shut down (SIGTERM, Ctrl+C).
+            server.setHandler(new GracefulHandler(requestHandler));
+            server.setStopTimeout(stopTimeout.toMillis());
+            server.setStopAtShutdown(true);
+        } else {
+            server.setHandler(requestHandler);
         }
 
         logger.info("== {} has ignited ...", NAME);
@@ -179,6 +186,34 @@ public class EmbeddedJettyServer implements EmbeddedServer {
 
         server.start();
         return port;
+    }
+
+    /**
+     * Adds the web sockets, which are tried after the routes, to the handler.
+     */
+    private Handler withWebSockets(Handler handler) {
+        if (webSocketHandlers == null) {
+            return handler;
+        }
+
+        if (handler instanceof ServletContextHandler servletContextHandler) {
+            // The WebSocket upgrade filter is added after the already registered (Roast) filters of the context,
+            // so web sockets are still tried last.
+            if (!WebSocketServletContextHandlerFactory.configure(servletContextHandler,
+                                                                 webSocketHandlers,
+                                                                 webSocketIdleTimeoutMillis)) {
+                logger.error("web sockets could not be configured, they will not be available");
+            }
+            return handler;
+        }
+
+        ServletContextHandler webSocketServletContextHandler =
+            WebSocketServletContextHandlerFactory.create(webSocketHandlers, webSocketIdleTimeoutMillis);
+
+        // WebSocket handler must be the last one
+        return webSocketServletContextHandler == null
+            ? handler
+            : new Handler.Sequence(handler, webSocketServletContextHandler);
     }
 
     /**
@@ -199,9 +234,13 @@ public class EmbeddedJettyServer implements EmbeddedServer {
             if (server != null) {
                 server.stop();
             }
+        } catch (TimeoutException e) {
+            // The server is stopped; what was still being handled has been aborted.
+            logger.warn("requests were still being handled after the stop timeout of {} ms and have been aborted",
+                        stopTimeout.toMillis());
         } catch (Exception e) {
+            // The application decides what a failed stop means, the JVM is not exited here.
             logger.error("stop failed", e);
-            System.exit(100); // NOSONAR
         }
         logger.info("done");
     }

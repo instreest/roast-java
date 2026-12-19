@@ -22,6 +22,7 @@
  */
 package io.github.instreest.roast;
 
+import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
@@ -103,6 +104,8 @@ public final class Service extends Routable {
 
     private boolean trustForwardHeaders = false;
     private boolean virtualThreads = true;
+    private boolean http2 = true;
+    private Duration stopTimeout = Duration.ofSeconds(30);
 
     /**
      * Creates a new Service (a Roast instance). This should be used instead of the static API if the user wants
@@ -351,6 +354,48 @@ public final class Service extends Routable {
         }
 
         this.virtualThreads = virtualThreads;
+
+        return this;
+    }
+
+    /**
+     * Sets if the embedded web server offers HTTP/2 on secure connections (see {@link #secure}). This is the
+     * default: a client that supports HTTP/2 uses it, any other client keeps using HTTP/1.1.
+     * <p>
+     * Connections that are not secured always use HTTP/1.1.
+     *
+     * @param http2 true to offer HTTP/2 in addition to HTTP/1.1, false to only offer HTTP/1.1
+     * @return the object with the use of HTTP/2 configured
+     */
+    public synchronized Service http2(boolean http2) {
+        if (initialized) {
+            throwBeforeRouteMappingException();
+        }
+
+        this.http2 = http2;
+
+        return this;
+    }
+
+    /**
+     * Sets how long the embedded web server waits for requests that are being handled when it is stopped, by
+     * {@link #stop()} or because the JVM is shut down. While it waits, new connections are no longer accepted.
+     * Requests that have not completed when the time is up are aborted. The default is 30 seconds.
+     * <p>
+     * With {@link Duration#ZERO} the server is stopped at once, and it is not stopped when the JVM is shut down.
+     *
+     * @param stopTimeout the time to wait, must not be negative
+     * @return the object with the stop timeout configured
+     */
+    public synchronized Service stopTimeout(Duration stopTimeout) {
+        if (initialized) {
+            throwBeforeRouteMappingException();
+        }
+        if (stopTimeout == null || stopTimeout.isNegative()) {
+            throw new IllegalArgumentException("The stop timeout must not be null or negative");
+        }
+
+        this.stopTimeout = stopTimeout;
 
         return this;
     }
@@ -657,6 +702,8 @@ public final class Service extends Routable {
                     server.configureWebSockets(webSocketHandlers, webSocketIdleTimeoutMillis);
                     server.trustForwardHeaders(trustForwardHeaders);
                     server.virtualThreads(virtualThreads);
+                    server.http2(http2);
+                    server.stopTimeout(stopTimeout);
 
                     port = server.ignite(
                             ipAddress,

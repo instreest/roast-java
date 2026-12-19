@@ -25,6 +25,7 @@ package io.github.instreest.roast;
 
 import io.github.instreest.roast.routematch.RouteMatch;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -1295,6 +1296,28 @@ public class Roast {
      */
     public static void virtualThreads(boolean virtualThreads) {
         getInstance().virtualThreads(virtualThreads);
+    }
+
+    /**
+     * Sets if the embedded web server offers HTTP/2 on secure connections (see {@link #secure}). This is the
+     * default: a client that supports HTTP/2 uses it, any other client keeps using HTTP/1.1.
+     * This has to be called before any route mapping is done.
+     *
+     * @param http2 true to offer HTTP/2 in addition to HTTP/1.1, false to only offer HTTP/1.1
+     */
+    public static void http2(boolean http2) {
+        getInstance().http2(http2);
+    }
+
+    /**
+     * Sets how long the embedded web server waits for requests that are being handled when it is stopped, by
+     * {@link #stop()} or because the JVM is shut down. The default is 30 seconds; with {@link Duration#ZERO} the
+     * server is stopped at once. This has to be called before any route mapping is done.
+     *
+     * @param stopTimeout the time to wait, must not be negative
+     */
+    public static void stopTimeout(Duration stopTimeout) {
+        getInstance().stopTimeout(stopTimeout);
     }
 
     ////////////////

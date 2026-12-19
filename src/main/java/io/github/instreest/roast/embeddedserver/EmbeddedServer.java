@@ -22,6 +22,7 @@
  */
 package io.github.instreest.roast.embeddedserver;
 
+import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 
@@ -63,13 +64,8 @@ public interface EmbeddedServer {
     }
 
     /**
-     * Configures the web sockets for the embedded server.
-     *
-     * @param webSocketHandlers          - web socket handlers.
-     * @param webSocketIdleTimeoutMillis - Optional WebSocket idle timeout (ms).
-     */
-    /**
      * Sets if requests are handled on virtual threads. Does nothing if the server does not support it.
+     * Must be called before ignite().
      *
      * @param enabled true to handle requests on virtual threads
      */
@@ -77,6 +73,32 @@ public interface EmbeddedServer {
 
     }
 
+    /**
+     * Sets if HTTP/2 is offered on secure connections. Does nothing if the server does not support it.
+     * Must be called before ignite().
+     *
+     * @param enabled true to offer HTTP/2 in addition to HTTP/1.1
+     */
+    default void http2(boolean enabled) {
+
+    }
+
+    /**
+     * Sets how long requests that are being handled get to complete when the server is stopped. Does nothing if
+     * the server does not support it. Must be called before ignite().
+     *
+     * @param timeout the time to wait, zero to stop at once
+     */
+    default void stopTimeout(Duration timeout) {
+
+    }
+
+    /**
+     * Configures the web sockets for the embedded server.
+     *
+     * @param webSocketHandlers          - web socket handlers.
+     * @param webSocketIdleTimeoutMillis - Optional WebSocket idle timeout (ms).
+     */
     default void configureWebSockets(Map<String, WebSocketHandlerWrapper> webSocketHandlers,
                                      Optional<Long> webSocketIdleTimeoutMillis) {
 

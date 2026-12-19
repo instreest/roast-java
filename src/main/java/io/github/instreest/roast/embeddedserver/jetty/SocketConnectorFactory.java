@@ -23,14 +23,16 @@
  */
 package io.github.instreest.roast.embeddedserver.jetty;
 
-import java.util.concurrent.TimeUnit;
-
+import org.eclipse.jetty.alpn.server.ALPNServerConnectionFactory;
+import org.eclipse.jetty.http2.HTTP2Cipher;
+import org.eclipse.jetty.http2.server.HTTP2ServerConnectionFactory;
 import org.eclipse.jetty.server.ForwardedRequestCustomizer;
 import org.eclipse.jetty.server.HttpConfiguration;
 import org.eclipse.jetty.server.HttpConnectionFactory;
 import org.eclipse.jetty.server.SecureRequestCustomizer;
 import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.ServerConnector;
+import org.eclipse.jetty.server.SslConnectionFactory;
 import org.eclipse.jetty.util.ssl.SslContextFactory;
 
 import io.github.instreest.roast.ssl.SslStores;
@@ -42,38 +44,42 @@ import io.github.instreest.roast.utils.Assert;
 public class SocketConnectorFactory {
 
     /**
-     * Creates an ordinary, non-secured Jetty server jetty.
+     * Creates an ordinary, non-secured Jetty server connector (HTTP/1.1).
      *
-     * @param server Jetty server
-     * @param host   host
-     * @param port   port
-     * @return - a server jetty
+     * @param server              Jetty server
+     * @param host                host
+     * @param port                port
+     * @param trustForwardHeaders if the headers of reverse proxies (Forwarded, X-Forwarded-*) are trusted
+     * @return - a server connector
      */
     public static ServerConnector createSocketConnector(Server server, String host, int port, boolean trustForwardHeaders) {
         Assert.notNull(server, "'server' must not be null");
         Assert.notNull(host, "'host' must not be null");
 
-        HttpConnectionFactory httpConnectionFactory = createHttpConnectionFactory(trustForwardHeaders, false);
-        ServerConnector connector = new ServerConnector(server, httpConnectionFactory);
+        HttpConnectionFactory http11 = new HttpConnectionFactory(createHttpConfiguration(trustForwardHeaders, false));
+        ServerConnector connector = new ServerConnector(server, http11);
         initializeConnector(connector, host, port);
         return connector;
     }
 
     /**
-     * Creates a ssl jetty socket jetty. Keystore required, truststore
+     * Creates a secured Jetty server connector. Keystore required, truststore
      * optional. If truststore not specified keystore will be reused.
      *
-     * @param server    Jetty server
-     * @param sslStores the security sslStores.
-     * @param host      host
-     * @param port      port
-     * @return a ssl socket jetty
+     * @param server              Jetty server
+     * @param sslStores           the security sslStores.
+     * @param host                host
+     * @param port                port
+     * @param trustForwardHeaders if the headers of reverse proxies (Forwarded, X-Forwarded-*) are trusted
+     * @param http2               if HTTP/2 is offered in addition to HTTP/1.1; the client chooses with ALPN
+     * @return a secured server connector
      */
     public static ServerConnector createSecureSocketConnector(Server server,
                                                               String host,
                                                               int port,
                                                               SslStores sslStores,
-                                                              boolean trustForwardHeaders) {
+                                                              boolean trustForwardHeaders,
+                                                              boolean http2) {
         Assert.notNull(server, "'server' must not be null");
         Assert.notNull(host, "'host' must not be null");
         Assert.notNull(sslStores, "'sslStores' must not be null");
@@ -102,31 +108,51 @@ public class SocketConnectorFactory {
             sslContextFactory.setWantClientAuth(true);
         }
 
-        HttpConnectionFactory httpConnectionFactory = createHttpConnectionFactory(trustForwardHeaders, true);
+        HttpConfiguration httpConfiguration = createHttpConfiguration(trustForwardHeaders, true);
+        HttpConnectionFactory http11 = new HttpConnectionFactory(httpConfiguration);
 
-        ServerConnector connector = new ServerConnector(server, sslContextFactory, httpConnectionFactory);
+        ServerConnector connector;
+        if (http2) {
+            // TLS -> ALPN -> HTTP/2 or HTTP/1.1. Clients that do not use ALPN get HTTP/1.1.
+            HTTP2ServerConnectionFactory h2 = new HTTP2ServerConnectionFactory(httpConfiguration);
+            ALPNServerConnectionFactory alpn = new ALPNServerConnectionFactory();
+            alpn.setDefaultProtocol(http11.getProtocol());
+
+            // HTTP/2 forbids a number of weak cipher suites: prefer the ones that are allowed.
+            sslContextFactory.setCipherComparator(HTTP2Cipher.COMPARATOR);
+            sslContextFactory.setUseCipherSuitesOrder(true);
+
+            SslConnectionFactory tls = new SslConnectionFactory(sslContextFactory, alpn.getProtocol());
+            connector = new ServerConnector(server, tls, alpn, h2, http11);
+        } else {
+            connector = new ServerConnector(server, sslContextFactory, http11);
+        }
         initializeConnector(connector, host, port);
         return connector;
     }
 
     private static void initializeConnector(ServerConnector connector, String host, int port) {
-        // Set some timeout options to make debugging easier.
-        connector.setIdleTimeout(TimeUnit.HOURS.toMillis(1));
+        // The idle timeout is the Jetty default (30 seconds): a connection without traffic does not hold on to
+        // resources of the server for long.
         connector.setHost(host);
         connector.setPort(port);
     }
 
-    private static HttpConnectionFactory createHttpConnectionFactory(boolean trustForwardHeaders, boolean secure) {
+    private static HttpConfiguration createHttpConfiguration(boolean trustForwardHeaders, boolean secure) {
         HttpConfiguration httpConfig = new HttpConfiguration();
         httpConfig.setSecureScheme("https");
+        // Do not tell clients which server, and which version of it, is running.
+        httpConfig.setSendServerVersion(false);
+        httpConfig.setSendXPoweredBy(false);
         if (secure) {
             // Gives the servlet layer the TLS information (secure flag, certificates) and, as is the Jetty default,
             // rejects requests whose host does not match the certificate that was served (SNI host check).
             httpConfig.addCustomizer(new SecureRequestCustomizer());
         }
-        if(trustForwardHeaders)
+        if (trustForwardHeaders) {
             httpConfig.addCustomizer(new ForwardedRequestCustomizer());
-        return new HttpConnectionFactory(httpConfig);
+        }
+        return httpConfig;
     }
 
 }

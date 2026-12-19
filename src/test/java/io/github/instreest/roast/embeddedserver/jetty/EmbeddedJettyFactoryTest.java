@@ -46,7 +46,7 @@ public class EmbeddedJettyFactoryTest {
 
         verify(jettyServerFactory, times(1)).create(100, 10, 10000);
         verifyNoMoreInteractions(jettyServerFactory);
-        assertTrue(((JettyHandler) server.getHandler()).getSessionCookieConfig().isHttpOnly());
+        assertTrue(server.getDescendant(JettyHandler.class).getSessionCookieConfig().isHttpOnly());
     }
 
     @Test
@@ -102,7 +102,7 @@ public class EmbeddedJettyFactoryTest {
         embeddedServer.trustForwardHeaders(true);
         embeddedServer.ignite("localhost", 6759, null, 100, 10, 10000);
 
-        assertFalse(((JettyHandler) server.getHandler()).getSessionCookieConfig().isHttpOnly());
+        assertFalse(server.getDescendant(JettyHandler.class).getSessionCookieConfig().isHttpOnly());
     }
 
     @After

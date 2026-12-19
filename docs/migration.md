@@ -51,5 +51,16 @@ What changes for an application
   no longer trusted by default, because any client can send them: `request.ip()`, `request.scheme()`,
   `request.host()` and the `Secure` flag of the session cookie now describe the actual connection. Behind a reverse
   proxy that sets these headers, call `trustForwardHeaders()` before the first route is declared.
+* Responses no longer carry a `Server` header, and errors that are answered before a route is reached (for example
+  `400 Bad Request`) get a minimal error page instead of the error page of Jetty.
+* Idle connections are closed after 30 seconds (the Jetty default) instead of one hour.
+* `stop()` lets the requests that are being handled complete, for up to 30 seconds, and the server is stopped the
+  same way when the JVM is shut down. `stopTimeout(Duration.ZERO)` restores the immediate stop. A stop that fails
+  is logged; it no longer exits the JVM.
+* With `secure(...)`, HTTP/2 is offered in addition to HTTP/1.1. `http2(false)` switches it off.
+* Request bodies and form parameters without a charset are read as UTF-8, and a writer obtained from
+  `response.raw()` writes UTF-8.
+
+  These defaults of the embedded server are described in [The embedded server](./embedded-server.md).
 * Maven: the coordinates are `io.github.instreest:roast-java` (see the [README](../README.md)), and `jetty-ee11-webapp` is no longer a
   transitive dependency; declare it yourself if you use Jetty's `WebAppContext`.
