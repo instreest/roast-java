@@ -9,6 +9,8 @@ Roast — Spark, freshly roasted for modern Java. Roast is a fork of [Spark](htt
 Getting started
 ----------------
 
+Not on Maven Central yet, so install it locally first:
+
     git clone https://github.com/instreest/roast-java.git
     cd roast-java
     ./mvnw install
@@ -31,7 +33,6 @@ void main() {
 
 View at: http://localhost:4567/hello
 
-
 Documents
 ----------
 
@@ -48,7 +49,6 @@ You can also check out the javadoc. After getting the source from
 The result is put in /target/reports/apidocs
 
 When committing to the project please use the Spark format configured in [config/spark_formatter_intellij.xml](./config/spark_formatter_intellij.xml)
-
 
 Examples
 ---------
