@@ -1,27 +1,13 @@
 [![](https://github.com/instreest/roast-java/actions/workflows/ci.yml/badge.svg)](https://github.com/instreest/roast-java/actions/workflows/ci.yml)
 [![](https://img.shields.io/github/license/instreest/roast-java.svg)](./LICENSE)
 
-roast-java - a tiny web framework for Java 25
+ Roast- a tiny web framework for Java 25
 ==============================================
 
-roast-java is a fork of [Spark](https://github.com/perwendel/spark) for Jakarta Servlet 6.1, Jetty 12 and Java 25.
-
-The API is the one of Spark, so the Spark documentation applies: http://sparkjava.com/documentation
-
-Coming from Spark? See [Migrating from Spark to roast-java](./docs/migration.md).
-
-Virtual threads, compact source files and compact object headers: see [Java 25 features](./docs/java-25.md).
+Roast — Spark, roasted for modern Java. Roast is a fork of [Spark](https://github.com/perwendel/spark) for Jakarta Servlet 6.1, Jetty 12 and Java 25.
 
 Getting started
 ---------------
-
-roast-java needs Java 25 or newer. It is not on Maven Central yet, so install it into your local Maven repository first:
-
-    git clone https://github.com/instreest/roast-java.git
-    cd roast-java
-    ./mvnw install
-
-Add it to your project:
 
 ```xml
 <dependency>
