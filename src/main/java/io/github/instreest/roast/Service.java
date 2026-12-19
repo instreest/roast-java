@@ -101,7 +101,7 @@ public final class Service extends Routable {
         System.exit(100);
     };
 
-    private boolean trustForwardHeaders = true;
+    private boolean trustForwardHeaders = false;
     private boolean virtualThreads = true;
 
     /**
@@ -774,8 +774,12 @@ public final class Service extends Routable {
     }
 
     /**
-     * Sets Roast to trust the HTTP headers that are commonly used in reverse proxies.
-     * More info at https://www.eclipse.org/jetty/javadoc/current/org/eclipse/jetty/server/ForwardedRequestCustomizer.html
+     * Sets Roast to trust the HTTP headers that are commonly used in reverse proxies (Forwarded, X-Forwarded-For,
+     * X-Forwarded-Proto, X-Forwarded-Host, ...): the scheme, host and client address of a request are then taken
+     * from these headers.
+     * <p>
+     * The headers are not trusted by default, because any client can send them. Only call this when the server is
+     * behind a reverse proxy that sets or removes these headers on every request and cannot be bypassed.
      */
     public synchronized Service trustForwardHeaders() {
         if (initialized) {
@@ -787,8 +791,7 @@ public final class Service extends Routable {
     }
 
     /**
-     * Sets Roast to NOT trust the HTTP headers that are commonly used in reverse proxies.
-     * More info at https://www.eclipse.org/jetty/javadoc/current/org/eclipse/jetty/server/ForwardedRequestCustomizer.html
+     * Sets Roast to NOT trust the HTTP headers that are commonly used in reverse proxies. This is the default.
      */
     public synchronized Service untrustForwardHeaders() {
         if (initialized) {

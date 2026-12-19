@@ -1301,16 +1301,19 @@ public class Roast {
     // Security //
 
     /**
-     * Sets Roast to trust Forwarded, X-Forwarded-Host, X-Forwarded-Server, X-Forwarded-For, X-Forwarded-Proto, X-Proxied-Https headers
-     * as defined at https://www.eclipse.org/jetty/javadoc/current/org/eclipse/jetty/server/ForwardedRequestCustomizer.html
+     * Sets Roast to trust the Forwarded, X-Forwarded-Host, X-Forwarded-Server, X-Forwarded-For, X-Forwarded-Proto and
+     * X-Proxied-Https headers: the scheme, host and client address of a request are then taken from these headers.
+     * <p>
+     * The headers are not trusted by default, because any client can send them. Only call this when the server is
+     * behind a reverse proxy that sets or removes these headers on every request and cannot be bypassed.
      */
     public static void trustForwardHeaders() {
         getInstance().trustForwardHeaders();
     }
 
     /**
-     * Sets Roast to NOT trust Forwarded, X-Forwarded-Host, X-Forwarded-Server, X-Forwarded-For, X-Forwarded-Proto, X-Proxied-Https headers
-     * as defined at https://www.eclipse.org/jetty/javadoc/current/org/eclipse/jetty/server/ForwardedRequestCustomizer.html
+     * Sets Roast to NOT trust the Forwarded, X-Forwarded-Host, X-Forwarded-Server, X-Forwarded-For, X-Forwarded-Proto
+     * and X-Proxied-Https headers. This is the default.
      */
     public static void untrustForwardHeaders() {
         getInstance().untrustForwardHeaders();

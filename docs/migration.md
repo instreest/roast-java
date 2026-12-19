@@ -47,5 +47,9 @@ What changes for an application
 * HTTPS: requests whose host name does not match the served certificate are rejected with `400 Invalid SNI`
   (the Jetty default). The certificate has to cover every host name (subject alternative names) the server is
   reached by.
+* The headers of reverse proxies (`Forwarded`, `X-Forwarded-For`, `X-Forwarded-Proto`, `X-Forwarded-Host`, ...) are
+  no longer trusted by default, because any client can send them: `request.ip()`, `request.scheme()`,
+  `request.host()` and the `Secure` flag of the session cookie now describe the actual connection. Behind a reverse
+  proxy that sets these headers, call `trustForwardHeaders()` before the first route is declared.
 * Maven: the coordinates are `io.github.instreest:roast-java` (see the [README](../README.md)), and `jetty-ee11-webapp` is no longer a
   transitive dependency; declare it yourself if you use Jetty's `WebAppContext`.

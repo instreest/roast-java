@@ -65,7 +65,7 @@ public class EmbeddedJettyServer implements EmbeddedServer {
     private Optional<Long> webSocketIdleTimeoutMillis;
 
     private ThreadPool threadPool = null;
-    private boolean trustForwardHeaders = true; // true by default
+    private boolean trustForwardHeaders = false; // forwarded headers can be sent by any client
     private boolean virtualThreads = true; // true by default
 
     public EmbeddedJettyServer(JettyServerFactory serverFactory, Handler handler) {

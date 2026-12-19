@@ -53,9 +53,10 @@ public interface EmbeddedServer {
 
 
     /**
-     * Must be called before ignite()
+     * Sets if the headers of reverse proxies (Forwarded, X-Forwarded-*) are trusted. Must be called before ignite().
+     * Not trusted unless this is called with true.
      *
-     * Must be it's own default method to maintain backwards compatibility. Move to ignite method in 3.0.
+     * @param trust true to take scheme, host and client address from these headers
      */
     default void trustForwardHeaders(boolean trust) {
 

@@ -293,13 +293,13 @@ public class GenericIntegrationTest {
     }
 
     @Test
-    public void testXForwardedFor() throws Exception {
+    public void testXForwardedForIsIgnoredByDefault() throws Exception {
         final String xForwardedFor = "XXX.XXX.XXX.XXX";
         Map<String, String> headers = new HashMap<>();
         headers.put("X-Forwarded-For", xForwardedFor);
 
         UrlResponse response = testUtil.doMethod("GET", "/ip", null, false, "text/html", headers);
-        Assert.assertEquals(xForwardedFor, response.body);
+        Assert.assertNotEquals(xForwardedFor, response.body);
 
         response = testUtil.doMethod("GET", "/ip", null, false, "text/html", null);
         Assert.assertNotEquals(xForwardedFor, response.body);
