@@ -1,24 +1,24 @@
-[![](https://github.com/instreest/roast-web/actions/workflows/ci.yml/badge.svg)](https://github.com/instreest/roast-web/actions/workflows/ci.yml)
-[![](https://img.shields.io/github/license/instreest/roast-web.svg)](./LICENSE)
+[![](https://github.com/instreest/roast-java/actions/workflows/ci.yml/badge.svg)](https://github.com/instreest/roast-java/actions/workflows/ci.yml)
+[![](https://img.shields.io/github/license/instreest/roast-java.svg)](./LICENSE)
 
-roast-web - a tiny web framework for Java 25
+roast-java - a tiny web framework for Java 25
 ==============================================
 
-roast-web is a fork of [Spark](https://github.com/perwendel/spark) for Jakarta Servlet 6.1, Jetty 12 and Java 25.
+roast-java is a fork of [Spark](https://github.com/perwendel/spark) for Jakarta Servlet 6.1, Jetty 12 and Java 25.
 
 The API is the one of Spark, so the Spark documentation applies: http://sparkjava.com/documentation
 
-Coming from Spark? See [Migrating from Spark to roast-web](./docs/migration.md).
+Coming from Spark? See [Migrating from Spark to roast-java](./docs/migration.md).
 
 Virtual threads, compact source files and compact object headers: see [Java 25 features](./docs/java-25.md).
 
 Getting started
 ---------------
 
-roast-web needs Java 25 or newer. It is not on Maven Central yet, so install it into your local Maven repository first:
+roast-java needs Java 25 or newer. It is not on Maven Central yet, so install it into your local Maven repository first:
 
-    git clone https://github.com/instreest/roast-web.git
-    cd roast-web
+    git clone https://github.com/instreest/roast-java.git
+    cd roast-java
     ./mvnw install
 
 Add it to your project:
@@ -26,13 +26,13 @@ Add it to your project:
 ```xml
 <dependency>
     <groupId>io.github.instreest</groupId>
-    <artifactId>roast-web</artifactId>
+    <artifactId>roast-java</artifactId>
     <version>3.0.0-SNAPSHOT</version>
 </dependency>
 ```
 
 ```java
-import static spark.Spark.*;
+import static io.github.instreest.roast.Roast.*;
 
 void main() {
     get("/hello", (request, response) -> "Hello World!");
@@ -44,7 +44,7 @@ View at: http://localhost:4567/hello
 
 Check out and try the examples in the source code.
 You can also check out the javadoc. After getting the source from
-[github](https://github.com/instreest/roast-web) run:
+[github](https://github.com/instreest/roast-java) run:
 
     ./mvnw javadoc:javadoc
 
@@ -58,7 +58,7 @@ Examples
 Simple example showing some basic functionality
 
 ```java
-import static spark.Spark.*;
+import static io.github.instreest.roast.Roast.*;
 
 /**
  * A simple example just showing some basic functionality
@@ -67,7 +67,7 @@ public class SimpleExample {
 
     public static void main(String[] args) {
 
-        //  port(5678); <- Uncomment this if you want spark to listen to port 5678 instead of the default 4567
+        //  port(5678); <- Uncomment this if you want the server to listen to port 5678 instead of the default 4567
 
         get("/hello", (request, response) -> "Hello World!");
 
@@ -108,7 +108,7 @@ public class SimpleExample {
 A simple CRUD example showing how to create, get, update and delete book resources
 
 ```java
-import static spark.Spark.*;
+import static io.github.instreest.roast.Roast.*;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -230,7 +230,7 @@ public class Books {
 Example showing a very simple (and stupid) authentication filter that is executed before all other resources
 
 ```java
-import static spark.Spark.*;
+import static io.github.instreest.roast.Roast.*;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -287,8 +287,8 @@ public class FilterExample {
 Example showing how to use attributes
 
 ```java
-import static spark.Spark.after;
-import static spark.Spark.get;
+import static io.github.instreest.roast.Roast.after;
+import static io.github.instreest.roast.Roast.get;
 
 /**
  * Example showing the use of attributes
@@ -325,7 +325,7 @@ public class FilterExampleAttributes {
 Example showing how to serve static resources
 
 ```java
-import static spark.Spark.*;
+import static io.github.instreest.roast.Roast.*;
 
 public class StaticResources {
 
@@ -344,7 +344,7 @@ public class StaticResources {
 Example showing how to define content depending on accept type
 
 ```java
-import static spark.Spark.*;
+import static io.github.instreest.roast.Roast.*;
 
 public class JsonAcceptTypeExample {
 
@@ -408,7 +408,7 @@ public class FreeMarkerExample {
             attributes.put("message", "Hello FreeMarker World");
 
             // The hello.ftl file is located in directory:
-            // src/test/resources/spark/examples/templateview/freemarker
+            // src/test/resources/io/github/instreest/roast/examples/templateview/freemarker
             return modelAndView(attributes, "hello.ftl");
         }, new FreeMarkerTemplateEngine());
     }
@@ -449,7 +449,7 @@ public class TransformerExample {
 License
 -------
 
-roast-web is licensed under the [Apache License, Version 2.0](./LICENSE).
+roast-java is licensed under the [Apache License, Version 2.0](./LICENSE).
 
 It is a modified version of [Spark](https://github.com/perwendel/spark), Copyright 2011-2015 Per Wendel. The changes
 made by this fork are listed in [NOTICE](./NOTICE).
