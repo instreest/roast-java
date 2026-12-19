@@ -1,5 +1,5 @@
 Releasing roast-java
-===================
+====================
 
 Status: prepared, not in use yet. roast-java has not been published to Maven Central.
 

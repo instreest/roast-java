@@ -1,5 +1,5 @@
 Migrating from Spark to roast-java
-=================================
+==================================
 
 roast-java is a fork of [Spark](https://github.com/perwendel/spark) 2.9.4. The API is the same, the
 platform and the names are not:
