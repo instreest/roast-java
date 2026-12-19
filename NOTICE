@@ -129,7 +129,7 @@ The changes are distributed under the same Apache License, Version 2.0:
 * Migration from Java Servlet 3.1 (javax.servlet) to Jakarta Servlet 6.1 (jakarta.servlet).
 * Migration of the embedded server from Jetty 9.4 to Jetty 12.1 (EE11 environment), including the
   Jetty WebSocket API.
-* The minimum Java version is now Java 17.
+* The minimum Java version is now Java 25. The embedded server handles requests on virtual threads by default.
 * Build and test dependencies were updated accordingly (PowerMock was removed).
 * The Maven coordinates were changed from com.sparkjava:spark-core to io.github.instreest:roast-web and the
   build no longer inherits from org.sonatype.oss:oss-parent.

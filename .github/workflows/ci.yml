@@ -10,8 +10,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        java: [ '17', '21', '25' ]
-    name: Java Version ${{ matrix.java }}
+        java: [ '25' ]
+        # also run the tests with compact object headers (JEP 519) enabled
+        options: [ '', '-Pcompact-object-headers' ]
+    name: Java Version ${{ matrix.java }} ${{ matrix.options }}
     steps:
       - uses: actions/checkout@v4
       - name: Setup java
@@ -21,4 +23,4 @@ jobs:
           java-version: ${{ matrix.java }}
           architecture: x64
           cache: maven
-      - run: ./mvnw -B verify
+      - run: ./mvnw -B ${{ matrix.options }} verify

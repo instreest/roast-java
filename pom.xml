@@ -2,7 +2,7 @@
   NOTICE OF MODIFICATION:
   This file has been modified from the original Spark source (https://github.com/perwendel/spark)
   by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
-  and Java 17+; the project is built stand-alone under the fork's own Maven coordinates.
+  and Java 25; the project is built stand-alone under the fork's own Maven coordinates.
   The original copyright and license notices are retained.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -14,7 +14,7 @@
     <packaging>bundle</packaging>
     <version>3.0.0-SNAPSHOT</version>
     <name>roast-web</name>
-    <description>A micro framework for creating web applications in Kotlin and Java with minimal effort. Fork of Spark (com.sparkjava:spark-core) for Jakarta Servlet 6.1 / Jetty 12 / Java 17+</description>
+    <description>A micro framework for creating web applications in Kotlin and Java with minimal effort. Fork of Spark (com.sparkjava:spark-core) for Jakarta Servlet 6.1 / Jetty 12 / Java 25</description>
     <url>https://github.com/instreest/roast-web</url>
     <inceptionYear>2011</inceptionYear>
     <licenses>
@@ -42,8 +42,9 @@
     </issueManagement>
 
     <properties>
-        <!-- Minimum Java version: the one required by Jakarta Servlet 6.1 (Jakarta EE 11) and Jetty 12 -->
-        <java.version>17</java.version>
+        <!-- Java 25: virtual threads without pinning on synchronized, compact source files, compact object headers -->
+        <java.version>25</java.version>
+        <!-- Extra JVM options for the tests, see the profile compact-object-headers -->
         <surefire.jvmArgs></surefire.jvmArgs>
         <maven.compiler.release>${java.version}</maven.compiler.release>
         <jetty.version>12.1.16</jetty.version>
@@ -248,7 +249,8 @@
                 <configuration>
                     <forkCount>1</forkCount>
                     <reuseForks>false</reuseForks>
-                    <argLine>${surefire.jvmArgs}</argLine>
+                    <!-- Mockito attaches its inline mock maker agent at runtime -->
+                    <argLine>-XX:+EnableDynamicAgentLoading ${surefire.jvmArgs}</argLine>
                 </configuration>
             </plugin>
             <plugin>
@@ -270,14 +272,11 @@
     </build>
 
     <profiles>
-        <!-- Mockito attaches its inline mock maker agent at runtime. The flag only exists since Java 21. -->
+        <!-- mvn -Pcompact-object-headers verify: runs the tests with compact object headers (JEP 519) enabled -->
         <profile>
-            <id>dynamic-agent-loading</id>
-            <activation>
-                <jdk>[21,)</jdk>
-            </activation>
+            <id>compact-object-headers</id>
             <properties>
-                <surefire.jvmArgs>-XX:+EnableDynamicAgentLoading</surefire.jvmArgs>
+                <surefire.jvmArgs>-XX:+UseCompactObjectHeaders</surefire.jvmArgs>
             </properties>
         </profile>
         <!--

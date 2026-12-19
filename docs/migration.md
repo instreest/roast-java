@@ -8,13 +8,16 @@ platform is not:
 |---|---|---|
 | Servlet API | Java Servlet 3.1 (`javax.servlet`) | Jakarta Servlet 6.1 (`jakarta.servlet`, Jakarta EE 11) |
 | Embedded server | Jetty 9.4 | Jetty 12.1 (EE11) |
-| Java | 8+ | 17+ |
+| Java | 8+ | 25+ |
 | Maven coordinates | `com.sparkjava:spark-core` | `io.github.instreest:roast-web` |
 
 What changes for an application
 -------------------------------
 
-* Java 17 or newer is required, to build and to run.
+* Java 25 or newer is required, to build and to run.
+* The embedded server handles requests on virtual threads by default, see [Java 25 features](./java-25.md). Code that
+  relies on a bounded thread pool or on thread locals of pooled threads has to be reviewed, or virtual threads have to
+  be switched off with `virtualThreads(false)`.
 * Replace `javax.servlet.*` imports with `jakarta.servlet.*` (e.g. when using `request.raw()`, `response.raw()` or
   `MultipartConfigElement`). When deploying to an external container with `spark.servlet.SparkFilter`, the container
   has to support Jakarta Servlet 6.1 (e.g. Jetty 12.1 EE11, Tomcat 11).
