@@ -17,7 +17,7 @@
 /*
  * NOTICE OF MODIFICATION:
  * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
- * by the roast-web fork in 2026: move from the package "spark" to "io.github.instreest.roast".
+ * by the roast-java fork in 2026: move from the package "spark" to "io.github.instreest.roast".
  * The original copyright and license notices are retained.
  */
 package io.github.instreest.roast.routematch;

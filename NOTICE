@@ -117,13 +117,13 @@ Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
 * Assert.java. Copyright 2002-2013 Colin Sampaleanu
 
 ====
-MODIFICATIONS (roast-web fork)
+MODIFICATIONS (roast-java fork)
 
 This product is a modified version of Spark (https://github.com/perwendel/spark),
 Copyright 2011-2015 Per Wendel, which is licensed under the terms of the
 Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
 
-The roast-web fork (https://github.com/instreest/roast-web) changed the original work in 2026 as follows.
+The roast-java fork (https://github.com/instreest/roast-java) changed the original work in 2026 as follows.
 The changes are distributed under the same Apache License, Version 2.0:
 
 * Migration from Java Servlet 3.1 (javax.servlet) to Jakarta Servlet 6.1 (jakarta.servlet).
@@ -135,7 +135,7 @@ The changes are distributed under the same Apache License, Version 2.0:
 * The classes named after the original project were renamed: Spark to Roast, SparkFilter to ApplicationFilter,
   SparkApplication to WebApplication and SparkUtils to RouteUtils. References to them in other files, in log
   messages and in Javadoc were changed accordingly.
-* The Maven coordinates were changed from com.sparkjava:spark-core to io.github.instreest:roast-web and the
+* The Maven coordinates were changed from com.sparkjava:spark-core to io.github.instreest:roast-java and the
   build no longer inherits from org.sonatype.oss:oss-parent.
 * The Travis CI configuration was removed; the build runs on GitHub Actions.
 

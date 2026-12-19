@@ -1,5 +1,5 @@
 /*
- * This file was added by the roast-web fork of Spark (https://github.com/perwendel/spark) in 2026.
+ * This file was added by the roast-java fork of Spark (https://github.com/perwendel/spark) in 2026.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.

@@ -1,15 +1,15 @@
-Migrating from Spark to roast-web
+Migrating from Spark to roast-java
 =================================
 
-roast-web is a fork of [Spark](https://github.com/perwendel/spark) 2.9.4. The API is the same, the
+roast-java is a fork of [Spark](https://github.com/perwendel/spark) 2.9.4. The API is the same, the
 platform and the names are not:
 
-| | Spark 2.9.4 | roast-web |
+| | Spark 2.9.4 | roast-java |
 |---|---|---|
 | Servlet API | Java Servlet 3.1 (`javax.servlet`) | Jakarta Servlet 6.1 (`jakarta.servlet`, Jakarta EE 11) |
 | Embedded server | Jetty 9.4 | Jetty 12.1 (EE11) |
 | Java | 8+ | 25+ |
-| Maven coordinates | `com.sparkjava:spark-core` | `io.github.instreest:roast-web` |
+| Maven coordinates | `com.sparkjava:spark-core` | `io.github.instreest:roast-java` |
 | Java package | `spark` | `io.github.instreest.roast` |
 
 What changes for an application
@@ -17,11 +17,11 @@ What changes for an application
 
 * Java 25 or newer is required, to build and to run.
 * The classes moved from the package `spark` to `io.github.instreest.roast`. Replace `spark.` with
-  `io.github.instreest.roast.` in imports and in configuration such as the `filter-class` in `web.xml`. roast-web and
+  `io.github.instreest.roast.` in imports and in configuration such as the `filter-class` in `web.xml`. roast-java and
   the original Spark can therefore be on the same class path.
 * The classes that carried the name of the original project were renamed, all other class names are unchanged:
 
-  | Spark 2.9.4 | roast-web |
+  | Spark 2.9.4 | roast-java |
   |---|---|
   | `spark.Spark` | `io.github.instreest.roast.Roast` |
   | `spark.servlet.SparkFilter` | `io.github.instreest.roast.servlet.ApplicationFilter` |
@@ -47,5 +47,5 @@ What changes for an application
 * HTTPS: requests whose host name does not match the served certificate are rejected with `400 Invalid SNI`
   (the Jetty default). The certificate has to cover every host name (subject alternative names) the server is
   reached by.
-* Maven: the coordinates are `io.github.instreest:roast-web` (see the [README](../README.md)), and `jetty-ee11-webapp` is no longer a
+* Maven: the coordinates are `io.github.instreest:roast-java` (see the [README](../README.md)), and `jetty-ee11-webapp` is no longer a
   transitive dependency; declare it yourself if you use Jetty's `WebAppContext`.

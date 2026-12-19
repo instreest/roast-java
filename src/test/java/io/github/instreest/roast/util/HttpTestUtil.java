@@ -1,7 +1,7 @@
 /*
  * NOTICE OF MODIFICATION:
  * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
- * by the roast-web fork in 2026: move from the package "spark" to "io.github.instreest.roast",
+ * by the roast-java fork in 2026: move from the package "spark" to "io.github.instreest.roast",
  * and rename of the class from "SparkTestUtil" to "HttpTestUtil".
  * The original copyright and license notices are retained.
  */

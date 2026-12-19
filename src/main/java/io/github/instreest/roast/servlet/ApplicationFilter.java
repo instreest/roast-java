@@ -17,7 +17,7 @@
 /*
  * NOTICE OF MODIFICATION:
  * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
- * by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
+ * by the roast-java fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
  * and Java 25, and move from the package "spark" to "io.github.instreest.roast",
  * and rename of the class from "SparkFilter" to "ApplicationFilter".
  * The original copyright and license notices are retained.
