@@ -97,7 +97,7 @@
             <version>${jetty.version}</version>
         </dependency>
 
-        <!-- Only used to test the deployment as a web application (spark.servlet.SparkFilter) -->
+        <!-- Only used to test the deployment as a web application (SparkFilter) -->
         <dependency>
             <groupId>org.eclipse.jetty.ee11</groupId>
             <artifactId>jetty-ee11-webapp</artifactId>

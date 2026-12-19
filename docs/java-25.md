@@ -21,7 +21,7 @@ To handle requests on the platform threads of the thread pool instead, switch vi
 route is mapped:
 
 ```java
-import static spark.Spark.*;
+import static io.github.instreest.roast.Spark.*;
 
 public class PlatformThreads {
     public static void main(String[] args) {
@@ -39,7 +39,7 @@ Compact source files
 An application can be written as a compact source file (JEP 512): no class declaration and an instance `main` method.
 
 ```java
-import static spark.Spark.*;
+import static io.github.instreest.roast.Spark.*;
 
 void main() {
     get("/hello", (request, response) -> "Hello World!");
