@@ -1,30 +1,45 @@
-Migrating from Spark to roast-web
-=================================
+Migrating from Spark to roast-java
+==================================
 
-roast-web is a fork of [Spark](https://github.com/perwendel/spark) 2.9.4. The API (`spark.*` packages) is the same, the
-platform is not:
+roast-java is a fork of [Spark](https://github.com/perwendel/spark) 2.9.4. The API is the same, the
+platform and the names are not:
 
-| | Spark 2.9.4 | roast-web |
+| | Spark 2.9.4 | roast-java |
 |---|---|---|
 | Servlet API | Java Servlet 3.1 (`javax.servlet`) | Jakarta Servlet 6.1 (`jakarta.servlet`, Jakarta EE 11) |
 | Embedded server | Jetty 9.4 | Jetty 12.1 (EE11) |
 | Java | 8+ | 25+ |
-| Maven coordinates | `com.sparkjava:spark-core` | `io.github.instreest:roast-web` |
+| Maven coordinates | `com.sparkjava:spark-core` | `io.github.instreest:roast-java` |
+| Java package | `spark` | `io.github.instreest.roast` |
 
 What changes for an application
 -------------------------------
 
 * Java 25 or newer is required, to build and to run.
+* The classes moved from the package `spark` to `io.github.instreest.roast`. Replace `spark.` with
+  `io.github.instreest.roast.` in imports and in configuration such as the `filter-class` in `web.xml`. roast-java and
+  the original Spark can therefore be on the same class path.
+* The classes that carried the name of the original project were renamed, all other class names are unchanged:
+
+  | Spark 2.9.4 | roast-java |
+  |---|---|
+  | `spark.Spark` | `io.github.instreest.roast.Roast` |
+  | `spark.servlet.SparkFilter` | `io.github.instreest.roast.servlet.ApplicationFilter` |
+  | `spark.servlet.SparkApplication` | `io.github.instreest.roast.servlet.WebApplication` |
+  | `spark.utils.SparkUtils` | `io.github.instreest.roast.utils.RouteUtils` |
+  | `Service.SPARK_DEFAULT_PORT` | `Service.DEFAULT_PORT` |
+
+  E.g. `import static spark.Spark.*;` becomes `import static io.github.instreest.roast.Roast.*;`.
 * The embedded server handles requests on virtual threads by default, see [Java 25 features](./java-25.md). Code that
   relies on a bounded thread pool or on thread locals of pooled threads has to be reviewed, or virtual threads have to
   be switched off with `virtualThreads(false)`.
 * Replace `javax.servlet.*` imports with `jakarta.servlet.*` (e.g. when using `request.raw()`, `response.raw()` or
-  `MultipartConfigElement`). When deploying to an external container with `spark.servlet.SparkFilter`, the container
+  `MultipartConfigElement`). When deploying to an external container with `io.github.instreest.roast.servlet.ApplicationFilter`, the container
   has to support Jakarta Servlet 6.1 (e.g. Jetty 12.1 EE11, Tomcat 11).
 * WebSocket handlers use the Jetty 12 WebSocket API: `@OnWebSocketConnect` is now `@OnWebSocketOpen`,
   `WebSocketListener`/`WebSocketAdapter` are now `Session.Listener`/`Session.Listener.Abstract`, and messages are sent
   with `session.sendText(text, Callback.NOOP)` instead of `session.getRemote().sendString(text)`.
-* Custom embedded servers: `spark.embeddedserver.jetty.JettyHandler` is now a Jetty
+* Custom embedded servers: `io.github.instreest.roast.embeddedserver.jetty.JettyHandler` is now a Jetty
   `org.eclipse.jetty.ee11.servlet.ServletContextHandler`, and `JettyServerFactory` returns a Jetty 12 `Server`.
 * With Jetty 12, key store and trust store files passed to `secure(...)` must exist when the server starts.
 * Requests whose path contains an encoded slash (`%2F`) are rejected with `400 Bad Request`, as Jakarta Servlet 6
@@ -32,5 +47,5 @@ What changes for an application
 * HTTPS: requests whose host name does not match the served certificate are rejected with `400 Invalid SNI`
   (the Jetty default). The certificate has to cover every host name (subject alternative names) the server is
   reached by.
-* Maven: the coordinates are `io.github.instreest:roast-web` (see the [README](../README.md)), and `jetty-ee11-webapp` is no longer a
+* Maven: the coordinates are `io.github.instreest:roast-java` (see the [README](../README.md)), and `jetty-ee11-webapp` is no longer a
   transitive dependency; declare it yourself if you use Jetty's `WebAppContext`.

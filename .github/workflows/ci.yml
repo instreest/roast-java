@@ -1,7 +1,9 @@
-name: Spark Framework CI
+name: CI
 
 on:
+  # branches are built through their pull request; a push is only built on main
   push:
+    branches: [ main ]
   pull_request:
 
 jobs:

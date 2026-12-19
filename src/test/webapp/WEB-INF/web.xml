@@ -2,8 +2,8 @@
 <!--
   NOTICE OF MODIFICATION:
   This file has been modified from the original Spark source (https://github.com/perwendel/spark)
-  by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
-  and Java 25. The original copyright and license notices are retained.
+  by the roast-java fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
+  and Java 25, and move from the package "spark" to "io.github.instreest.roast". The original copyright and license notices are retained.
 -->
 <web-app version="6.1"
          xmlns="https://jakarta.ee/xml/ns/jakartaee"
@@ -11,16 +11,16 @@
          xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_6_1.xsd">
     <display-name>Archetype Created Web Application</display-name>
     <filter>
-        <filter-name>SparkFilter</filter-name>
-        <filter-class>spark.servlet.SparkFilter</filter-class>
+        <filter-name>ApplicationFilter</filter-name>
+        <filter-class>io.github.instreest.roast.servlet.ApplicationFilter</filter-class>
         <init-param>
             <param-name>applicationClass</param-name>
-            <param-value>spark.servlet.MyApp</param-value>
+            <param-value>io.github.instreest.roast.servlet.MyApp</param-value>
         </init-param>
     </filter>
 
     <filter-mapping>
-        <filter-name>SparkFilter</filter-name>
+        <filter-name>ApplicationFilter</filter-name>
         <url-pattern>/*</url-pattern>
     </filter-mapping>
 </web-app>

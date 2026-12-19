@@ -117,13 +117,13 @@ Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
 * Assert.java. Copyright 2002-2013 Colin Sampaleanu
 
 ====
-MODIFICATIONS (roast-web fork)
+MODIFICATIONS (roast-java fork)
 
 This product is a modified version of Spark (https://github.com/perwendel/spark),
 Copyright 2011-2015 Per Wendel, which is licensed under the terms of the
 Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
 
-The roast-web fork (https://github.com/instreest/roast-web) changed the original work in 2026 as follows.
+The roast-java fork (https://github.com/instreest/roast-java) changed the original work in 2026 as follows.
 The changes are distributed under the same Apache License, Version 2.0:
 
 * Migration from Java Servlet 3.1 (javax.servlet) to Jakarta Servlet 6.1 (jakarta.servlet).
@@ -131,10 +131,14 @@ The changes are distributed under the same Apache License, Version 2.0:
   Jetty WebSocket API.
 * The minimum Java version is now Java 25. The embedded server handles requests on virtual threads by default.
 * Build and test dependencies were updated accordingly (PowerMock was removed).
-* The Maven coordinates were changed from com.sparkjava:spark-core to io.github.instreest:roast-web and the
+* The Java packages were moved from "spark" to "io.github.instreest.roast".
+* The classes named after the original project were renamed: Spark to Roast, SparkFilter to ApplicationFilter,
+  SparkApplication to WebApplication and SparkUtils to RouteUtils. References to them in other files, in log
+  messages and in Javadoc were changed accordingly.
+* The Maven coordinates were changed from com.sparkjava:spark-core to io.github.instreest:roast-java and the
   build no longer inherits from org.sonatype.oss:oss-parent.
 * The Travis CI configuration was removed; the build runs on GitHub Actions.
 
-Every modified source file carries a "NOTICE OF MODIFICATION" comment. The original copyright, license and
+Every source file of the original work was modified (at least its package) and carries a "NOTICE OF MODIFICATION" comment. The original copyright, license and
 attribution notices above and in the source files are retained unchanged.
 ====

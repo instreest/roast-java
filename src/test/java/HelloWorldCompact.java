@@ -1,5 +1,5 @@
 /*
- * This file was added by the roast-web fork of Spark (https://github.com/perwendel/spark) in 2026.
+ * This file was added by the roast-java fork of Spark (https://github.com/perwendel/spark) in 2026.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,10 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import static spark.Spark.*;
+import static io.github.instreest.roast.Roast.*;
 
 // Hello World as a compact source file (JEP 512): no class declaration, an instance main method.
-// A compact source file has no package, which is why this example is not in spark.examples.hello.
+// A compact source file has no package, which is why this example is not in io.github.instreest.roast.examples.hello.
 void main() {
     get("/hello", (request, response) -> "Hello World!");
 }

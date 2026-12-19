@@ -1,7 +1,7 @@
 <!--
   NOTICE OF MODIFICATION:
   This file has been modified from the original Spark source (https://github.com/perwendel/spark)
-  by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
+  by the roast-java fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
   and Java 25; the project is built stand-alone under the fork's own Maven coordinates.
   The original copyright and license notices are retained.
 -->
@@ -10,12 +10,12 @@
     <modelVersion>4.0.0</modelVersion>
     <!-- Coordinates of the fork: "com.sparkjava" is the namespace of the original project and is not used. -->
     <groupId>io.github.instreest</groupId>
-    <artifactId>roast-web</artifactId>
+    <artifactId>roast-java</artifactId>
     <packaging>bundle</packaging>
     <version>3.0.0-SNAPSHOT</version>
-    <name>roast-web</name>
+    <name>roast-java</name>
     <description>A micro framework for creating web applications in Kotlin and Java with minimal effort. Fork of Spark (com.sparkjava:spark-core) for Jakarta Servlet 6.1 / Jetty 12 / Java 25</description>
-    <url>https://github.com/instreest/roast-web</url>
+    <url>https://github.com/instreest/roast-java</url>
     <inceptionYear>2011</inceptionYear>
     <licenses>
         <license>
@@ -25,9 +25,9 @@
         </license>
     </licenses>
     <scm>
-        <connection>scm:git:https://github.com/instreest/roast-web.git</connection>
-        <developerConnection>scm:git:git@github.com:instreest/roast-web.git</developerConnection>
-        <url>https://github.com/instreest/roast-web</url>
+        <connection>scm:git:https://github.com/instreest/roast-java.git</connection>
+        <developerConnection>scm:git:git@github.com:instreest/roast-java.git</developerConnection>
+        <url>https://github.com/instreest/roast-java</url>
     </scm>
     <developers>
         <developer>
@@ -38,7 +38,7 @@
     </developers>
     <issueManagement>
         <system>GitHub</system>
-        <url>https://github.com/instreest/roast-web/issues</url>
+        <url>https://github.com/instreest/roast-java/issues</url>
     </issueManagement>
 
     <properties>
@@ -97,7 +97,7 @@
             <version>${jetty.version}</version>
         </dependency>
 
-        <!-- Only used to test the deployment as a web application (spark.servlet.SparkFilter) -->
+        <!-- Only used to test the deployment as a web application (SparkFilter) -->
         <dependency>
             <groupId>org.eclipse.jetty.ee11</groupId>
             <artifactId>jetty-ee11-webapp</artifactId>

@@ -1,7 +1,7 @@
 Java 25 features
 ================
 
-roast-web requires Java 25. This page describes how it uses, or works with, what Java 25 offers.
+roast-java requires Java 25. This page describes how it uses, or works with, what Java 25 offers.
 
 Virtual threads
 ---------------
@@ -21,7 +21,7 @@ To handle requests on the platform threads of the thread pool instead, switch vi
 route is mapped:
 
 ```java
-import static spark.Spark.*;
+import static io.github.instreest.roast.Roast.*;
 
 public class PlatformThreads {
     public static void main(String[] args) {
@@ -39,14 +39,14 @@ Compact source files
 An application can be written as a compact source file (JEP 512): no class declaration and an instance `main` method.
 
 ```java
-import static spark.Spark.*;
+import static io.github.instreest.roast.Roast.*;
 
 void main() {
     get("/hello", (request, response) -> "Hello World!");
 }
 ```
 
-Saved as `HelloWorld.java`, it can be started without compiling it first, with roast-web and its dependencies on the
+Saved as `HelloWorld.java`, it can be started without compiling it first, with roast-java and its dependencies on the
 class path:
 
     java -cp "libs/*" HelloWorld.java
@@ -58,10 +58,10 @@ Compact object headers
 ----------------------
 
 Compact object headers (JEP 519) shrink the header of every object from 12 to 8 bytes, which reduces heap usage. This
-is an option of the JVM, so it is enabled where the application is started, not in roast-web:
+is an option of the JVM, so it is enabled where the application is started, not in roast-java:
 
     java -XX:+UseCompactObjectHeaders -jar application.jar
 
-roast-web is tested with this option. To run the tests of roast-web with compact object headers:
+roast-java is tested with this option. To run the tests of roast-java with compact object headers:
 
     ./mvnw -Pcompact-object-headers verify

@@ -1,0 +1,194 @@
+/*
+ * Copyright 2011- Per Wendel
+ *
+ *  Licensed under the Apache License, Version 2.0 (the "License");
+ *  you may not use this file except in compliance with the License.
+ *  You may obtain a copy of the License at
+ *  
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+/*
+ * NOTICE OF MODIFICATION:
+ * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
+ * by the roast-java fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
+ * and Java 25, and move from the package "spark" to "io.github.instreest.roast",
+ * and rename of the class from "SparkFilter" to "ApplicationFilter".
+ * The original copyright and license notices are retained.
+ */
+package io.github.instreest.roast.servlet;
+
+import java.io.IOException;
+
+import jakarta.servlet.Filter;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.FilterConfig;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
+import jakarta.servlet.http.HttpServletResponse;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import io.github.instreest.roast.ExceptionMapper;
+import io.github.instreest.roast.globalstate.ServletFlag;
+import io.github.instreest.roast.http.matching.MatcherFilter;
+import io.github.instreest.roast.route.ServletRoutes;
+import io.github.instreest.roast.staticfiles.StaticFilesConfiguration;
+import io.github.instreest.roast.utils.StringUtils;
+
+/**
+ * Filter that can be configured to be used in a web.xml file.
+ * Needs the init parameter 'applicationClass' set to the application class where
+ * the adding of routes should be made.
+ *
+ * @author Per Wendel
+ */
+public class ApplicationFilter implements Filter {
+    private static final Logger LOG = LoggerFactory.getLogger(ApplicationFilter.class);
+
+    public static final String APPLICATION_CLASS_PARAM = "applicationClass";
+
+    private String filterPath;
+
+    private MatcherFilter matcherFilter;
+
+    /**
+     * It contains all the Roast application instances that was declared in the filter configuration. They can be one or more
+     * class names separated by commas.
+     */
+    private WebApplication[] applications;
+
+    @Override
+    public void init(FilterConfig filterConfig) throws ServletException {
+        ServletFlag.runFromServlet();
+
+        applications = getApplications(filterConfig);
+
+        for (WebApplication application : applications) {
+            application.init();
+        }
+
+        filterPath = FilterTools.getFilterPath(filterConfig);
+
+        matcherFilter = new MatcherFilter(ServletRoutes.get(), StaticFilesConfiguration.servletInstance, ExceptionMapper.getServletInstance(), true, false);
+    }
+
+    /**
+     * Returns an instance of {@link WebApplication} which on which {@link WebApplication#init() init()} will be called.
+     * Default implementation looks up the class name in the filterConfig using the key {@value #APPLICATION_CLASS_PARAM}.
+     * Subclasses can override this method to use different techniques to obtain an instance (i.e. dependency injection).
+     *
+     * @param filterConfig the filter configuration for retrieving parameters passed to this filter.
+     * @return the application containing the configuration.
+     * @throws ServletException if anything went wrong.
+     * @deprecated Use {@link #getApplications(FilterConfig)} instead.
+     */
+    @Deprecated
+    protected WebApplication getApplication(FilterConfig filterConfig) throws ServletException {
+        return getApplication(filterConfig.getInitParameter(APPLICATION_CLASS_PARAM));
+    }
+
+    /**
+     * Returns an instance of {@link WebApplication} which on which {@link WebApplication#init() init()} will be called.
+     * Default implementation looks up the class name in the filterConfig using the key {@value #APPLICATION_CLASS_PARAM}.
+     * Subclasses can override this method to use different techniques to obtain an instance (i.e. dependency injection).
+     *
+     * @param applicationClassName the application class name passed to this filter.
+     * @return the application containing the configuration.
+     * @throws ServletException if anything went wrong.
+     */
+    protected WebApplication getApplication(String applicationClassName) throws ServletException {
+        try {
+            Class<?> applicationClass = Class.forName(applicationClassName);
+            return (WebApplication) applicationClass.newInstance();
+        } catch (Exception exc) {
+            throw new ServletException(exc);
+        }
+    }
+
+    /**
+     * Returns the instances of {@link WebApplication} which on which {@link WebApplication#init() init()} will be called.
+     * Default implementation looks up the class names in the filterConfig using the key {@value #APPLICATION_CLASS_PARAM}.
+     * Subclasses can override this method to use different techniques to obtain an instance (i.e. dependency injection).
+     *
+     * @param filterConfig the filter configuration for retrieving parameters passed to this filter.
+     * @return the applications containing the configuration.
+     * @throws ServletException if anything went wrong.
+     */
+    protected WebApplication[] getApplications(final FilterConfig filterConfig) throws ServletException {
+
+        String classNames = filterConfig.getInitParameter(APPLICATION_CLASS_PARAM);
+        WebApplication[] solvedApplications = null;
+
+        if (StringUtils.isNotBlank(classNames)) {
+            final String[] names = classNames.split(",");
+
+            if (names != null && names.length > 0) {
+                solvedApplications = new WebApplication[names.length];
+
+                for (int index = 0; index < names.length; index++) {
+                    solvedApplications[index] = getApplication(names[index].trim());
+                }
+            } else {
+                throw new ServletException("There are no applications configured in the filter.");
+            }
+        }
+
+        return solvedApplications;
+    }
+
+    @Override
+    public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain) throws
+                                                                                              IOException,
+                                                                                              ServletException {
+        HttpServletRequest httpRequest = (HttpServletRequest) request; // NOSONAR
+        HttpServletResponse httpResponse = (HttpServletResponse) response; // NOSONAR
+
+        final String relativePath = FilterTools.getRelativePath(httpRequest, filterPath);
+
+        if (LOG.isDebugEnabled()) {
+            LOG.debug(relativePath);
+        }
+
+        HttpServletRequestWrapper requestWrapper = new HttpServletRequestWrapper(httpRequest) {
+            @Override
+            public String getPathInfo() {
+                return relativePath;
+            }
+
+            @Override
+            public String getRequestURI() {
+                return relativePath;
+            }
+        };
+
+        // handle static resources
+        boolean consumed = StaticFilesConfiguration.servletInstance.consume(httpRequest, httpResponse);
+
+        if (consumed) {
+            return;
+        }
+
+        matcherFilter.doFilter(requestWrapper, response, chain);
+    }
+
+    @Override
+    public void destroy() {
+        if (applications != null) {
+            for (WebApplication application : applications) {
+                application.destroy();
+            }
+        }
+    }
+
+}
