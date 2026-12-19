@@ -1,10 +1,10 @@
 [![](https://github.com/instreest/roast-java/actions/workflows/ci.yml/badge.svg)](https://github.com/instreest/roast-java/actions/workflows/ci.yml)
 [![](https://img.shields.io/github/license/instreest/roast-java.svg)](./LICENSE)
 
- Roast- a tiny web framework for Java 25
+Roast - a tiny web framework for Java 25
 ==============================================
 
-Roast — Spark, roasted for modern Java. Roast is a fork of [Spark](https://github.com/perwendel/spark) for Jakarta Servlet 6.1, Jetty 12 and Java 25.
+Roast — Spark, freshly roasted for modern Java. Roast is a fork of [Spark](https://github.com/perwendel/spark) for Jakarta Servlet 6.1, Jetty 12 and Java 25.
 
 Getting started
 ---------------
