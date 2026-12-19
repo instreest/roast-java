@@ -6,8 +6,14 @@ Roast - a tiny web framework for Java 25
 
 Roast — Spark, freshly roasted for modern Java. Roast is a fork of [Spark](https://github.com/perwendel/spark) for Jakarta Servlet 6.1, Jetty 12 and Java 25.
 
+Not on Maven Central yet: clone this repository and run ./mvnw install first.
+
 Getting started
 ---------------
+
+    git clone https://github.com/instreest/roast-web.git
+    cd roast-web
+    ./mvnw install
 
 ```xml
 <dependency>
