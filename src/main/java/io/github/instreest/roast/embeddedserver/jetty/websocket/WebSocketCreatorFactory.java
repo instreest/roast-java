@@ -44,14 +44,14 @@ public class WebSocketCreatorFactory {
      * @return The WebSocketCreator.
      */
     public static JettyWebSocketCreator create(WebSocketHandlerWrapper handlerWrapper) {
-        return new SparkWebSocketCreator(handlerWrapper.getHandler());
+        return new HandlerWebSocketCreator(handlerWrapper.getHandler());
     }
 
     // Package protected to be visible to the unit tests
-    static class SparkWebSocketCreator implements JettyWebSocketCreator {
+    static class HandlerWebSocketCreator implements JettyWebSocketCreator {
         private final Object handler;
 
-        private SparkWebSocketCreator(Object handler) {
+        private HandlerWebSocketCreator(Object handler) {
             this.handler = requireNonNull(handler, "handler cannot be null");
         }
 

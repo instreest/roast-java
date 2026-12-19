@@ -14,12 +14,12 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import io.github.instreest.roast.CustomErrorPages;
-import io.github.instreest.roast.Spark;
-import io.github.instreest.roast.util.SparkTestUtil;
+import io.github.instreest.roast.Roast;
+import io.github.instreest.roast.util.HttpTestUtil;
 
-import static io.github.instreest.roast.Spark.get;
-import static io.github.instreest.roast.Spark.internalServerError;
-import static io.github.instreest.roast.Spark.notFound;
+import static io.github.instreest.roast.Roast.get;
+import static io.github.instreest.roast.Roast.internalServerError;
+import static io.github.instreest.roast.Roast.notFound;
 
 public class CustomErrorPagesTest {
 
@@ -29,16 +29,16 @@ public class CustomErrorPagesTest {
     public static final String APPLICATION_JSON = "application/json";
     private static final String QUERY_PARAM_KEY = "qparkey";
 
-    static SparkTestUtil testUtil;
+    static HttpTestUtil testUtil;
 
     @AfterClass
     public static void tearDown() {
-        Spark.stop();
+        Roast.stop();
     }
 
     @BeforeClass
     public static void setup() throws IOException {
-        testUtil = new SparkTestUtil(4567);
+        testUtil = new HttpTestUtil(4567);
 
         get("/hello", (q, a) -> HELLO_WORLD);
 
@@ -56,26 +56,26 @@ public class CustomErrorPagesTest {
             return CUSTOM_INTERNAL;
         });
 
-        Spark.awaitInitialization();
+        Roast.awaitInitialization();
     }
 
     @Test
     public void testGetHi() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/hello", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/hello", null);
         Assert.assertEquals(200, response.status);
         Assert.assertEquals(HELLO_WORLD, response.body);
     }
 
     @Test
     public void testCustomNotFound() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/othernotmapped", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/othernotmapped", null);
         Assert.assertEquals(404, response.status);
         Assert.assertEquals(CUSTOM_NOT_FOUND, response.body);
     }
 
     @Test
     public void testCustomInternal() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/raiseinternal", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/raiseinternal", null);
         Assert.assertEquals(500, response.status);
         Assert.assertEquals(APPLICATION_JSON, response.headers.get("Content-Type"));
         Assert.assertEquals(CUSTOM_INTERNAL, response.body);
@@ -83,7 +83,7 @@ public class CustomErrorPagesTest {
 
     @Test
     public void testCustomInternalFailingRoute() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/raiseinternal?" + QUERY_PARAM_KEY + "=sumthin", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/raiseinternal?" + QUERY_PARAM_KEY + "=sumthin", null);
         Assert.assertEquals(500, response.status);
         Assert.assertEquals(CustomErrorPages.INTERNAL_ERROR, response.body);
     }

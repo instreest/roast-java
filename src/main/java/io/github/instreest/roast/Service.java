@@ -52,8 +52,8 @@ import static java.util.Objects.requireNonNull;
 import static io.github.instreest.roast.globalstate.ServletFlag.isRunningFromServlet;
 
 /**
- * Represents a Spark server "session".
- * If a user wants multiple 'Sparks' in his application the method {@link Service#ignite()} should be statically
+ * Represents a Roast server "session".
+ * If a user wants multiple services in an application the method {@link Service#ignite()} should be statically
  * imported and used to create instances. The instance should typically be named so when prefixing the 'routing' methods
  * the semantic makes sense. For example 'http' is a good variable name since when adding routes it would be:
  * Service http = ignite();
@@ -61,14 +61,14 @@ import static io.github.instreest.roast.globalstate.ServletFlag.isRunningFromSer
  * http.get("/hello", (q, a) {@literal ->} "Hello World");
  */
 public final class Service extends Routable {
-    private static final Logger LOG = LoggerFactory.getLogger("io.github.instreest.roast.Spark");
+    private static final Logger LOG = LoggerFactory.getLogger("io.github.instreest.roast.Roast");
 
-    public static final int SPARK_DEFAULT_PORT = 4567;
+    public static final int DEFAULT_PORT = 4567;
     protected static final String DEFAULT_ACCEPT_TYPE = "*/*";
 
     protected boolean initialized = false;
 
-    protected int port = SPARK_DEFAULT_PORT;
+    protected int port = DEFAULT_PORT;
     protected String ipAddress = "0.0.0.0";
 
     protected SslStores sslStores;
@@ -105,7 +105,7 @@ public final class Service extends Routable {
     private boolean virtualThreads = true;
 
     /**
-     * Creates a new Service (a Spark instance). This should be used instead of the static API if the user wants
+     * Creates a new Service (a Roast instance). This should be used instead of the static API if the user wants
      * multiple services in one process.
      *
      * @return the newly created object
@@ -147,7 +147,7 @@ public final class Service extends Routable {
     }
 
     /**
-     * Set the IP address that Spark should listen on. If not called the default
+     * Set the IP address that Roast should listen on. If not called the default
      * address is '0.0.0.0'. This has to be called before any route mapping is
      * done.
      *
@@ -164,7 +164,7 @@ public final class Service extends Routable {
     }
 
     /**
-     * Set the port that Spark should listen on. If not called the default port
+     * Set the port that Roast should listen on. If not called the default port
      * is 4567. This has to be called before any route mapping is done.
      * If provided port = 0 then the an arbitrary available port will be used.
      *
@@ -180,9 +180,9 @@ public final class Service extends Routable {
     }
 
     /**
-     * Retrieves the port that Spark is listening on.
+     * Retrieves the port that Roast is listening on.
      *
-     * @return The port Spark server is listening on.
+     * @return The port Roast server is listening on.
      * @throws IllegalStateException when the server is not started
      */
     public synchronized int port() {
@@ -511,7 +511,7 @@ public final class Service extends Routable {
     }
 
     /**
-     * Waits for the spark server to be initialized.
+     * Waits for the server to be initialized.
      * If it's already initialized will return immediately
      */
     public void awaitInitialization() {
@@ -538,7 +538,7 @@ public final class Service extends Routable {
 
 
     /**
-     * Stops the Spark server and clears all routes.
+     * Stops the Roast server and clears all routes.
      */
     public synchronized void stop() {
     	if (!initialized) {
@@ -548,7 +548,7 @@ public final class Service extends Routable {
     }
 
     /**
-     * Waits for the Spark server to stop.
+     * Waits for the Roast server to stop.
      * <b>Warning:</b> this method should not be called from a request handler.
      */
     public void awaitStop() {
@@ -774,7 +774,7 @@ public final class Service extends Routable {
     }
 
     /**
-     * Sets Spark to trust the HTTP headers that are commonly used in reverse proxies.
+     * Sets Roast to trust the HTTP headers that are commonly used in reverse proxies.
      * More info at https://www.eclipse.org/jetty/javadoc/current/org/eclipse/jetty/server/ForwardedRequestCustomizer.html
      */
     public synchronized Service trustForwardHeaders() {
@@ -787,7 +787,7 @@ public final class Service extends Routable {
     }
 
     /**
-     * Sets Spark to NOT trust the HTTP headers that are commonly used in reverse proxies.
+     * Sets Roast to NOT trust the HTTP headers that are commonly used in reverse proxies.
      * More info at https://www.eclipse.org/jetty/javadoc/current/org/eclipse/jetty/server/ForwardedRequestCustomizer.html
      */
     public synchronized Service untrustForwardHeaders() {

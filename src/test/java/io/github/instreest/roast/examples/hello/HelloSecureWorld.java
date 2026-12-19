@@ -6,8 +6,8 @@
  */
 package io.github.instreest.roast.examples.hello;
 
-import static io.github.instreest.roast.Spark.get;
-import static io.github.instreest.roast.Spark.secure;
+import static io.github.instreest.roast.Roast.get;
+import static io.github.instreest.roast.Roast.secure;
 
 /**
  * You'll need to provide a JKS keystore as arg 0 and its password as arg 1.

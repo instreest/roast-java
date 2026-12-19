@@ -28,10 +28,10 @@ import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import io.github.instreest.roast.util.SparkTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil;
 
-import static io.github.instreest.roast.Spark.get;
-import static io.github.instreest.roast.Spark.redirect;
+import static io.github.instreest.roast.Roast.get;
+import static io.github.instreest.roast.Roast.redirect;
 
 /**
  * Tests the redirect utility methods in {@link io.github.instreest.roast.Redirect}
@@ -40,11 +40,11 @@ public class RedirectTest {
 
     private static final String REDIRECTED = "Redirected";
 
-    private static SparkTestUtil testUtil;
+    private static HttpTestUtil testUtil;
 
     @BeforeClass
     public static void setup() throws IOException {
-        testUtil = new SparkTestUtil(4567);
+        testUtil = new HttpTestUtil(4567);
         testUtil.setFollowRedirectStrategy(301, 302); // don't set the others to be able to verify affect of Redirect.Status
 
         get("/hello", (request, response) -> REDIRECTED);
@@ -61,110 +61,110 @@ public class RedirectTest {
         redirect.delete("/hiagain", "/hello", Redirect.Status.USE_PROXY);
         redirect.any("/anyagain", "/hello", Redirect.Status.USE_PROXY);
 
-        Spark.awaitInitialization();
+        Roast.awaitInitialization();
     }
 
     @Test
     public void testRedirectGet() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/hi", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/hi", null);
         Assert.assertEquals(200, response.status);
         Assert.assertEquals(REDIRECTED, response.body);
     }
 
     @Test
     public void testRedirectPost() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("POST", "/hi", "");
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("POST", "/hi", "");
         Assert.assertEquals(200, response.status);
         Assert.assertEquals(REDIRECTED, response.body);
     }
 
     @Test
     public void testRedirectPut() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("PUT", "/hi", "");
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("PUT", "/hi", "");
         Assert.assertEquals(200, response.status);
         Assert.assertEquals(REDIRECTED, response.body);
     }
 
     @Test
     public void testRedirectDelete() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("DELETE", "/hi", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("DELETE", "/hi", null);
         Assert.assertEquals(200, response.status);
         Assert.assertEquals(REDIRECTED, response.body);
     }
 
     @Test
     public void testRedirectAnyGet() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/any", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/any", null);
         Assert.assertEquals(200, response.status);
         Assert.assertEquals(REDIRECTED, response.body);
     }
 
     @Test
     public void testRedirectAnyPut() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("PUT", "/any", "");
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("PUT", "/any", "");
         Assert.assertEquals(200, response.status);
         Assert.assertEquals(REDIRECTED, response.body);
     }
 
     @Test
     public void testRedirectAnyPost() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("POST", "/any", "");
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("POST", "/any", "");
         Assert.assertEquals(200, response.status);
         Assert.assertEquals(REDIRECTED, response.body);
     }
 
     @Test
     public void testRedirectAnyDelete() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("DELETE", "/any", "");
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("DELETE", "/any", "");
         Assert.assertEquals(200, response.status);
         Assert.assertEquals(REDIRECTED, response.body);
     }
 
     @Test
     public void testRedirectGetWithSpecificCode() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/hiagain", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/hiagain", null);
         Assert.assertEquals(Redirect.Status.USE_PROXY.intValue(), response.status);
     }
 
     @Test
     public void testRedirectPostWithSpecificCode() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("POST", "/hiagain", "");
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("POST", "/hiagain", "");
         Assert.assertEquals(Redirect.Status.USE_PROXY.intValue(), response.status);
     }
 
     @Test
     public void testRedirectPutWithSpecificCode() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("PUT", "/hiagain", "");
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("PUT", "/hiagain", "");
         Assert.assertEquals(Redirect.Status.USE_PROXY.intValue(), response.status);
     }
 
     @Test
     public void testRedirectDeleteWithSpecificCode() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("DELETE", "/hiagain", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("DELETE", "/hiagain", null);
         Assert.assertEquals(Redirect.Status.USE_PROXY.intValue(), response.status);
     }
 
     @Test
     public void testRedirectAnyGetWithSpecificCode() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/anyagain", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/anyagain", null);
         Assert.assertEquals(Redirect.Status.USE_PROXY.intValue(), response.status);
     }
 
     @Test
     public void testRedirectAnyPostWithSpecificCode() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("POST", "/anyagain", "");
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("POST", "/anyagain", "");
         Assert.assertEquals(Redirect.Status.USE_PROXY.intValue(), response.status);
     }
 
     @Test
     public void testRedirectAnyPutWithSpecificCode() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("PUT", "/anyagain", "");
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("PUT", "/anyagain", "");
         Assert.assertEquals(Redirect.Status.USE_PROXY.intValue(), response.status);
     }
 
     @Test
     public void testRedirectAnyDeleteWithSpecificCode() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("DELETE", "/anyagain", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("DELETE", "/anyagain", null);
         Assert.assertEquals(Redirect.Status.USE_PROXY.intValue(), response.status);
     }
 

@@ -22,8 +22,8 @@
  */
 package io.github.instreest.roast.examples.filter;
 
-import static io.github.instreest.roast.Spark.before;
-import static io.github.instreest.roast.Spark.*;
+import static io.github.instreest.roast.Roast.before;
+import static io.github.instreest.roast.Roast.*;
 
 
 public class FilterExampleWildcard {

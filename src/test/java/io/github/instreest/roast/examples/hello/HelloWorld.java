@@ -22,7 +22,7 @@
  */
 package io.github.instreest.roast.examples.hello;
 
-import static io.github.instreest.roast.Spark.get;
+import static io.github.instreest.roast.Roast.get;
 
 public class HelloWorld {
 

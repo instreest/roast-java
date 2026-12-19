@@ -9,8 +9,8 @@ package io.github.instreest.roast.examples.templateview;
 import java.util.HashMap;
 import java.util.Map;
 
-import static io.github.instreest.roast.Spark.get;
-import static io.github.instreest.roast.Spark.modelAndView;
+import static io.github.instreest.roast.Roast.get;
+import static io.github.instreest.roast.Roast.modelAndView;
 
 public class FreeMarkerExample {
 

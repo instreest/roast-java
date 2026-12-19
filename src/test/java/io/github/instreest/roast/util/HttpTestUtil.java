@@ -1,7 +1,8 @@
 /*
  * NOTICE OF MODIFICATION:
  * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
- * by the roast-web fork in 2026: move from the package "spark" to "io.github.instreest.roast".
+ * by the roast-web fork in 2026: move from the package "spark" to "io.github.instreest.roast",
+ * and rename of the class from "SparkTestUtil" to "HttpTestUtil".
  * The original copyright and license notices are retained.
  */
 package io.github.instreest.roast.util;
@@ -47,13 +48,13 @@ import org.apache.http.impl.conn.BasicHttpClientConnectionManager;
 import org.apache.http.protocol.HttpContext;
 import org.apache.http.util.EntityUtils;
 
-public class SparkTestUtil {
+public class HttpTestUtil {
 
     private int port;
 
     private HttpClient httpClient;
 
-    public SparkTestUtil(int port) {
+    public HttpTestUtil(int port) {
         this.port = port;
         this.httpClient = httpClientBuilder().build();
     }

@@ -19,7 +19,7 @@ import org.junit.Rule;
 import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 
-import io.github.instreest.roast.Spark;
+import io.github.instreest.roast.Roast;
 import io.github.instreest.roast.embeddedserver.jetty.EmbeddedJettyFactory;
 import io.github.instreest.roast.embeddedserver.jetty.JettyServerFactory;
 
@@ -77,15 +77,15 @@ public class EmbeddedServersTest {
                 return null;
             }
         }));
-        Spark.get("/", (request, response) -> "OK");
-        Spark.awaitInitialization();
+        Roast.get("/", (request, response) -> "OK");
+        Roast.awaitInitialization();
 
         assertTrue(requestLogFile.exists());
     }
 
     @AfterClass
     public static void tearDown() {
-        Spark.stop();
+        Roast.stop();
     }
 
 }

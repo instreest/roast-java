@@ -21,7 +21,7 @@ import org.junit.After;
 import org.junit.Assert;
 import org.junit.Test;
 
-import io.github.instreest.roast.util.SparkTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil;
 
 public class VirtualThreadsTest {
 
@@ -40,7 +40,7 @@ public class VirtualThreadsTest {
         service.get("/virtual", (q, a) -> String.valueOf(Thread.currentThread().isVirtual()));
         service.awaitInitialization();
 
-        SparkTestUtil.UrlResponse response = new SparkTestUtil(service.port()).doMethod("GET", "/virtual", null);
+        HttpTestUtil.UrlResponse response = new HttpTestUtil(service.port()).doMethod("GET", "/virtual", null);
         Assert.assertEquals(200, response.status);
         return response.body;
     }

@@ -6,8 +6,8 @@
  */
 package io.github.instreest.roast.examples.session;
 
-import static io.github.instreest.roast.Spark.get;
-import static io.github.instreest.roast.Spark.post;
+import static io.github.instreest.roast.Roast.get;
+import static io.github.instreest.roast.Roast.post;
 
 public class SessionExample {
     private static final String SESSION_NAME = "username";

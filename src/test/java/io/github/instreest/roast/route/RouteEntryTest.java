@@ -8,7 +8,7 @@ package io.github.instreest.roast.route;
 
 import org.junit.Test;
 
-import io.github.instreest.roast.utils.SparkUtils;
+import io.github.instreest.roast.utils.RouteUtils;
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -20,12 +20,12 @@ public class RouteEntryTest {
 
         RouteEntry entry = new RouteEntry();
         entry.httpMethod = HttpMethod.before;
-        entry.path = SparkUtils.ALL_PATHS;
+        entry.path = RouteUtils.ALL_PATHS;
 
         assertTrue(
                 "Should return true because HTTP method is \"Before\", the methods of route and match request match," +
                         " and the path provided is same as ALL_PATHS (+/*paths)",
-                entry.matches(HttpMethod.before, SparkUtils.ALL_PATHS)
+                entry.matches(HttpMethod.before, RouteUtils.ALL_PATHS)
         );
     }
 
@@ -34,12 +34,12 @@ public class RouteEntryTest {
 
         RouteEntry entry = new RouteEntry();
         entry.httpMethod = HttpMethod.after;
-        entry.path = SparkUtils.ALL_PATHS;
+        entry.path = RouteUtils.ALL_PATHS;
 
         assertTrue(
                 "Should return true because HTTP method is \"After\", the methods of route and match request match," +
                         " and the path provided is same as ALL_PATHS (+/*paths)",
-                entry.matches(HttpMethod.after, SparkUtils.ALL_PATHS)
+                entry.matches(HttpMethod.after, RouteUtils.ALL_PATHS)
         );
     }
 

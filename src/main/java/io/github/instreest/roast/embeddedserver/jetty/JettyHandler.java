@@ -46,8 +46,8 @@ import org.eclipse.jetty.http.MimeTypes;
  * Simple Jetty Handler
  * <p>
  * Since Jetty 12 the Servlet API is only available inside a servlet context, so this handler is a
- * {@link ServletContextHandler} (context path "/", sessions enabled) that runs the Spark filter for every request.
- * Requests that Spark does not consume are passed down the filter chain (e.g. to the WebSocket upgrade filter)
+ * {@link ServletContextHandler} (context path "/", sessions enabled) that runs the Roast filter for every request.
+ * Requests that Roast does not consume are passed down the filter chain (e.g. to the WebSocket upgrade filter)
  * and finally answered with a 404.
  *
  * @author Per Wendel
@@ -60,13 +60,13 @@ public class JettyHandler extends ServletContextHandler {
         super("/", ServletContextHandler.SESSIONS);
         this.filter = filter;
 
-        // Spark writes the response body itself: the content type set by the application is sent as it is, no
+        // Roast writes the response body itself: the content type set by the application is sent as it is, no
         // charset is to be inferred from it by Jetty (e.g. "text/plain" would become "text/plain;charset=iso-8859-1").
         getMimeTypes().setFrom(new NoInferredCharsetMimeTypes());
 
-        addFilter(new FilterHolder(new SparkFilterBridge()), "/*", EnumSet.of(DispatcherType.REQUEST));
+        addFilter(new FilterHolder(new MatcherFilterBridge()), "/*", EnumSet.of(DispatcherType.REQUEST));
         // Mapped to "/*" so that, like before, the whole request path is exposed as path info.
-        addServlet(new ServletHolder("spark-not-consumed", new NotConsumedServlet()), "/*");
+        addServlet(new ServletHolder("not-consumed", new NotConsumedServlet()), "/*");
     }
 
     /**
@@ -77,9 +77,9 @@ public class JettyHandler extends ServletContextHandler {
     }
 
     /**
-     * Invokes the Spark filter and lets the rest of the chain handle the request if Spark did not consume it.
+     * Invokes the Roast filter and lets the rest of the chain handle the request if Roast did not consume it.
      */
-    private final class SparkFilterBridge implements Filter {
+    private final class MatcherFilterBridge implements Filter {
 
         @Override
         public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
@@ -105,7 +105,7 @@ public class JettyHandler extends ServletContextHandler {
     }
 
     /**
-     * End of the chain: nothing (neither Spark nor any other filter) consumed the request.
+     * End of the chain: nothing (neither Roast nor any other filter) consumed the request.
      */
     private static final class NotConsumedServlet extends HttpServlet {
         private static final long serialVersionUID = 1L;

@@ -9,15 +9,15 @@ package io.github.instreest.roast.servlet;
 import java.io.File;
 import java.io.FileWriter;
 
-import static io.github.instreest.roast.Spark.after;
-import static io.github.instreest.roast.Spark.before;
-import static io.github.instreest.roast.Spark.externalStaticFileLocation;
-import static io.github.instreest.roast.Spark.get;
-import static io.github.instreest.roast.Spark.halt;
-import static io.github.instreest.roast.Spark.post;
-import static io.github.instreest.roast.Spark.staticFileLocation;
+import static io.github.instreest.roast.Roast.after;
+import static io.github.instreest.roast.Roast.before;
+import static io.github.instreest.roast.Roast.externalStaticFileLocation;
+import static io.github.instreest.roast.Roast.get;
+import static io.github.instreest.roast.Roast.halt;
+import static io.github.instreest.roast.Roast.post;
+import static io.github.instreest.roast.Roast.staticFileLocation;
 
-public class MyApp implements SparkApplication {
+public class MyApp implements WebApplication {
 
     public static final String EXTERNAL_FILE = "externalFileServlet.html";
 

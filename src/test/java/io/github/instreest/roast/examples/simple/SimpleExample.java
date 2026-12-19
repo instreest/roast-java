@@ -22,7 +22,7 @@
  */
 package io.github.instreest.roast.examples.simple;
 
-import static io.github.instreest.roast.Spark.*;
+import static io.github.instreest.roast.Roast.*;
 
 /**
  * A simple example just showing some basic functionality
@@ -33,7 +33,7 @@ public class SimpleExample {
 
     public static void main(String[] args) {
 
-        //  port(5678); <- Uncomment this if you want spark to listen on a port different than 4567
+        //  port(5678); <- Uncomment this if you want the server to listen on a port different than 4567
 
         get("/hello", (request, response) -> "Hello World!");
 

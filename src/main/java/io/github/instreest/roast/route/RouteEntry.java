@@ -24,7 +24,7 @@ package io.github.instreest.roast.route;
 
 import java.util.List;
 
-import io.github.instreest.roast.utils.SparkUtils;
+import io.github.instreest.roast.utils.RouteUtils;
 
 /**
  * Class that holds information about routes
@@ -51,7 +51,7 @@ class RouteEntry {
     boolean matches(HttpMethod httpMethod, String path) {
         if ((httpMethod == HttpMethod.before || httpMethod == HttpMethod.after || httpMethod == HttpMethod.afterafter)
                 && (this.httpMethod == httpMethod)
-                && this.path.equals(SparkUtils.ALL_PATHS)) {
+                && this.path.equals(RouteUtils.ALL_PATHS)) {
             // Is filter and matches all
             return true;
         }
@@ -74,8 +74,8 @@ class RouteEntry {
         }
 
         // check params
-        List<String> thisPathList = SparkUtils.convertRouteToList(this.path);
-        List<String> pathList = SparkUtils.convertRouteToList(path);
+        List<String> thisPathList = RouteUtils.convertRouteToList(this.path);
+        List<String> pathList = RouteUtils.convertRouteToList(path);
 
         int thisPathSize = thisPathList.size();
         int pathSize = pathList.size();

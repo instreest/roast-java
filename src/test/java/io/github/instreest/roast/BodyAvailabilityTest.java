@@ -13,11 +13,11 @@ import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.github.instreest.roast.util.SparkTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil;
 
-import static io.github.instreest.roast.Spark.after;
-import static io.github.instreest.roast.Spark.before;
-import static io.github.instreest.roast.Spark.post;
+import static io.github.instreest.roast.Roast.after;
+import static io.github.instreest.roast.Roast.before;
+import static io.github.instreest.roast.Roast.post;
 
 public class BodyAvailabilityTest {
 
@@ -25,7 +25,7 @@ public class BodyAvailabilityTest {
 
     private static final String BODY_CONTENT = "the body content";
     
-    private static SparkTestUtil testUtil;
+    private static HttpTestUtil testUtil;
 
     private final int HTTP_OK = 200;
     
@@ -35,7 +35,7 @@ public class BodyAvailabilityTest {
 
     @AfterClass
     public static void tearDown() {
-        Spark.stop();
+        Roast.stop();
 
         beforeBody = null;
         routeBody = null;
@@ -46,7 +46,7 @@ public class BodyAvailabilityTest {
     public static void setup() {
         LOGGER.debug("setup()");
 
-        testUtil = new SparkTestUtil(4567);
+        testUtil = new HttpTestUtil(4567);
 
         beforeBody = null;
         routeBody = null;
@@ -68,12 +68,12 @@ public class BodyAvailabilityTest {
             afterBody = req.body();
         });
 
-        Spark.awaitInitialization();
+        Roast.awaitInitialization();
     }
 
     @Test
     public void testPost() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("POST", "/hello", BODY_CONTENT);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("POST", "/hello", BODY_CONTENT);
         LOGGER.info(response.body);
         Assert.assertEquals(HTTP_OK, response.status);
         Assert.assertTrue(response.body.contains(BODY_CONTENT));

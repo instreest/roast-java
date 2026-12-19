@@ -22,12 +22,12 @@
  */
 package io.github.instreest.roast.examples.sugar;
 
-import io.github.instreest.roast.Spark;
+import io.github.instreest.roast.Roast;
 
 /**
- * Example class showing how syntactic sugar can be created by extending {@link io.github.instreest.roast.Spark}
+ * Example class showing how syntactic sugar can be created by extending {@link io.github.instreest.roast.Roast}
  */
-public class http extends Spark {
+public class http extends Roast {
 
     public interface SimpleRoute {
         Object handle();

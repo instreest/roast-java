@@ -22,12 +22,12 @@
  */
 package io.github.instreest.roast.examples.gzip;
 
-import static io.github.instreest.roast.Spark.awaitInitialization;
-import static io.github.instreest.roast.Spark.get;
-import static io.github.instreest.roast.Spark.staticFileLocation;
+import static io.github.instreest.roast.Roast.awaitInitialization;
+import static io.github.instreest.roast.Roast.get;
+import static io.github.instreest.roast.Roast.staticFileLocation;
 
 /**
- * Example showing off the different GZIP features in Spark.
+ * Example showing off the different GZIP features in Roast.
  */
 public class GzipExample {
 

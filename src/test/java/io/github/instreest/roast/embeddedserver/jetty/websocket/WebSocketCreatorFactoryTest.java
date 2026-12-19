@@ -12,7 +12,7 @@ import org.eclipse.jetty.websocket.api.annotations.WebSocket;
 import org.eclipse.jetty.ee11.websocket.server.JettyWebSocketCreator;
 import org.junit.Test;
 
-import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketCreatorFactory.SparkWebSocketCreator;
+import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketCreatorFactory.HandlerWebSocketCreator;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -24,13 +24,13 @@ public class WebSocketCreatorFactoryTest {
     public void testCreateWebSocketHandler() {
         JettyWebSocketCreator annotated =
                 WebSocketCreatorFactory.create(new WebSocketHandlerClassWrapper(AnnotatedHandler.class));
-        assertTrue(annotated instanceof SparkWebSocketCreator);
-        assertTrue(SparkWebSocketCreator.class.cast(annotated).getHandler() instanceof AnnotatedHandler);
+        assertTrue(annotated instanceof HandlerWebSocketCreator);
+        assertTrue(HandlerWebSocketCreator.class.cast(annotated).getHandler() instanceof AnnotatedHandler);
 
         JettyWebSocketCreator listener =
                 WebSocketCreatorFactory.create(new WebSocketHandlerClassWrapper(ListenerHandler.class));
-        assertTrue(listener instanceof SparkWebSocketCreator);
-        assertTrue(SparkWebSocketCreator.class.cast(listener).getHandler() instanceof ListenerHandler);
+        assertTrue(listener instanceof HandlerWebSocketCreator);
+        assertTrue(HandlerWebSocketCreator.class.cast(listener).getHandler() instanceof ListenerHandler);
     }
 
     @Test

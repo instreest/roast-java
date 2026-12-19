@@ -35,11 +35,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import io.github.instreest.roast.examples.exception.NotFoundException;
-import io.github.instreest.roast.util.SparkTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil;
 
-import static io.github.instreest.roast.Spark.exception;
-import static io.github.instreest.roast.Spark.get;
-import static io.github.instreest.roast.Spark.staticFiles;
+import static io.github.instreest.roast.Roast.exception;
+import static io.github.instreest.roast.Roast.get;
+import static io.github.instreest.roast.Roast.staticFiles;
 
 /**
  * Test static files
@@ -55,13 +55,13 @@ public class StaticFilesMemberTest {
 
     private static final String CONTENT_OF_EXTERNAL_FILE = "Content of external file";
 
-    private static SparkTestUtil testUtil;
+    private static HttpTestUtil testUtil;
 
     private static File tmpExternalFile;
 
     @AfterClass
     public static void tearDown() {
-        Spark.stop();
+        Roast.stop();
         if (tmpExternalFile != null) {
             LOGGER.debug("tearDown().deleting: " + tmpExternalFile);
             tmpExternalFile.delete();
@@ -70,7 +70,7 @@ public class StaticFilesMemberTest {
 
     @BeforeClass
     public static void setup() throws IOException {
-        testUtil = new SparkTestUtil(4567);
+        testUtil = new HttpTestUtil(4567);
 
         tmpExternalFile = new File(System.getProperty("java.io.tmpdir"), EXTERNAL_FILE_NAME_HTML);
 
@@ -93,12 +93,12 @@ public class StaticFilesMemberTest {
             response.body(NOT_FOUND_BRO);
         });
 
-        Spark.awaitInitialization();
+        Roast.awaitInitialization();
     }
 
     @Test
     public void testStaticFileCssStyleCss() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/css/style.css", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/css/style.css", null);
         Assert.assertEquals(200, response.status);
         Assert.assertEquals("Content of css file", response.body);
 
@@ -107,7 +107,7 @@ public class StaticFilesMemberTest {
 
     @Test
     public void testStaticFileMjs() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/js/module.mjs", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/js/module.mjs", null);
 
         String expectedContentType = response.headers.get("Content-Type");
         Assert.assertEquals(expectedContentType, "application/javascript");
@@ -118,7 +118,7 @@ public class StaticFilesMemberTest {
 
     @Test
     public void testStaticFilePagesIndexHtml() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/pages/index.html", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/pages/index.html", null);
         Assert.assertEquals(200, response.status);
         Assert.assertEquals("<html><body>Hello Static World!</body></html>", response.body);
 
@@ -127,7 +127,7 @@ public class StaticFilesMemberTest {
 
     @Test
     public void testStaticFilePageHtml() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/page.html", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/page.html", null);
         Assert.assertEquals(200, response.status);
         Assert.assertEquals("<html><body>Hello Static Files World!</body></html>", response.body);
 
@@ -136,7 +136,7 @@ public class StaticFilesMemberTest {
 
     @Test
     public void testExternalStaticFile() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/externalFile.html", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/externalFile.html", null);
         Assert.assertEquals(200, response.status);
         Assert.assertEquals("Content of external file", response.body);
 
@@ -151,7 +151,7 @@ public class StaticFilesMemberTest {
                 put("Cache-Control", "private, max-age=600");
             }
         });
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/pages/index.html", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/pages/index.html", null);
         Assert.assertEquals("Microsoft Word", response.headers.get("Server"));
         Assert.assertEquals("private, max-age=600", response.headers.get("Cache-Control"));
 
@@ -161,7 +161,7 @@ public class StaticFilesMemberTest {
     @Test
     public void testStaticFileExpireTime() throws Exception {
         staticFiles.expireTime(600);
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/pages/index.html", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/pages/index.html", null);
         Assert.assertEquals("private, max-age=600", response.headers.get("Cache-Control"));
 
         testGet();
@@ -171,7 +171,7 @@ public class StaticFilesMemberTest {
      * Used to verify that "normal" functionality works after static files mapping
      */
     private static void testGet() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/hello", "");
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/hello", "");
 
         Assert.assertEquals(200, response.status);
         Assert.assertTrue(response.body.contains(FO_SHIZZY));
@@ -179,7 +179,7 @@ public class StaticFilesMemberTest {
 
     @Test
     public void testExceptionMapping404() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/filethatdoesntexist.html", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/filethatdoesntexist.html", null);
 
         Assert.assertEquals(404, response.status);
         Assert.assertEquals(NOT_FOUND_BRO, response.body);

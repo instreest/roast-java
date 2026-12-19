@@ -37,7 +37,7 @@ public class WebSocketTestClient {
 
     @OnWebSocketOpen
     public void onConnect(Session session) throws IOException{
-	session.sendText("Hi Spark!", Callback.NOOP);
+	session.sendText("Hi Roast!", Callback.NOOP);
 	session.close(StatusCode.NORMAL, "Bye!", Callback.NOOP);
     }
 }

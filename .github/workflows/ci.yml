@@ -1,4 +1,4 @@
-name: Spark Framework CI
+name: CI
 
 on:
   push:

@@ -9,22 +9,22 @@ package io.github.instreest.roast;
 import org.junit.Assert;
 import org.junit.Test;
 
-import io.github.instreest.roast.util.SparkTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil;
 
-import static io.github.instreest.roast.Spark.awaitInitialization;
-import static io.github.instreest.roast.Spark.get;
-import static io.github.instreest.roast.Spark.unmap;
+import static io.github.instreest.roast.Roast.awaitInitialization;
+import static io.github.instreest.roast.Roast.get;
+import static io.github.instreest.roast.Roast.unmap;
 
 public class UnmapTest {
 
-    SparkTestUtil testUtil = new SparkTestUtil(4567);
+    HttpTestUtil testUtil = new HttpTestUtil(4567);
 
     @Test
     public void testUnmap() throws Exception {
         get("/tobeunmapped", (q, a) -> "tobeunmapped");
         awaitInitialization();
 
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/tobeunmapped", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/tobeunmapped", null);
         Assert.assertEquals(200, response.status);
         Assert.assertEquals("tobeunmapped", response.body);
 

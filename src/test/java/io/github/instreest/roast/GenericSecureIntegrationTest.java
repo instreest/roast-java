@@ -16,36 +16,36 @@ import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.github.instreest.roast.util.SparkTestUtil;
-import io.github.instreest.roast.util.SparkTestUtil.UrlResponse;
+import io.github.instreest.roast.util.HttpTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil.UrlResponse;
 
-import static io.github.instreest.roast.Spark.after;
-import static io.github.instreest.roast.Spark.before;
-import static io.github.instreest.roast.Spark.get;
-import static io.github.instreest.roast.Spark.halt;
-import static io.github.instreest.roast.Spark.patch;
-import static io.github.instreest.roast.Spark.post;
+import static io.github.instreest.roast.Roast.after;
+import static io.github.instreest.roast.Roast.before;
+import static io.github.instreest.roast.Roast.get;
+import static io.github.instreest.roast.Roast.halt;
+import static io.github.instreest.roast.Roast.patch;
+import static io.github.instreest.roast.Roast.post;
 
 public class GenericSecureIntegrationTest {
 
-    static SparkTestUtil testUtil;
+    static HttpTestUtil testUtil;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(GenericSecureIntegrationTest.class);
 
     @AfterClass
     public static void tearDown() {
-        Spark.stop();
+        Roast.stop();
     }
 
     @BeforeClass
     public static void setup() {
-        testUtil = new SparkTestUtil(4567);
+        testUtil = new HttpTestUtil(4567);
 
-        // note that the keystore stuff is retrieved from SparkTestUtil which
+        // note that the keystore stuff is retrieved from HttpTestUtil which
         // respects JVM params for keystore, password
         // but offers a default included store if not.
-        Spark.secure(SparkTestUtil.getKeyStoreLocation(),
-                     SparkTestUtil.getKeystorePassword(), null, null);
+        Roast.secure(HttpTestUtil.getKeyStoreLocation(),
+                     HttpTestUtil.getKeystorePassword(), null, null);
 
         before("/protected/*", (request, response) -> {
             halt(401, "Go Away!");
@@ -77,12 +77,12 @@ public class GenericSecureIntegrationTest {
             response.header("after", "foobar");
         });
 
-        Spark.awaitInitialization();
+        Roast.awaitInitialization();
     }
 
     @Test
     public void testGetHi() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethodSecure("GET", "/hi", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethodSecure("GET", "/hi", null);
         Assert.assertEquals(200, response.status);
         Assert.assertEquals("Hello World!", response.body);
     }

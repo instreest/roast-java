@@ -34,21 +34,21 @@ import io.github.instreest.roast.examples.exception.BaseException;
 import io.github.instreest.roast.examples.exception.JWGmeligMeylingException;
 import io.github.instreest.roast.examples.exception.NotFoundException;
 import io.github.instreest.roast.examples.exception.SubclassOfBaseException;
-import io.github.instreest.roast.util.SparkTestUtil;
-import io.github.instreest.roast.util.SparkTestUtil.UrlResponse;
+import io.github.instreest.roast.util.HttpTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil.UrlResponse;
 
-import static io.github.instreest.roast.Spark.after;
-import static io.github.instreest.roast.Spark.afterAfter;
-import static io.github.instreest.roast.Spark.before;
-import static io.github.instreest.roast.Spark.exception;
-import static io.github.instreest.roast.Spark.externalStaticFileLocation;
-import static io.github.instreest.roast.Spark.get;
-import static io.github.instreest.roast.Spark.halt;
-import static io.github.instreest.roast.Spark.patch;
-import static io.github.instreest.roast.Spark.path;
-import static io.github.instreest.roast.Spark.post;
-import static io.github.instreest.roast.Spark.staticFileLocation;
-import static io.github.instreest.roast.Spark.webSocket;
+import static io.github.instreest.roast.Roast.after;
+import static io.github.instreest.roast.Roast.afterAfter;
+import static io.github.instreest.roast.Roast.before;
+import static io.github.instreest.roast.Roast.exception;
+import static io.github.instreest.roast.Roast.externalStaticFileLocation;
+import static io.github.instreest.roast.Roast.get;
+import static io.github.instreest.roast.Roast.halt;
+import static io.github.instreest.roast.Roast.patch;
+import static io.github.instreest.roast.Roast.path;
+import static io.github.instreest.roast.Roast.post;
+import static io.github.instreest.roast.Roast.staticFileLocation;
+import static io.github.instreest.roast.Roast.webSocket;
 
 public class GenericIntegrationTest {
 
@@ -56,12 +56,12 @@ public class GenericIntegrationTest {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(GenericIntegrationTest.class);
 
-    static SparkTestUtil testUtil;
+    static HttpTestUtil testUtil;
     static File tmpExternalFile;
 
     @AfterClass
     public static void tearDown() {
-        Spark.stop();
+        Roast.stop();
         if (tmpExternalFile != null) {
             tmpExternalFile.delete();
         }
@@ -69,7 +69,7 @@ public class GenericIntegrationTest {
 
     @BeforeClass
     public static void setup() throws IOException {
-        testUtil = new SparkTestUtil(4567);
+        testUtil = new HttpTestUtil(4567);
 
         tmpExternalFile = new File(System.getProperty("java.io.tmpdir"), "externalFile.html");
 
@@ -215,7 +215,7 @@ public class GenericIntegrationTest {
             response.header("post-process-all", "nice done response after all");
         });
 
-        Spark.awaitInitialization();
+        Roast.awaitInitialization();
     }
 
     @Test
@@ -511,7 +511,7 @@ public class GenericIntegrationTest {
         List<String> events = WebSocketTestHandler.events;
         Assert.assertEquals(3, events.size(), 3);
         Assert.assertEquals("onConnect", events.get(0));
-        Assert.assertEquals("onMessage: Hi Spark!", events.get(1));
+        Assert.assertEquals("onMessage: Hi Roast!", events.get(1));
         Assert.assertEquals("onClose: 1000 Bye!", events.get(2));
     }
 

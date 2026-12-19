@@ -18,7 +18,8 @@
  * NOTICE OF MODIFICATION:
  * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
  * by the roast-web fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
- * and Java 25, and move from the package "spark" to "io.github.instreest.roast".
+ * and Java 25, and move from the package "spark" to "io.github.instreest.roast",
+ * and rename of the class from "SparkFilter" to "ApplicationFilter".
  * The original copyright and license notices are retained.
  */
 package io.github.instreest.roast.servlet;
@@ -52,8 +53,8 @@ import io.github.instreest.roast.utils.StringUtils;
  *
  * @author Per Wendel
  */
-public class SparkFilter implements Filter {
-    private static final Logger LOG = LoggerFactory.getLogger(SparkFilter.class);
+public class ApplicationFilter implements Filter {
+    private static final Logger LOG = LoggerFactory.getLogger(ApplicationFilter.class);
 
     public static final String APPLICATION_CLASS_PARAM = "applicationClass";
 
@@ -62,10 +63,10 @@ public class SparkFilter implements Filter {
     private MatcherFilter matcherFilter;
 
     /**
-     * It contains all the Spark application instances that was declared in the filter configuration. They can be one or more
+     * It contains all the Roast application instances that was declared in the filter configuration. They can be one or more
      * class names separated by commas.
      */
-    private SparkApplication[] applications;
+    private WebApplication[] applications;
 
     @Override
     public void init(FilterConfig filterConfig) throws ServletException {
@@ -73,7 +74,7 @@ public class SparkFilter implements Filter {
 
         applications = getApplications(filterConfig);
 
-        for (SparkApplication application : applications) {
+        for (WebApplication application : applications) {
             application.init();
         }
 
@@ -83,63 +84,63 @@ public class SparkFilter implements Filter {
     }
 
     /**
-     * Returns an instance of {@link SparkApplication} which on which {@link SparkApplication#init() init()} will be called.
+     * Returns an instance of {@link WebApplication} which on which {@link WebApplication#init() init()} will be called.
      * Default implementation looks up the class name in the filterConfig using the key {@value #APPLICATION_CLASS_PARAM}.
      * Subclasses can override this method to use different techniques to obtain an instance (i.e. dependency injection).
      *
      * @param filterConfig the filter configuration for retrieving parameters passed to this filter.
-     * @return the spark application containing the configuration.
+     * @return the application containing the configuration.
      * @throws ServletException if anything went wrong.
      * @deprecated Use {@link #getApplications(FilterConfig)} instead.
      */
     @Deprecated
-    protected SparkApplication getApplication(FilterConfig filterConfig) throws ServletException {
+    protected WebApplication getApplication(FilterConfig filterConfig) throws ServletException {
         return getApplication(filterConfig.getInitParameter(APPLICATION_CLASS_PARAM));
     }
 
     /**
-     * Returns an instance of {@link SparkApplication} which on which {@link SparkApplication#init() init()} will be called.
+     * Returns an instance of {@link WebApplication} which on which {@link WebApplication#init() init()} will be called.
      * Default implementation looks up the class name in the filterConfig using the key {@value #APPLICATION_CLASS_PARAM}.
      * Subclasses can override this method to use different techniques to obtain an instance (i.e. dependency injection).
      *
-     * @param applicationClassName the spark application class name passed to this filter.
-     * @return the spark application containing the configuration.
+     * @param applicationClassName the application class name passed to this filter.
+     * @return the application containing the configuration.
      * @throws ServletException if anything went wrong.
      */
-    protected SparkApplication getApplication(String applicationClassName) throws ServletException {
+    protected WebApplication getApplication(String applicationClassName) throws ServletException {
         try {
             Class<?> applicationClass = Class.forName(applicationClassName);
-            return (SparkApplication) applicationClass.newInstance();
+            return (WebApplication) applicationClass.newInstance();
         } catch (Exception exc) {
             throw new ServletException(exc);
         }
     }
 
     /**
-     * Returns the instances of {@link SparkApplication} which on which {@link SparkApplication#init() init()} will be called.
+     * Returns the instances of {@link WebApplication} which on which {@link WebApplication#init() init()} will be called.
      * Default implementation looks up the class names in the filterConfig using the key {@value #APPLICATION_CLASS_PARAM}.
      * Subclasses can override this method to use different techniques to obtain an instance (i.e. dependency injection).
      *
      * @param filterConfig the filter configuration for retrieving parameters passed to this filter.
-     * @return the spark applications containing the configuration.
+     * @return the applications containing the configuration.
      * @throws ServletException if anything went wrong.
      */
-    protected SparkApplication[] getApplications(final FilterConfig filterConfig) throws ServletException {
+    protected WebApplication[] getApplications(final FilterConfig filterConfig) throws ServletException {
 
-        String applications = filterConfig.getInitParameter(APPLICATION_CLASS_PARAM);
-        SparkApplication[] solvedApplications = null;
+        String classNames = filterConfig.getInitParameter(APPLICATION_CLASS_PARAM);
+        WebApplication[] solvedApplications = null;
 
-        if (StringUtils.isNotBlank(applications)) {
-            final String[] sparkApplications = applications.split(",");
+        if (StringUtils.isNotBlank(classNames)) {
+            final String[] names = classNames.split(",");
 
-            if (sparkApplications != null && sparkApplications.length > 0) {
-                solvedApplications = new SparkApplication[sparkApplications.length];
+            if (names != null && names.length > 0) {
+                solvedApplications = new WebApplication[names.length];
 
-                for (int index = 0; index < sparkApplications.length; index++) {
-                    solvedApplications[index] = getApplication(sparkApplications[index].trim());
+                for (int index = 0; index < names.length; index++) {
+                    solvedApplications[index] = getApplication(names[index].trim());
                 }
             } else {
-                throw new ServletException("There are no Spark applications configured in the filter.");
+                throw new ServletException("There are no applications configured in the filter.");
             }
         }
 
@@ -184,8 +185,8 @@ public class SparkFilter implements Filter {
     @Override
     public void destroy() {
         if (applications != null) {
-            for (SparkApplication sparkApplication : applications) {
-                sparkApplication.destroy();
+            for (WebApplication application : applications) {
+                application.destroy();
             }
         }
     }

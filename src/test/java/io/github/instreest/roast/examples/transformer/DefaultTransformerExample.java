@@ -8,8 +8,8 @@ package io.github.instreest.roast.examples.transformer;
 
 import io.github.instreest.roast.ResponseTransformer;
 
-import static io.github.instreest.roast.Spark.get;
-import static io.github.instreest.roast.Spark.defaultResponseTransformer;
+import static io.github.instreest.roast.Roast.get;
+import static io.github.instreest.roast.Roast.defaultResponseTransformer;
 
 public class DefaultTransformerExample {
 

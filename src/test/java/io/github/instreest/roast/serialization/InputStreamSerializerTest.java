@@ -17,7 +17,7 @@ public class InputStreamSerializerTest {
 
     @Test
     public void testProcess_copiesData() throws IOException {
-        byte[] bytes = "Hello, Spark!".getBytes();
+        byte[] bytes = "Hello, Roast!".getBytes();
         ByteArrayInputStream input = new ByteArrayInputStream(bytes);
         ByteArrayOutputStream output = new ByteArrayOutputStream();
 

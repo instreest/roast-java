@@ -22,7 +22,7 @@ import org.junit.AfterClass;
 import org.junit.Assert;
 import org.junit.Test;
 
-import io.github.instreest.roast.util.SparkTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil;
 
 /**
  * Runs the application written as a compact source file (JEP 512), the way the Java launcher does.
@@ -31,8 +31,8 @@ public class CompactSourceFileTest {
 
     @AfterClass
     public static void tearDown() {
-        Spark.stop();
-        Spark.awaitStop();
+        Roast.stop();
+        Roast.awaitStop();
     }
 
     @Test
@@ -45,9 +45,9 @@ public class CompactSourceFileTest {
         main.setAccessible(true);
 
         main.invoke(constructor.newInstance());
-        Spark.awaitInitialization();
+        Roast.awaitInitialization();
 
-        SparkTestUtil.UrlResponse response = new SparkTestUtil(4567).doMethod("GET", "/hello", null);
+        HttpTestUtil.UrlResponse response = new HttpTestUtil(4567).doMethod("GET", "/hello", null);
         Assert.assertEquals(200, response.status);
         Assert.assertEquals("Hello World!", response.body);
     }

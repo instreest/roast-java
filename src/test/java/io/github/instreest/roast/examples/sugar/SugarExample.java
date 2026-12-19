@@ -23,7 +23,7 @@
 package io.github.instreest.roast.examples.sugar;
 
 /**
- * Shows how Spark can be extended for creating some syntactic sugar.
+ * Shows how Roast can be extended for creating some syntactic sugar.
  */
 public class SugarExample {
 

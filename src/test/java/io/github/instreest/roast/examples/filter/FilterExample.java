@@ -29,10 +29,10 @@ import io.github.instreest.roast.Filter;
 import io.github.instreest.roast.Request;
 import io.github.instreest.roast.Response;
 
-import static io.github.instreest.roast.Spark.after;
-import static io.github.instreest.roast.Spark.before;
-import static io.github.instreest.roast.Spark.get;
-import static io.github.instreest.roast.Spark.halt;
+import static io.github.instreest.roast.Roast.after;
+import static io.github.instreest.roast.Roast.before;
+import static io.github.instreest.roast.Roast.get;
+import static io.github.instreest.roast.Roast.halt;
 
 /**
  * Example showing a very simple (and stupid) authentication filter that is

@@ -22,10 +22,10 @@
  */
 package io.github.instreest.roast.examples.books;
 
-import static io.github.instreest.roast.Spark.delete;
-import static io.github.instreest.roast.Spark.get;
-import static io.github.instreest.roast.Spark.post;
-import static io.github.instreest.roast.Spark.put;
+import static io.github.instreest.roast.Roast.delete;
+import static io.github.instreest.roast.Roast.get;
+import static io.github.instreest.roast.Roast.post;
+import static io.github.instreest.roast.Roast.put;
 
 import java.util.HashMap;
 import java.util.Map;

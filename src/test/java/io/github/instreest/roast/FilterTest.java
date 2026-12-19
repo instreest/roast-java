@@ -13,15 +13,15 @@ import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import io.github.instreest.roast.util.SparkTestUtil;
-import io.github.instreest.roast.util.SparkTestUtil.UrlResponse;
+import io.github.instreest.roast.util.HttpTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil.UrlResponse;
 
-import static io.github.instreest.roast.Spark.awaitInitialization;
-import static io.github.instreest.roast.Spark.before;
-import static io.github.instreest.roast.Spark.stop;
+import static io.github.instreest.roast.Roast.awaitInitialization;
+import static io.github.instreest.roast.Roast.before;
+import static io.github.instreest.roast.Roast.stop;
 
 public class FilterTest {
-    static SparkTestUtil testUtil;
+    static HttpTestUtil testUtil;
 
     @AfterClass
     public static void tearDown() {
@@ -30,7 +30,7 @@ public class FilterTest {
 
     @BeforeClass
     public static void setup() throws IOException {
-        testUtil = new SparkTestUtil(4567);
+        testUtil = new HttpTestUtil(4567);
 
         before("/justfilter", (q, a) -> System.out.println("Filter matched"));
         awaitInitialization();

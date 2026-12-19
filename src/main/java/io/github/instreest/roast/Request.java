@@ -41,7 +41,7 @@ import jakarta.servlet.http.HttpSession;
 
 import io.github.instreest.roast.routematch.RouteMatch;
 import io.github.instreest.roast.utils.IOUtils;
-import io.github.instreest.roast.utils.SparkUtils;
+import io.github.instreest.roast.utils.RouteUtils;
 import io.github.instreest.roast.utils.StringUtils;
 import io.github.instreest.roast.utils.urldecoding.UrlDecode;
 
@@ -126,8 +126,8 @@ public class Request {
     }
 
     protected void changeMatch(RouteMatch match) {
-        List<String> requestList = SparkUtils.convertRouteToList(match.getRequestURI());
-        List<String> matchedList = SparkUtils.convertRouteToList(match.getMatchUri());
+        List<String> requestList = RouteUtils.convertRouteToList(match.getRequestURI());
+        List<String> matchedList = RouteUtils.convertRouteToList(match.getMatchUri());
 
         this.matchedPath = match.getMatchUri();
         params = getParams(requestList, matchedList);
@@ -529,7 +529,7 @@ public class Request {
         for (int i = 0; (i < request.size()) && (i < matched.size()); i++) {
             String matchedPart = matched.get(i);
 
-            if (SparkUtils.isParam(matchedPart)) {
+            if (RouteUtils.isParam(matchedPart)) {
 
                 String decodedReq = UrlDecode.path(request.get(i));
 
@@ -556,7 +556,7 @@ public class Request {
 
             String matchedPart = matched.get(i);
 
-            if (SparkUtils.isSplat(matchedPart)) {
+            if (RouteUtils.isSplat(matchedPart)) {
 
                 StringBuilder splatParam = new StringBuilder(request.get(i));
 

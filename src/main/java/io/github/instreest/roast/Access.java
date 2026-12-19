@@ -25,7 +25,7 @@ package io.github.instreest.roast;
 import io.github.instreest.roast.routematch.RouteMatch;
 
 /**
- * Provides access to package protected methods. JUST FOR INTERNAL USE. NOT PART OF PUBLIC SPARK API.
+ * Provides access to package protected methods. JUST FOR INTERNAL USE. NOT PART OF THE PUBLIC API.
  */
 public final class Access {
 

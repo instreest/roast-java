@@ -9,8 +9,8 @@ package io.github.instreest.roast;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
-import static io.github.instreest.roast.Spark.after;
-import static io.github.instreest.roast.Spark.before;
+import static io.github.instreest.roast.Roast.after;
+import static io.github.instreest.roast.Roast.before;
 
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -41,7 +41,7 @@ public class BooksIntegrationTest {
 
     @AfterClass
     public static void tearDown() {
-        Spark.stop();
+        Roast.stop();
     }
 
     @After
@@ -61,7 +61,7 @@ public class BooksIntegrationTest {
             response.header("FOO", "BAR");
         });
 
-        Spark.awaitInitialization();
+        Roast.awaitInitialization();
     }
 
     @Test

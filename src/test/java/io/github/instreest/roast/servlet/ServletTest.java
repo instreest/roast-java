@@ -20,9 +20,9 @@ import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.github.instreest.roast.Spark;
-import io.github.instreest.roast.util.SparkTestUtil;
-import io.github.instreest.roast.util.SparkTestUtil.UrlResponse;
+import io.github.instreest.roast.Roast;
+import io.github.instreest.roast.util.HttpTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil.UrlResponse;
 
 public class ServletTest {
 
@@ -30,11 +30,11 @@ public class ServletTest {
     private static final int PORT = 9393;
     private static final Logger LOGGER = LoggerFactory.getLogger(ServletTest.class);
 
-    private static SparkTestUtil testUtil;
+    private static HttpTestUtil testUtil;
 
     @AfterClass
     public static void tearDown() {
-        Spark.stop();
+        Roast.stop();
         if (MyApp.tmpExternalFile != null) {
             LOGGER.debug("tearDown().deleting: " + MyApp.tmpExternalFile);
             MyApp.tmpExternalFile.delete();
@@ -43,7 +43,7 @@ public class ServletTest {
 
     @BeforeClass
     public static void setup() throws InterruptedException {
-        testUtil = new SparkTestUtil(PORT);
+        testUtil = new HttpTestUtil(PORT);
 
         final Server server = new Server();
         ServerConnector connector = new ServerConnector(server);
@@ -65,7 +65,7 @@ public class ServletTest {
             @Override
             public void run() {
                 try {
-                    LOGGER.info(">>> STARTING EMBEDDED JETTY SERVER for jUnit testing of SparkFilter");
+                    LOGGER.info(">>> STARTING EMBEDDED JETTY SERVER for jUnit testing of ApplicationFilter");
                     server.start();
                     latch.countDown();
                     System.in.read();

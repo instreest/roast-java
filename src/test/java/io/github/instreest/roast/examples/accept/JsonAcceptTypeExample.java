@@ -6,7 +6,7 @@
  */
 package io.github.instreest.roast.examples.accept;
 
-import static io.github.instreest.roast.Spark.get;
+import static io.github.instreest.roast.Roast.get;
 
 public class JsonAcceptTypeExample {
 

@@ -29,14 +29,14 @@ import org.junit.Test;
 
 import io.github.instreest.roast.examples.gzip.GzipClient;
 import io.github.instreest.roast.examples.gzip.GzipExample;
-import io.github.instreest.roast.util.SparkTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil;
 
 import static org.junit.Assert.assertEquals;
-import static io.github.instreest.roast.Spark.awaitInitialization;
-import static io.github.instreest.roast.Spark.stop;
+import static io.github.instreest.roast.Roast.awaitInitialization;
+import static io.github.instreest.roast.Roast.stop;
 
 /**
- * Tests the GZIP compression support in Spark.
+ * Tests the GZIP compression support in Roast.
  */
 public class GzipTest {
 
@@ -69,8 +69,8 @@ public class GzipTest {
      * Used to verify that "normal" functionality works after static files mapping
      */
     private static void testGet() throws Exception {
-        SparkTestUtil testUtil = new SparkTestUtil(4567);
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/hello", "");
+        HttpTestUtil testUtil = new HttpTestUtil(4567);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/hello", "");
 
         Assert.assertEquals(200, response.status);
         Assert.assertTrue(response.body.contains(GzipExample.FO_SHIZZY));

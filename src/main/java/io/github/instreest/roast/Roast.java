@@ -17,7 +17,8 @@
 /*
  * NOTICE OF MODIFICATION:
  * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
- * by the roast-web fork in 2026: move from the package "spark" to "io.github.instreest.roast".
+ * by the roast-web fork in 2026: move from the package "spark" to "io.github.instreest.roast",
+ * and rename of the class from "Spark" to "Roast".
  * The original copyright and license notices are retained.
  */
 package io.github.instreest.roast;
@@ -30,7 +31,7 @@ import java.util.function.Consumer;
 import static io.github.instreest.roast.Service.ignite;
 
 /**
- * The main building block of a Spark application is a set of routes. A route is
+ * The main building block of a Roast application is a set of routes. A route is
  * made up of three simple pieces:
  * <ul>
  * <li>A verb (get, post, put, delete, head, trace, connect, options)</li>
@@ -43,14 +44,14 @@ import static io.github.instreest.roast.Service.ignite;
  * });
  * The public methods and fields in this class should be statically imported for the semantic to make sense.
  * Ie. one should use:
- * 'post("/books")' without the prefix 'Spark.'
+ * 'post("/books")' without the prefix 'Roast.'
  *
  * @author Per Wendel
  */
-public class Spark {
+public class Roast {
 
     // Hide constructor
-    protected Spark() {
+    protected Roast() {
     }
 
     /**
@@ -966,7 +967,7 @@ public class Spark {
     }
 
     /**
-     * Set the IP address that Spark should listen on. If not called the default
+     * Set the IP address that Roast should listen on. If not called the default
      * address is '0.0.0.0'. This has to be called before any route mapping is
      * done.
      *
@@ -978,7 +979,7 @@ public class Spark {
     }
 
     /**
-     * Set the IP address that Spark should listen on. If not called the default
+     * Set the IP address that Roast should listen on. If not called the default
      * address is '0.0.0.0'. This has to be called before any route mapping is
      * done.
      *
@@ -998,7 +999,7 @@ public class Spark {
     }
 
     /**
-     * Set the port that Spark should listen on. If not called the default port
+     * Set the port that Roast should listen on. If not called the default port
      * is 4567. This has to be called before any route mapping is done.
      * If provided port = 0 then the an arbitrary available port will be used.
      *
@@ -1010,7 +1011,7 @@ public class Spark {
     }
 
     /**
-     * Set the port that Spark should listen on. If not called the default port
+     * Set the port that Roast should listen on. If not called the default port
      * is 4567. This has to be called before any route mapping is done.
      * If provided port = 0 then the an arbitrary available port will be used.
      *
@@ -1021,9 +1022,9 @@ public class Spark {
     }
 
     /**
-     * Retrieves the port that Spark is listening on.
+     * Retrieves the port that Roast is listening on.
      *
-     * @return The port Spark server is listening on.
+     * @return The port Roast server is listening on.
      * @throws IllegalStateException when the server is not started
      */
     public static int port() {
@@ -1205,7 +1206,7 @@ public class Spark {
     }
 
     /**
-     * Waits for the spark server to be initialized.
+     * Waits for the server to be initialized.
      * If it's already initialized will return immediately
      */
     public static void awaitInitialization() {
@@ -1213,14 +1214,14 @@ public class Spark {
     }
 
     /**
-     * Stops the Spark server and clears all routes
+     * Stops the Roast server and clears all routes
      */
     public static void stop() {
         getInstance().stop();
     }
     
     /**
-     * Waits for the Spark server to be stopped.
+     * Waits for the Roast server to be stopped.
      * If it's already stopped, will return immediately.
      */
     public static void awaitStop() {
@@ -1300,7 +1301,7 @@ public class Spark {
     // Security //
 
     /**
-     * Sets Spark to trust Forwarded, X-Forwarded-Host, X-Forwarded-Server, X-Forwarded-For, X-Forwarded-Proto, X-Proxied-Https headers
+     * Sets Roast to trust Forwarded, X-Forwarded-Host, X-Forwarded-Server, X-Forwarded-For, X-Forwarded-Proto, X-Proxied-Https headers
      * as defined at https://www.eclipse.org/jetty/javadoc/current/org/eclipse/jetty/server/ForwardedRequestCustomizer.html
      */
     public static void trustForwardHeaders() {
@@ -1308,7 +1309,7 @@ public class Spark {
     }
 
     /**
-     * Sets Spark to NOT trust Forwarded, X-Forwarded-Host, X-Forwarded-Server, X-Forwarded-For, X-Forwarded-Proto, X-Proxied-Https headers
+     * Sets Roast to NOT trust Forwarded, X-Forwarded-Host, X-Forwarded-Server, X-Forwarded-For, X-Forwarded-Proto, X-Proxied-Https headers
      * as defined at https://www.eclipse.org/jetty/javadoc/current/org/eclipse/jetty/server/ForwardedRequestCustomizer.html
      */
     public static void untrustForwardHeaders() {
@@ -1316,7 +1317,7 @@ public class Spark {
     }
 
     /**
-     * Initializes the Spark server. SHOULD just be used when using the Websockets functionality.
+     * Initializes the Roast server. SHOULD just be used when using the Websockets functionality.
      */
     public static void init() {
         getInstance().init();

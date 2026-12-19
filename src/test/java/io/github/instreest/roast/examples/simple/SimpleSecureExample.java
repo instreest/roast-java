@@ -22,12 +22,12 @@
  */
 package io.github.instreest.roast.examples.simple;
 
-import io.github.instreest.roast.util.SparkTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil;
 
-import static io.github.instreest.roast.Spark.get;
-import static io.github.instreest.roast.Spark.halt;
-import static io.github.instreest.roast.Spark.post;
-import static io.github.instreest.roast.Spark.secure;
+import static io.github.instreest.roast.Roast.get;
+import static io.github.instreest.roast.Roast.halt;
+import static io.github.instreest.roast.Roast.post;
+import static io.github.instreest.roast.Roast.secure;
 
 /**
  * A simple example just showing some basic functionality.
@@ -39,12 +39,12 @@ public class SimpleSecureExample {
 
     public static void main(String[] args) {
 
-        // port(5678); <- Uncomment this if you want spark to listen on a
+        // port(5678); <- Uncomment this if you want the server to listen on a
         // port different than 4567.
 
         secure(
-                SparkTestUtil.getKeyStoreLocation(),
-                SparkTestUtil.getKeystorePassword(), null, null);
+                HttpTestUtil.getKeyStoreLocation(),
+                HttpTestUtil.getKeystorePassword(), null, null);
 
         get("/hello", (request, response) -> "Hello Secure World!");
 

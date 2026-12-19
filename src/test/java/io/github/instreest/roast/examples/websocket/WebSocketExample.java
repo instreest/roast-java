@@ -22,8 +22,8 @@
  */
 package io.github.instreest.roast.examples.websocket;
 
-import static io.github.instreest.roast.Spark.init;
-import static io.github.instreest.roast.Spark.webSocket;
+import static io.github.instreest.roast.Roast.init;
+import static io.github.instreest.roast.Roast.webSocket;
 
 public class WebSocketExample {
 

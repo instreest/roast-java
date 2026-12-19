@@ -17,7 +17,8 @@
 /*
  * NOTICE OF MODIFICATION:
  * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
- * by the roast-web fork in 2026: move from the package "spark" to "io.github.instreest.roast".
+ * by the roast-web fork in 2026: move from the package "spark" to "io.github.instreest.roast",
+ * and rename of the class from "SparkUtils" to "RouteUtils".
  * The original copyright and license notices are retained.
  */
 package io.github.instreest.roast.utils;
@@ -30,11 +31,11 @@ import java.util.List;
  *
  * @author Per Wendel
  */
-public final class SparkUtils {
+public final class RouteUtils {
 
     public static final String ALL_PATHS = "+/*paths";
 
-    private SparkUtils() {
+    private RouteUtils() {
     }
 
     public static List<String> convertRouteToList(String route) {

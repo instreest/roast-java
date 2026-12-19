@@ -11,25 +11,25 @@ import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import io.github.instreest.roast.util.SparkTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil;
 
-import static io.github.instreest.roast.Spark.after;
-import static io.github.instreest.roast.Spark.awaitInitialization;
-import static io.github.instreest.roast.Spark.before;
-import static io.github.instreest.roast.Spark.get;
-import static io.github.instreest.roast.Spark.stop;
+import static io.github.instreest.roast.Roast.after;
+import static io.github.instreest.roast.Roast.awaitInitialization;
+import static io.github.instreest.roast.Roast.before;
+import static io.github.instreest.roast.Roast.get;
+import static io.github.instreest.roast.Roast.stop;
 
 /**
  * Basic test to ensure that multiple before and after filters can be mapped to a route.
  */
 public class MultipleFiltersTest {
     
-    private static SparkTestUtil http;
+    private static HttpTestUtil http;
 
 
     @BeforeClass
     public static void setup() {
-        http = new SparkTestUtil(4567);
+        http = new HttpTestUtil(4567);
 
         before("/user", initializeCounter, incrementCounter, loadUser);
 
@@ -54,7 +54,7 @@ public class MultipleFiltersTest {
     @Test
     public void testMultipleFilters() {
         try {
-            SparkTestUtil.UrlResponse response = http.get("/user");
+            HttpTestUtil.UrlResponse response = http.get("/user");
             Assert.assertEquals(200, response.status);
             Assert.assertEquals("Kevin", response.body);
         } catch (Exception e) {

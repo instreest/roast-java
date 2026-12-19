@@ -22,8 +22,8 @@
  */
 package io.github.instreest.roast.examples.staticresources;
 
-import static io.github.instreest.roast.Spark.get;
-import static io.github.instreest.roast.Spark.staticFiles;
+import static io.github.instreest.roast.Roast.get;
+import static io.github.instreest.roast.Roast.staticFiles;
 
 /**
  * Example showing how serve static resources.

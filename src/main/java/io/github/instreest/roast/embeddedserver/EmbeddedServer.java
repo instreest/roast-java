@@ -29,7 +29,7 @@ import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketHandler
 import io.github.instreest.roast.ssl.SslStores;
 
 /**
- * Represents an embedded server that can be used in Spark. (this is currently Jetty by default).
+ * Represents an embedded server that can be used in Roast. (this is currently Jetty by default).
  */
 public interface EmbeddedServer {
 

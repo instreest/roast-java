@@ -45,7 +45,7 @@ import io.github.instreest.roast.serialization.SerializerChain;
 import io.github.instreest.roast.staticfiles.StaticFilesConfiguration;
 
 /**
- * Matches Spark routes and filters.
+ * Matches Roast routes and filters.
  *
  * @author Per Wendel
  */
@@ -70,9 +70,9 @@ public class MatcherFilter implements Filter {
      *
      * @param routeMatcher      The route matcher
      * @param staticFiles       The static files configuration object
-     * @param externalContainer Tells the filter that Spark is run in an external web container.
-     *                          If true, chain.doFilter will be invoked if request is not consumed by Spark.
-     * @param hasOtherHandlers  If true, do nothing if request is not consumed by Spark in order to let others handlers process the request.
+     * @param externalContainer Tells the filter that Roast is run in an external web container.
+     *                          If true, chain.doFilter will be invoked if request is not consumed by Roast.
+     * @param hasOtherHandlers  If true, do nothing if request is not consumed by Roast in order to let others handlers process the request.
      */
     public MatcherFilter(io.github.instreest.roast.route.Routes routeMatcher,
                          StaticFilesConfiguration staticFiles,
@@ -171,7 +171,7 @@ public class MatcherFilter implements Filter {
             }
 
             if (body.notSet()) {
-                LOG.info("The requested route [{}] has not been mapped in Spark for {}: [{}]",
+                LOG.info("The requested route [{}] has not been mapped in Roast for {}: [{}]",
                          uri, ACCEPT_TYPE_REQUEST_MIME_HEADER, acceptType);
                 httpResponse.setStatus(HttpServletResponse.SC_NOT_FOUND);
 

@@ -132,6 +132,9 @@ The changes are distributed under the same Apache License, Version 2.0:
 * The minimum Java version is now Java 25. The embedded server handles requests on virtual threads by default.
 * Build and test dependencies were updated accordingly (PowerMock was removed).
 * The Java packages were moved from "spark" to "io.github.instreest.roast".
+* The classes named after the original project were renamed: Spark to Roast, SparkFilter to ApplicationFilter,
+  SparkApplication to WebApplication and SparkUtils to RouteUtils. References to them in other files, in log
+  messages and in Javadoc were changed accordingly.
 * The Maven coordinates were changed from com.sparkjava:spark-core to io.github.instreest:roast-web and the
   build no longer inherits from org.sonatype.oss:oss-parent.
 * The Travis CI configuration was removed; the build runs on GitHub Actions.

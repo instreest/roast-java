@@ -9,7 +9,7 @@ package io.github.instreest.roast;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
-import static io.github.instreest.roast.Spark.*;
+import static io.github.instreest.roast.Roast.*;
 
 import org.apache.http.HttpResponse;
 import org.apache.http.client.HttpClient;
@@ -90,12 +90,12 @@ public class CookiesIntegrationTest {
             return "";
         });
 
-        Spark.awaitInitialization();
+        Roast.awaitInitialization();
     }
 
     @AfterClass
     public static void stopServer() {
-        Spark.stop();
+        Roast.stop();
     }
 
     @Test

@@ -28,11 +28,11 @@ import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import io.github.instreest.roast.util.SparkTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil;
 
 import static org.junit.Assert.assertEquals;
-import static io.github.instreest.roast.Spark.after;
-import static io.github.instreest.roast.Spark.get;
+import static io.github.instreest.roast.Roast.after;
+import static io.github.instreest.roast.Roast.get;
 
 /**
  * Validates and shows the "rules" for how response "body" is set.
@@ -49,16 +49,16 @@ public class ResponseBodyTest {
     public static final String $11AB = "$11ab";
     public static final String GALLUS_SCANDALUM = "gallus scandalum";
 
-    private static SparkTestUtil http;
+    private static HttpTestUtil http;
 
     @AfterClass
     public static void tearDown() {
-        Spark.stop();
+        Roast.stop();
     }
 
     @BeforeClass
     public static void setup() throws IOException {
-        http = new SparkTestUtil(4567);
+        http = new HttpTestUtil(4567);
 
         get(HELLO, (q, a) -> HELLO_WORLD);
 
@@ -97,13 +97,13 @@ public class ResponseBodyTest {
             assertEquals($11AB, body);
         });
 
-        Spark.awaitInitialization();
+        Roast.awaitInitialization();
     }
 
     @Test
     public void testHELLO() {
         try {
-            SparkTestUtil.UrlResponse response = http.get(HELLO);
+            HttpTestUtil.UrlResponse response = http.get(HELLO);
             assertEquals(200, response.status);
             assertEquals(HELLO_WORLD, response.body);
         } catch (Throwable e) {
@@ -114,7 +114,7 @@ public class ResponseBodyTest {
     @Test
     public void testSPECIAL() {
         try {
-            SparkTestUtil.UrlResponse response = http.get(SPECIAL);
+            HttpTestUtil.UrlResponse response = http.get(SPECIAL);
             assertEquals(200, response.status);
             assertEquals(XIDXUS, response.body);
         } catch (Throwable e) {
@@ -125,7 +125,7 @@ public class ResponseBodyTest {
     @Test
     public void testPORAKATIKAOKAO() {
         try {
-            SparkTestUtil.UrlResponse response = http.get(PORAKATIKAOKAO);
+            HttpTestUtil.UrlResponse response = http.get(PORAKATIKAOKAO);
             assertEquals(200, response.status);
             assertEquals(GALLUS_SCANDALUM, response.body);
         } catch (Throwable e) {
@@ -136,7 +136,7 @@ public class ResponseBodyTest {
     @Test
     public void testMAXIME() {
         try {
-            SparkTestUtil.UrlResponse response = http.get(MAXIME);
+            HttpTestUtil.UrlResponse response = http.get(MAXIME);
             assertEquals(200, response.status);
             assertEquals($11AB, response.body);
         } catch (Throwable e) {

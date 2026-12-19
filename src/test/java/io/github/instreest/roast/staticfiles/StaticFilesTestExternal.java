@@ -34,13 +34,13 @@ import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.github.instreest.roast.Spark;
+import io.github.instreest.roast.Roast;
 import io.github.instreest.roast.examples.exception.NotFoundException;
-import io.github.instreest.roast.util.SparkTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil;
 
-import static io.github.instreest.roast.Spark.exception;
-import static io.github.instreest.roast.Spark.get;
-import static io.github.instreest.roast.Spark.staticFiles;
+import static io.github.instreest.roast.Roast.exception;
+import static io.github.instreest.roast.Roast.get;
+import static io.github.instreest.roast.Roast.staticFiles;
 
 /**
  * Test external static files
@@ -56,7 +56,7 @@ public class StaticFilesTestExternal {
 
     private static final String CONTENT_OF_EXTERNAL_FILE = "Content of external file";
 
-    private static SparkTestUtil testUtil;
+    private static HttpTestUtil testUtil;
 
     private static File tmpExternalFile1;
     private static File tmpExternalFile2;
@@ -64,7 +64,7 @@ public class StaticFilesTestExternal {
 
     @AfterClass
     public static void tearDown() {
-        Spark.stop();
+        Roast.stop();
         if (tmpExternalFile1 != null) {
             LOGGER.debug("tearDown(). Deleting tmp files");
             tmpExternalFile1.delete();
@@ -75,7 +75,7 @@ public class StaticFilesTestExternal {
 
     @BeforeClass
     public static void setup() throws IOException {
-        testUtil = new SparkTestUtil(4567);
+        testUtil = new HttpTestUtil(4567);
 
         String directoryRoot = System.getProperty("java.io.tmpdir") + "sparkish";
         new File(directoryRoot).mkdirs();
@@ -92,7 +92,7 @@ public class StaticFilesTestExternal {
         folderOutsideStaticFiles = new File(root.getAbsolutePath() + "/../dumpsterstuff");
         folderOutsideStaticFiles.mkdirs();
 
-        String newFilePath = root.getAbsolutePath() + "/../dumpsterstuff/Spark.class";
+        String newFilePath = root.getAbsolutePath() + "/../dumpsterstuff/Roast.class";
         tmpExternalFile2 = new File(newFilePath);
         tmpExternalFile2.createNewFile();
 
@@ -109,12 +109,12 @@ public class StaticFilesTestExternal {
             response.body(NOT_FOUND_BRO);
         });
 
-        Spark.awaitInitialization();
+        Roast.awaitInitialization();
     }
 
     @Test
     public void testExternalStaticFile() throws Exception {
-        SparkTestUtil.UrlResponse response = doGet("/externalFile.html");
+        HttpTestUtil.UrlResponse response = doGet("/externalFile.html");
         Assert.assertEquals(200, response.status);
         Assert.assertEquals("text/html", response.headers.get("Content-Type"));
         Assert.assertEquals(CONTENT_OF_EXTERNAL_FILE, response.body);
@@ -124,8 +124,8 @@ public class StaticFilesTestExternal {
 
     @Test
     public void testDirectoryTraversalProtectionExternal() throws Exception {
-        String path = "/" + URLEncoder.encode("..\\..\\io\\github\\instreest\\roast\\", "UTF-8") + "Spark.class";
-        SparkTestUtil.UrlResponse response = doGet(path);
+        String path = "/" + URLEncoder.encode("..\\..\\io\\github\\instreest\\roast\\", "UTF-8") + "Roast.class";
+        HttpTestUtil.UrlResponse response = doGet(path);
 
         Assert.assertEquals(404, response.status);
         Assert.assertEquals(NOT_FOUND_BRO, response.body);
@@ -134,13 +134,13 @@ public class StaticFilesTestExternal {
     }
 
     private static void testGet() throws Exception {
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/hello", "");
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/hello", "");
 
         Assert.assertEquals(200, response.status);
         Assert.assertTrue(response.body.contains(FO_SHIZZY));
     }
 
-    private SparkTestUtil.UrlResponse doGet(String fileName) throws Exception {
+    private HttpTestUtil.UrlResponse doGet(String fileName) throws Exception {
         return testUtil.doMethod("GET", fileName, null);
     }
 

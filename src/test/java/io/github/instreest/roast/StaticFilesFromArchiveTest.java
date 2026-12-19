@@ -34,29 +34,29 @@ import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import io.github.instreest.roast.util.SparkTestUtil;
-import io.github.instreest.roast.util.SparkTestUtil.UrlResponse;
+import io.github.instreest.roast.util.HttpTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil.UrlResponse;
 
 public class StaticFilesFromArchiveTest {
 
-    private static SparkTestUtil testUtil;
+    private static HttpTestUtil testUtil;
     private static ClassLoader classLoader;
     private static ClassLoader initialClassLoader;
 
     @BeforeClass
     public static void setup() throws Exception {
         setupClassLoader();
-        testUtil = new SparkTestUtil(4567);
+        testUtil = new HttpTestUtil(4567);
 
-        Class<?> sparkClass = classLoader.loadClass("io.github.instreest.roast.Spark");
+        Class<?> roastClass = classLoader.loadClass("io.github.instreest.roast.Roast");
 
-        Method staticFileLocationMethod = sparkClass.getMethod("staticFileLocation", String.class);
+        Method staticFileLocationMethod = roastClass.getMethod("staticFileLocation", String.class);
         staticFileLocationMethod.invoke(null, "/public-jar");
 
-        Method initMethod = sparkClass.getMethod("init");
+        Method initMethod = roastClass.getMethod("init");
         initMethod.invoke(null);
 
-        Method awaitInitializationMethod = sparkClass.getMethod("awaitInitialization");
+        Method awaitInitializationMethod = roastClass.getMethod("awaitInitialization");
         awaitInitializationMethod.invoke(null);
     }
 
@@ -83,7 +83,7 @@ public class StaticFilesFromArchiveTest {
         URL publicJar = StaticFilesFromArchiveTest.class.getResource("/public-jar.zip");
         urls[urls.length - 1] = publicJar;
 
-        // no application classLoader as parent because Spark and the static resources need to be loaded from the
+        // no application classLoader as parent because Roast and the static resources need to be loaded from the
         // same classloader
         return new URLClassLoader(urls, ClassLoader.getPlatformClassLoader());
     }

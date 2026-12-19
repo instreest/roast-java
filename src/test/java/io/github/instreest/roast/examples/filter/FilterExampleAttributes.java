@@ -22,8 +22,8 @@
  */
 package io.github.instreest.roast.examples.filter;
 
-import static io.github.instreest.roast.Spark.after;
-import static io.github.instreest.roast.Spark.get;
+import static io.github.instreest.roast.Roast.after;
+import static io.github.instreest.roast.Roast.get;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

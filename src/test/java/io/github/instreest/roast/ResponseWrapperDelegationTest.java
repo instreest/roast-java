@@ -10,25 +10,25 @@ import org.junit.AfterClass;
 import org.junit.Assert;
 import org.junit.BeforeClass;
 import org.junit.Test;
-import io.github.instreest.roast.util.SparkTestUtil;
-import io.github.instreest.roast.util.SparkTestUtil.UrlResponse;
+import io.github.instreest.roast.util.HttpTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil.UrlResponse;
 
 import java.io.IOException;
 
-import static io.github.instreest.roast.Spark.*;
+import static io.github.instreest.roast.Roast.*;
 
 public class ResponseWrapperDelegationTest {
 
-    static SparkTestUtil testUtil;
+    static HttpTestUtil testUtil;
 
     @AfterClass
     public static void tearDown() {
-        Spark.stop();
+        Roast.stop();
     }
 
     @BeforeClass
     public static void setup() throws IOException {
-        testUtil = new SparkTestUtil(4567);
+        testUtil = new HttpTestUtil(4567);
 
         get("/204", (q, a) -> {
             a.status(204);
@@ -57,7 +57,7 @@ public class ResponseWrapperDelegationTest {
             exception.printStackTrace();
         });
 
-        Spark.awaitInitialization();
+        Roast.awaitInitialization();
     }
 
     @Test

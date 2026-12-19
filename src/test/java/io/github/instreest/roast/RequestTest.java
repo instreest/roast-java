@@ -11,7 +11,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import io.github.instreest.roast.routematch.RouteMatch;
-import io.github.instreest.roast.util.SparkTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,7 +23,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static io.github.instreest.roast.Spark.*;
+import static io.github.instreest.roast.Roast.*;
 
 public class RequestTest {
 
@@ -34,7 +34,7 @@ public class RequestTest {
     private static final String AFTER_MATCHED_ROUTE = "/users/:after";
     private static final String AFTERAFTER_MATCHED_ROUTE = "/users/:afterafter";
 
-    private static SparkTestUtil http;
+    private static HttpTestUtil http;
 
     HttpServletRequest servletRequest;
     HttpSession httpSession;
@@ -45,7 +45,7 @@ public class RequestTest {
 
     @Before
     public void setup() {
-        http = new SparkTestUtil(4567);
+        http = new HttpTestUtil(4567);
 
         before(BEFORE_MATCHED_ROUTE, (q, a) -> {
             System.out.println("before filter matched");

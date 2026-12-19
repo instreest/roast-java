@@ -27,8 +27,8 @@ import io.github.instreest.roast.Service;
 import static io.github.instreest.roast.Service.ignite;
 
 /**
- * This example shows how to correctly use the Spark instance API which allows for multiple services.
- * The factory method 'service()' should be statically imported from the Spark class.
+ * This example shows how to correctly use the Roast instance API which allows for multiple services.
+ * The factory method 'service()' should be statically imported from the Roast class.
  */
 public class MultipleServices {
 

@@ -12,7 +12,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import io.github.instreest.roast.util.SparkTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil;
 
 import static io.github.instreest.roast.Service.ignite;
 
@@ -40,9 +40,9 @@ public class ServicePortIntegrationTest {
 
         LOGGER.info("got port ");
 
-        SparkTestUtil testUtil = new SparkTestUtil(actualPort);
+        HttpTestUtil testUtil = new HttpTestUtil(actualPort);
 
-        SparkTestUtil.UrlResponse response = testUtil.doMethod("GET", "/hi", null);
+        HttpTestUtil.UrlResponse response = testUtil.doMethod("GET", "/hi", null);
         Assert.assertEquals(200, response.status);
         Assert.assertEquals("Hello World!", response.body);
     }

@@ -45,14 +45,14 @@ import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketServlet
 import io.github.instreest.roast.ssl.SslStores;
 
 /**
- * Spark server implementation
+ * Roast server implementation
  *
  * @author Per Wendel
  */
 public class EmbeddedJettyServer implements EmbeddedServer {
 
-    private static final int SPARK_DEFAULT_PORT = 4567;
-    private static final String NAME = "Spark";
+    private static final int DEFAULT_PORT = 4567;
+    private static final String NAME = "Roast";
     private static final String VIRTUAL_THREAD_PREFIX = "roast-virtual-";
 
     private final JettyServerFactory serverFactory;
@@ -108,8 +108,8 @@ public class EmbeddedJettyServer implements EmbeddedServer {
             try (ServerSocket s = new ServerSocket(0)) {
                 port = s.getLocalPort();
             } catch (IOException e) {
-                logger.error("Could not get first available port (port set to 0), using default: {}", SPARK_DEFAULT_PORT);
-                port = SPARK_DEFAULT_PORT;
+                logger.error("Could not get first available port (port set to 0), using default: {}", DEFAULT_PORT);
+                port = DEFAULT_PORT;
             }
         }
 
@@ -150,7 +150,7 @@ public class EmbeddedJettyServer implements EmbeddedServer {
         if (webSocketHandlers == null) {
             server.setHandler(handler);
         } else if (handler instanceof ServletContextHandler) {
-            // The WebSocket upgrade filter is added after the already registered (Spark) filters of the context,
+            // The WebSocket upgrade filter is added after the already registered (Roast) filters of the context,
             // so web sockets are still tried last.
             if (!WebSocketServletContextHandlerFactory.configure((ServletContextHandler) handler,
                                                                  webSocketHandlers,

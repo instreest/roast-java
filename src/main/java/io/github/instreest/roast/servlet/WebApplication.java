@@ -17,25 +17,26 @@
 /*
  * NOTICE OF MODIFICATION:
  * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
- * by the roast-web fork in 2026: move from the package "spark" to "io.github.instreest.roast".
+ * by the roast-web fork in 2026: move from the package "spark" to "io.github.instreest.roast",
+ * and rename of the class from "SparkApplication" to "WebApplication".
  * The original copyright and license notices are retained.
  */
 package io.github.instreest.roast.servlet;
 
 /**
- * The application entry point when Spark is run in a servlet context.
+ * The application entry point when Roast is run in a servlet context.
  *
  * @author Per Wendel
  */
-public interface SparkApplication {
+public interface WebApplication {
 
     /**
-     * Invoked from the SparkFilter. Add routes here.
+     * Invoked from the ApplicationFilter. Add routes here.
      */
     void init();
 
     /**
-     * Invoked from the SparkFilter.
+     * Invoked from the ApplicationFilter.
      */
     default void destroy() {}
 }

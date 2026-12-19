@@ -29,7 +29,7 @@ import org.junit.Test;
 
 import io.github.instreest.roast.route.HttpMethod;
 import io.github.instreest.roast.routematch.RouteMatch;
-import io.github.instreest.roast.util.SparkTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil;
 
 import static org.hamcrest.CoreMatchers.instanceOf;
 import static org.hamcrest.CoreMatchers.is;
@@ -43,13 +43,13 @@ public class MultipleServicesTest {
     private static Service first;
     private static Service second;
 
-    private static SparkTestUtil firstClient;
-    private static SparkTestUtil secondClient;
+    private static HttpTestUtil firstClient;
+    private static HttpTestUtil secondClient;
 
     @BeforeClass
     public static void setup() throws Exception {
-        firstClient = new SparkTestUtil(4567);
-        secondClient = new SparkTestUtil(1234);
+        firstClient = new HttpTestUtil(4567);
+        secondClient = new HttpTestUtil(1234);
 
         first = igniteFirstService();
         second = igniteSecondService();
@@ -66,40 +66,40 @@ public class MultipleServicesTest {
 
     @Test
     public void testGetHello() throws Exception {
-        SparkTestUtil.UrlResponse response = firstClient.doMethod("GET", "/hello", null);
+        HttpTestUtil.UrlResponse response = firstClient.doMethod("GET", "/hello", null);
         Assert.assertEquals(200, response.status);
         Assert.assertEquals("Hello World!", response.body);
     }
 
     @Test
     public void testGetRedirectedHi() throws Exception {
-        SparkTestUtil.UrlResponse response = secondClient.doMethod("GET", "/hi", null);
+        HttpTestUtil.UrlResponse response = secondClient.doMethod("GET", "/hi", null);
         Assert.assertEquals(200, response.status);
         Assert.assertEquals("Hello World!", response.body);
     }
 
     @Test
     public void testGetUniqueForSecondWithFirst() throws Exception {
-        SparkTestUtil.UrlResponse response = firstClient.doMethod("GET", "/uniqueforsecond", null);
+        HttpTestUtil.UrlResponse response = firstClient.doMethod("GET", "/uniqueforsecond", null);
         Assert.assertEquals(404, response.status);
     }
 
     @Test
     public void testGetUniqueForSecondWithSecond() throws Exception {
-        SparkTestUtil.UrlResponse response = secondClient.doMethod("GET", "/uniqueforsecond", null);
+        HttpTestUtil.UrlResponse response = secondClient.doMethod("GET", "/uniqueforsecond", null);
         Assert.assertEquals(200, response.status);
         Assert.assertEquals("Bompton", response.body);
     }
 
     @Test
     public void testStaticFileCssStyleCssWithFirst() throws Exception {
-        SparkTestUtil.UrlResponse response = firstClient.doMethod("GET", "/css/style.css", null);
+        HttpTestUtil.UrlResponse response = firstClient.doMethod("GET", "/css/style.css", null);
         Assert.assertEquals(404, response.status);
     }
 
     @Test
     public void testStaticFileCssStyleCssWithSecond() throws Exception {
-        SparkTestUtil.UrlResponse response = secondClient.doMethod("GET", "/css/style.css", null);
+        HttpTestUtil.UrlResponse response = secondClient.doMethod("GET", "/css/style.css", null);
         Assert.assertEquals(200, response.status);
         Assert.assertEquals("Content of css file", response.body);
     }

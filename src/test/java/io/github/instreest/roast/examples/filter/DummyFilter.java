@@ -25,8 +25,8 @@ package io.github.instreest.roast.examples.filter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import static io.github.instreest.roast.Spark.after;
-import static io.github.instreest.roast.Spark.before;
+import static io.github.instreest.roast.Roast.after;
+import static io.github.instreest.roast.Roast.before;
 
 
 public class DummyFilter {

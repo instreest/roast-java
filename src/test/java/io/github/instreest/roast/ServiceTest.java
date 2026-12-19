@@ -178,7 +178,7 @@ public class ServiceTest {
 
     @Test
     public void testGetPort_whenInitializedTrue_Default() {
-        int expectedPort = Service.SPARK_DEFAULT_PORT;
+        int expectedPort = Service.DEFAULT_PORT;
         Whitebox.setInternalState(service, "initialized", true);
 
         int actualPort = service.port();

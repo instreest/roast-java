@@ -33,12 +33,12 @@ import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import io.github.instreest.roast.Spark;
+import io.github.instreest.roast.Roast;
 import io.github.instreest.roast.examples.exception.NotFoundException;
-import io.github.instreest.roast.util.SparkTestUtil;
+import io.github.instreest.roast.util.HttpTestUtil;
 
-import static io.github.instreest.roast.Spark.get;
-import static io.github.instreest.roast.Spark.staticFiles;
+import static io.github.instreest.roast.Roast.get;
+import static io.github.instreest.roast.Roast.staticFiles;
 
 /**
  * Test static files
@@ -51,13 +51,13 @@ public class DisableMimeGuessingTest {
     private static final String EXTERNAL_FILE_NAME_HTML = "externalFile.html";
     private static final String CONTENT_OF_EXTERNAL_FILE = "Content of external file";
 
-    private static SparkTestUtil testUtil;
+    private static HttpTestUtil testUtil;
 
     private static File tmpExternalFile;
 
     @AfterClass
     public static void tearDown() {
-        Spark.stop();
+        Roast.stop();
         if (tmpExternalFile != null) {
             LOGGER.debug("tearDown().deleting: " + tmpExternalFile);
             tmpExternalFile.delete();
@@ -66,7 +66,7 @@ public class DisableMimeGuessingTest {
 
     @BeforeClass
     public static void setup() throws IOException {
-        testUtil = new SparkTestUtil(4567);
+        testUtil = new HttpTestUtil(4567);
 
         tmpExternalFile = new File(System.getProperty("java.io.tmpdir"), EXTERNAL_FILE_NAME_HTML);
 
@@ -85,7 +85,7 @@ public class DisableMimeGuessingTest {
             throw new NotFoundException();
         });
 
-        Spark.awaitInitialization();
+        Roast.awaitInitialization();
     }
 
     @Test
@@ -106,7 +106,7 @@ public class DisableMimeGuessingTest {
         Assert.assertNull(doGet("/img/file.cxt").headers.get("Content-Type"));
     }
 
-    private SparkTestUtil.UrlResponse doGet(String fileName) throws Exception {
+    private HttpTestUtil.UrlResponse doGet(String fileName) throws Exception {
         return testUtil.doMethod("GET", fileName, null);
     }
 

@@ -23,7 +23,7 @@
 package io.github.instreest.roast;
 
 import io.github.instreest.roast.route.HttpMethod;
-import io.github.instreest.roast.utils.SparkUtils;
+import io.github.instreest.roast.utils.RouteUtils;
 
 /**
  * Routable abstract class. Lets extending classes inherit default routable functionality.
@@ -277,7 +277,7 @@ abstract class Routable {
      * @param filter The filter
      */
     public void before(Filter filter) {
-        addFilter(HttpMethod.before, FilterImpl.create(SparkUtils.ALL_PATHS, filter));
+        addFilter(HttpMethod.before, FilterImpl.create(RouteUtils.ALL_PATHS, filter));
     }
 
     /**
@@ -286,7 +286,7 @@ abstract class Routable {
      * @param filter The filter
      */
     public void after(Filter filter) {
-        addFilter(HttpMethod.after, FilterImpl.create(SparkUtils.ALL_PATHS, filter));
+        addFilter(HttpMethod.after, FilterImpl.create(RouteUtils.ALL_PATHS, filter));
     }
 
     /**
@@ -317,7 +317,7 @@ abstract class Routable {
      * @param filter The filter
      */
     public void afterAfter(Filter filter) {
-        addFilter(HttpMethod.afterafter, FilterImpl.create(SparkUtils.ALL_PATHS, filter));
+        addFilter(HttpMethod.afterafter, FilterImpl.create(RouteUtils.ALL_PATHS, filter));
     }
 
     /**

@@ -6,7 +6,7 @@
  */
 package io.github.instreest.roast.examples.transformer;
 
-import static io.github.instreest.roast.Spark.get;
+import static io.github.instreest.roast.Roast.get;
 
 public class TransformerExample {
 
