@@ -117,6 +117,21 @@ public class ServletTest {
     }
 
     @Test
+    public void testPathParamWithPlusSign() throws Exception {
+        // A plus sign in a path is a plus sign; only in a query string does it stand for a space
+        UrlResponse response = testUtil.doMethod("GET", SOMEPATH + "/not+broken", null);
+        Assert.assertEquals(200, response.status);
+        Assert.assertEquals("echo: not+broken", response.body);
+    }
+
+    @Test
+    public void testPathParamWithEncodedCharacters() throws Exception {
+        UrlResponse response = testUtil.doMethod("GET", SOMEPATH + "/caf%C3%A9%20au%20lait", null);
+        Assert.assertEquals(200, response.status);
+        Assert.assertEquals("echo: caf\u00e9 au lait", response.body);
+    }
+
+    @Test
     public void testEchoParam2() throws Exception {
         UrlResponse response = testUtil.doMethod("GET", SOMEPATH + "/gunit", null);
         Assert.assertEquals(200, response.status);

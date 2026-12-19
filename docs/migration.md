@@ -64,6 +64,9 @@ What changes for an application
   These defaults of the embedded server are described in [The embedded server](./embedded-server.md).
 * `response.redirect(location, status)` sends an empty response with that status and the `Location` header. It used
   to send an error page as the body, together with `Cache-Control: must-revalidate,no-cache,no-store`.
+* A plus sign in a path is a plus sign: `request.splat()` no longer turns `+` into a space, and neither do path
+  parameters and `request.pathInfo()` when the application is deployed with `ApplicationFilter`. Path parameters
+  with the embedded server already behaved this way. A space in a path is written `%20`.
 * API that was deprecated in Spark was removed:
 
   | Removed | Use instead |

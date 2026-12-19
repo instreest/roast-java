@@ -45,6 +45,7 @@ import io.github.instreest.roast.http.matching.MatcherFilter;
 import io.github.instreest.roast.route.ServletRoutes;
 import io.github.instreest.roast.staticfiles.StaticFilesConfiguration;
 import io.github.instreest.roast.utils.StringUtils;
+import io.github.instreest.roast.utils.urldecoding.UrlDecode;
 
 /**
  * Filter that can be configured to be used in a web.xml file.
@@ -148,7 +149,7 @@ public class ApplicationFilter implements Filter {
         HttpServletRequestWrapper requestWrapper = new HttpServletRequestWrapper(httpRequest) {
             @Override
             public String getPathInfo() {
-                return relativePath;
+                return UrlDecode.path(relativePath);
             }
 
             @Override

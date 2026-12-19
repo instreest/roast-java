@@ -25,8 +25,6 @@ package io.github.instreest.roast.servlet;
 
 import jakarta.servlet.FilterConfig;
 import jakarta.servlet.http.HttpServletRequest;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 
 final class FilterTools {
 
@@ -37,6 +35,11 @@ final class FilterTools {
     private FilterTools() {
     }
 
+    /**
+     * @return the path of the request relative to the path the filter is mapped to. Like
+     * {@link HttpServletRequest#getRequestURI()} it is not decoded, so that routes are matched, and path parameters
+     * are decoded, the same way as with the embedded server.
+     */
     static String getRelativePath(HttpServletRequest request, String filterPath) {
         String path = request.getRequestURI();
         String contextPath = request.getContextPath();
@@ -58,7 +61,7 @@ final class FilterTools {
             path = SLASH + path;
         }
 
-        return URLDecoder.decode(path, StandardCharsets.UTF_8);
+        return path;
     }
 
     static String getFilterPath(FilterConfig config) {

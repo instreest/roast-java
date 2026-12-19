@@ -23,7 +23,6 @@
  */
 package io.github.instreest.roast;
 
-import java.net.URLDecoder;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -579,7 +578,7 @@ public class Request {
                         splatParam.append(request.get(j));
                     }
                 }
-                splat.add(URLDecoder.decode(splatParam.toString(), StandardCharsets.UTF_8));
+                splat.add(UrlDecode.path(splatParam.toString()));
             }
         }
 
