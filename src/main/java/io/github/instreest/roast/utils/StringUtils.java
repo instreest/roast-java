@@ -21,8 +21,6 @@
  */
 package io.github.instreest.roast.utils;
 
-import java.io.UnsupportedEncodingException;
-import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
@@ -91,16 +89,6 @@ public abstract class StringUtils {
      */
     public static boolean isEmpty(Object str) {
         return (str == null || "".equals(str));
-    }
-
-    /**
-     * Checks if the given String is not empty
-     *
-     * @param str the candidate String
-     * @return if the String is not empty
-     */
-    public static boolean isNotEmpty(String str) {
-        return !isEmpty(str);
     }
 
     /**
@@ -377,23 +365,6 @@ public abstract class StringUtils {
      */
     public static String collectionToDelimitedString(Collection<?> coll, String delim) {
         return collectionToDelimitedString(coll, delim, "", "");
-    }
-
-    public static String toString(byte[] bytes, String encoding) {
-        String str;
-
-        if (encoding != null && Charset.isSupported(encoding)) {
-            try {
-                str = new String(bytes, encoding);
-            } catch (UnsupportedEncodingException e) {
-                // Uses same func as Charset.isSupported (cannot happen)
-                str = new String(bytes);
-            }
-        } else {
-            str = new String(bytes);
-        }
-
-        return str;
     }
 
     public static String removeLeadingAndTrailingSlashesFrom(String string) {

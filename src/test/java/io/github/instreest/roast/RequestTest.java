@@ -99,6 +99,23 @@ public class RequestTest {
     }
 
     @Test
+    public void queryParamsSafe_shouldReturnTheParameterAsUrlSafeBase64() {
+
+        when(servletRequest.getParameter("name")).thenReturn("<script>alert('\u00e9?')</script>");
+
+        String name = request.queryParamsSafe("name");
+        assertEquals("PHNjcmlwdD5hbGVydCgnw6k_Jyk8L3NjcmlwdD4=", name);
+    }
+
+    @Test
+    public void queryParamsSafe_shouldReturnNull_whenQueryParamIsNull() {
+
+        when(servletRequest.getParameter("name")).thenReturn(null);
+
+        assertNull(request.queryParamsSafe("name"));
+    }
+
+    @Test
     public void queryParamShouldBeParsedAsHashMap() {
         Map<String, String[]> params = new HashMap<>();
         params.put("user[name]", new String[] {"Federico"});

@@ -10,9 +10,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.zip.GZIPInputStream;
 
-import io.github.instreest.roast.utils.IOUtils;
 
 /**
  * Created by Per Wendel on 2015-11-24.
@@ -22,7 +22,7 @@ public class GzipClient {
     public static String getAndDecompress(String url) throws Exception {
         InputStream compressed = get(url);
         GZIPInputStream gzipInputStream = new GZIPInputStream(compressed);
-        String decompressed = IOUtils.toString(gzipInputStream);
+        String decompressed = new String(gzipInputStream.readAllBytes(), StandardCharsets.UTF_8);
         return decompressed;
     }
 

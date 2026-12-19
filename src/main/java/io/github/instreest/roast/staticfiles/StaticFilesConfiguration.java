@@ -45,7 +45,6 @@ import io.github.instreest.roast.resource.ExternalResource;
 import io.github.instreest.roast.resource.ExternalResourceHandler;
 import io.github.instreest.roast.utils.Assert;
 import io.github.instreest.roast.utils.GzipUtils;
-import io.github.instreest.roast.utils.IOUtils;
 
 /**
  * Holds the static file configuration.
@@ -106,7 +105,7 @@ public class StaticFilesConfiguration {
 
                     try (InputStream inputStream = resource.getInputStream();
                          OutputStream wrappedOutputStream = GzipUtils.checkAndWrap(httpRequest, httpResponse, false)) {
-                        IOUtils.copy(inputStream, wrappedOutputStream);
+                        inputStream.transferTo(wrappedOutputStream);
                     }
 
                     return true;

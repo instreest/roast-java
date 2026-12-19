@@ -26,7 +26,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 
-import io.github.instreest.roast.utils.IOUtils;
 
 /**
  * Input stream serializer.
@@ -44,7 +43,7 @@ class InputStreamSerializer extends Serializer {
     public void process(OutputStream outputStream, Object element)
             throws IOException {
         try (InputStream is = (InputStream) element) {
-            IOUtils.copy(is, outputStream);
+            is.transferTo(outputStream);
         }
     }
 
