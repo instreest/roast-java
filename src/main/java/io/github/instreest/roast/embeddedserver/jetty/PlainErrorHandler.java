@@ -18,7 +18,6 @@ package io.github.instreest.roast.embeddedserver.jetty;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 
-import org.eclipse.jetty.http.HttpFields;
 import org.eclipse.jetty.http.HttpHeader;
 import org.eclipse.jetty.http.HttpStatus;
 import org.eclipse.jetty.server.Request;
@@ -47,16 +46,6 @@ final class PlainErrorHandler extends ErrorHandler {
                                     Callback callback) {
         response.getHeaders().put(HttpHeader.CONTENT_TYPE, CONTENT_TYPE);
         response.write(true, page(code), callback);
-    }
-
-    /**
-     * Called for requests that could not even be parsed, so there is no request to pass to
-     * {@link #generateResponse}.
-     */
-    @Override
-    public ByteBuffer badMessageError(int status, String reason, HttpFields.Mutable fields) {
-        fields.put(HttpHeader.CONTENT_TYPE, CONTENT_TYPE);
-        return page(status);
     }
 
     static ByteBuffer page(int status) {

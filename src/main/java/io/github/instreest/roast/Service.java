@@ -671,46 +671,55 @@ public final class Service extends Routable {
             initializeRouteMatcher();
 
             if (!isRunningFromServlet()) {
-                new Thread(() -> {
-                  try {
-                    EmbeddedServers.initialize();
-
-                    if (embeddedServerIdentifier == null) {
-                        embeddedServerIdentifier = EmbeddedServers.defaultIdentifier();
-                    }
-
-                    server = EmbeddedServers.create(embeddedServerIdentifier,
-                                                    routes,
-                                                    exceptionMapper,
-                                                    staticFilesConfiguration,
-                                                    hasMultipleHandlers());
-
-                    server.configureWebSockets(webSocketHandlers, webSocketIdleTimeoutMillis);
-                    server.trustForwardHeaders(trustForwardHeaders);
-                    server.virtualThreads(virtualThreads);
-                    server.http2(http2);
-                    server.stopTimeout(stopTimeout);
-
-                    port = server.ignite(
-                            ipAddress,
-                            port,
-                            sslStores,
-                            maxThreads,
-                            minThreads,
-                            threadIdleTimeoutMillis);
-                  } catch (Exception e) {
-                    initExceptionHandler.accept(e);
-                  }
-                    try {
-                        initLatch.countDown();
-                        server.join();
-                    } catch (InterruptedException e) {
-                        LOG.error("server interrupted", e);
-                        Thread.currentThread().interrupt();
-                    }
-                }).start();
+                new Thread(this::runEmbeddedServer).start();
             }
             initialized = true;
+        }
+    }
+
+    /**
+     * Starts the embedded server and waits until it has stopped. Runs on a thread of its own.
+     */
+    private void runEmbeddedServer() {
+        try {
+            EmbeddedServers.initialize();
+
+            if (embeddedServerIdentifier == null) {
+                embeddedServerIdentifier = EmbeddedServers.defaultIdentifier();
+            }
+
+            server = EmbeddedServers.create(embeddedServerIdentifier,
+                                            routes,
+                                            exceptionMapper,
+                                            staticFilesConfiguration,
+                                            hasMultipleHandlers());
+
+            server.configureWebSockets(webSocketHandlers, webSocketIdleTimeoutMillis);
+            server.trustForwardHeaders(trustForwardHeaders);
+            server.virtualThreads(virtualThreads);
+            server.http2(http2);
+            server.stopTimeout(stopTimeout);
+
+            port = server.ignite(
+                    ipAddress,
+                    port,
+                    sslStores,
+                    maxThreads,
+                    minThreads,
+                    threadIdleTimeoutMillis);
+        } catch (Exception e) {
+            // Nothing is listening, so there is nothing to wait for
+            initExceptionHandler.accept(e);
+            initLatch.countDown();
+            return;
+        }
+
+        initLatch.countDown();
+        try {
+            server.join();
+        } catch (InterruptedException e) {
+            LOG.error("server interrupted", e);
+            Thread.currentThread().interrupt();
         }
     }
 

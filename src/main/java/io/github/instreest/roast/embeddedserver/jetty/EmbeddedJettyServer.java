@@ -23,8 +23,6 @@
  */
 package io.github.instreest.roast.embeddedserver.jetty;
 
-import java.io.IOException;
-import java.net.ServerSocket;
 import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
@@ -54,7 +52,6 @@ import io.github.instreest.roast.ssl.SslStores;
  */
 public class EmbeddedJettyServer implements EmbeddedServer {
 
-    private static final int DEFAULT_PORT = 4567;
     private static final String NAME = "Roast";
     private static final String VIRTUAL_THREAD_PREFIX = "roast-virtual-";
     private static final Duration DEFAULT_STOP_TIMEOUT = Duration.ofSeconds(30);
@@ -120,15 +117,6 @@ public class EmbeddedJettyServer implements EmbeddedServer {
 
         boolean hasCustomizedConnectors = false;
 
-        if (port == 0) {
-            try (ServerSocket s = new ServerSocket(0)) {
-                port = s.getLocalPort();
-            } catch (IOException e) {
-                logger.error("Could not get first available port (port set to 0), using default: {}", DEFAULT_PORT);
-                port = DEFAULT_PORT;
-            }
-        }
-
         // Create instance of jetty server with either default or supplied queued thread pool
         if(threadPool == null) {
             server = serverFactory.create(maxThreads, minThreads, threadIdleTimeoutMillis);
@@ -177,14 +165,17 @@ public class EmbeddedJettyServer implements EmbeddedServer {
             server.setHandler(requestHandler);
         }
 
+        server.start();
+
         logger.info("== {} has ignited ...", NAME);
         if (hasCustomizedConnectors) {
             logger.info(">> Listening on Custom Server ports!");
         } else {
+            // With port 0 the operating system has chosen a free port when the connector was opened.
+            port = connector.getLocalPort();
             logger.info(">> Listening on {}:{}", host, port);
         }
 
-        server.start();
         return port;
     }
 

@@ -143,13 +143,12 @@ public class Response {
         if (LOG.isDebugEnabled()) {
             LOG.debug("Redirecting ({} to {}", httpStatusCode, location);
         }
-        response.setStatus(httpStatusCode);
-        response.setHeader("Location", location);
-        response.setHeader("Connection", "close");
         try {
-            response.sendError(httpStatusCode);
+            // Servlet 6.1: a redirect with a status code is not an error, so it is not sent as one (an error page as
+            // body and headers that forbid caching, also for a permanent redirect).
+            response.sendRedirect(location, httpStatusCode);
         } catch (IOException e) {
-            LOG.warn("Exception when trying to redirect permanently", e);
+            LOG.warn("Redirect failure", e);
         }
     }
 
