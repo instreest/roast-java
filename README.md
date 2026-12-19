@@ -1,19 +1,21 @@
 [![](https://github.com/instreest/roast-web/actions/workflows/ci.yml/badge.svg)](https://github.com/instreest/roast-web/actions/workflows/ci.yml)
 [![](https://img.shields.io/github/license/instreest/roast-web.svg)](./LICENSE)
 
-roast-web - a tiny web framework for Java 17+
+roast-web - a tiny web framework for Java 25
 ==============================================
 
-roast-web is a fork of [Spark](https://github.com/perwendel/spark) for Jakarta Servlet 6.1, Jetty 12 and Java 17+.
+roast-web is a fork of [Spark](https://github.com/perwendel/spark) for Jakarta Servlet 6.1, Jetty 12 and Java 25.
 
 The API is the one of Spark, so the Spark documentation applies: http://sparkjava.com/documentation
 
 Coming from Spark? See [Migrating from Spark to roast-web](./docs/migration.md).
 
+Virtual threads, compact source files and compact object headers: see [Java 25 features](./docs/java-25.md).
+
 Getting started
 ---------------
 
-roast-web needs Java 17 or newer. It is not on Maven Central yet, so install it into your local Maven repository first:
+roast-web needs Java 25 or newer. It is not on Maven Central yet, so install it into your local Maven repository first:
 
     git clone https://github.com/instreest/roast-web.git
     cd roast-web
@@ -32,10 +34,8 @@ Add it to your project:
 ```java
 import static spark.Spark.*;
 
-public class HelloWorld {
-    public static void main(String[] arg){
-        get("/hello", (request, response) -> "Hello World!");
-    }
+void main() {
+    get("/hello", (request, response) -> "Hello World!");
 }
 ```
 
