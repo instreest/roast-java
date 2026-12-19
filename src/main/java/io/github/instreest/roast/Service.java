@@ -665,20 +665,6 @@ public final class Service extends Routable {
         routes.add(httpMethod, filter.withPrefix(getPaths()));
     }
 
-    @Override
-    @Deprecated
-    public void addRoute(String httpMethod, RouteImpl route) {
-        init();
-        routes.add(httpMethod + " '" + getPaths() + route.getPath() + "'", route.getAcceptType(), route);
-    }
-
-    @Override
-    @Deprecated
-    public void addFilter(String httpMethod, FilterImpl filter) {
-        init();
-        routes.add(httpMethod + " '" + getPaths() + filter.getPath() + "'", filter.getAcceptType(), filter);
-    }
-
     public synchronized void init() {
         if (!initialized) {
 

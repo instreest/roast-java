@@ -88,21 +88,6 @@ public class ApplicationFilter implements Filter {
      * Default implementation looks up the class name in the filterConfig using the key {@value #APPLICATION_CLASS_PARAM}.
      * Subclasses can override this method to use different techniques to obtain an instance (i.e. dependency injection).
      *
-     * @param filterConfig the filter configuration for retrieving parameters passed to this filter.
-     * @return the application containing the configuration.
-     * @throws ServletException if anything went wrong.
-     * @deprecated Use {@link #getApplications(FilterConfig)} instead.
-     */
-    @Deprecated
-    protected WebApplication getApplication(FilterConfig filterConfig) throws ServletException {
-        return getApplication(filterConfig.getInitParameter(APPLICATION_CLASS_PARAM));
-    }
-
-    /**
-     * Returns an instance of {@link WebApplication} which on which {@link WebApplication#init() init()} will be called.
-     * Default implementation looks up the class name in the filterConfig using the key {@value #APPLICATION_CLASS_PARAM}.
-     * Subclasses can override this method to use different techniques to obtain an instance (i.e. dependency injection).
-     *
      * @param applicationClassName the application class name passed to this filter.
      * @return the application containing the configuration.
      * @throws ServletException if anything went wrong.
@@ -110,7 +95,7 @@ public class ApplicationFilter implements Filter {
     protected WebApplication getApplication(String applicationClassName) throws ServletException {
         try {
             Class<?> applicationClass = Class.forName(applicationClassName);
-            return (WebApplication) applicationClass.newInstance();
+            return (WebApplication) applicationClass.getDeclaredConstructor().newInstance();
         } catch (Exception exc) {
             throw new ServletException(exc);
         }

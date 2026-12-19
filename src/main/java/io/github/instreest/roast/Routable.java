@@ -40,9 +40,6 @@ abstract class Routable {
      */
     protected abstract void addRoute(HttpMethod httpMethod, RouteImpl route);
 
-    @Deprecated
-    protected abstract void addRoute(String httpMethod, RouteImpl route);
-
     /**
      * Adds a filter
      *
@@ -50,9 +47,6 @@ abstract class Routable {
      * @param filter     the route implementation
      */
     protected abstract void addFilter(HttpMethod httpMethod, FilterImpl filter);
-
-    @Deprecated
-    protected abstract void addFilter(String httpMethod, FilterImpl filter);
 
     /////////////////////////////
     // Default implementations //
