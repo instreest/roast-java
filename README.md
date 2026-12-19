@@ -6,13 +6,11 @@ Roast - a tiny web framework for Java 25
 
 Roast — Spark, freshly roasted for modern Java. Roast is a fork of [Spark](https://github.com/perwendel/spark) for Jakarta Servlet 6.1, Jetty 12 and Java 25.
 
-Not on Maven Central yet: clone this repository and run ./mvnw install first.
-
 Getting started
 ----------------
 
-    git clone https://github.com/instreest/roast-web.git
-    cd roast-web
+    git clone https://github.com/instreest/roast-java.git
+    cd roast-java
     ./mvnw install
 
 ```xml
@@ -37,6 +35,9 @@ View at: http://localhost:4567/hello
 Documents
 ----------
 
+[Migrating from Spark](./docs/migration.md)
+[Java 25 features](./docs/java-25.md)
+
 Check out and try the examples in the source code.
 You can also check out the javadoc. After getting the source from
 [github](https://github.com/instreest/roast-java) run:
@@ -46,8 +47,6 @@ You can also check out the javadoc. After getting the source from
 The result is put in /target/reports/apidocs
 
 When committing to the project please use the Spark format configured in [config/spark_formatter_intellij.xml](./config/spark_formatter_intellij.xml)
-
-Docs: [Migrating from Spark](./docs/migration.md) · [Java 25 features](./docs/java-25.md)
 
 
 Examples
