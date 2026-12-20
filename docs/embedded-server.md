@@ -90,6 +90,9 @@ Text is UTF-8 unless stated otherwise:
 * Request bodies and form parameters without a charset are read as UTF-8.
 * A writer obtained from `response.raw()` writes UTF-8 and adds the charset to the content type.
 
+For an application that is deployed to an external container, see
+[Deploying to an external container](./external-container.md).
+
 Virtual threads
 ---------------
 
