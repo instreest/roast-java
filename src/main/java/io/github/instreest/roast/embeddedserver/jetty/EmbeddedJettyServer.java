@@ -150,8 +150,11 @@ public class EmbeddedJettyServer implements EmbeddedServer {
             server.setConnectors(new Connector[] {connector});
         }
 
-        // Errors that Jetty answers itself (e.g. a malformed request) do not describe the server either
-        server.setErrorHandler(new PlainErrorHandler());
+        // Errors that Jetty answers itself (e.g. a malformed request) do not describe the server either. An error
+        // handler that the application set on its own server (JettyServerFactory) is kept.
+        if (server.getErrorHandler() == null) {
+            server.setErrorHandler(new PlainErrorHandler());
+        }
 
         Handler requestHandler = withWebSockets(handler);
 
