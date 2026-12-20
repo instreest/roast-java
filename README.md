@@ -33,22 +33,6 @@ void main() {
 
 View at: http://localhost:4567/hello
 
-Documents
-----------
-
-[Migrating from Spark](./docs/migration.md)
-
-[Java 25 features](./docs/java-25.md)
-
-Check out and try the examples in the source code.
-You can also check out the javadoc. After getting the source from
-[github](https://github.com/instreest/roast-java) run:
-
-    ./mvnw javadoc:javadoc
-
-The result is put in /target/reports/apidocs
-
-When committing to the project please use the Spark format configured in [config/spark_formatter_intellij.xml](./config/spark_formatter_intellij.xml)
 
 Examples
 ---------
@@ -443,6 +427,25 @@ public class TransformerExample {
     }
 }
 ```
+
+Documents
+----------
+
+[Migrating from Spark](./docs/migration.md)
+
+[Java 25 features](./docs/java-25.md)
+
+[The embedded server](./docs/embedded-server.md)
+
+Check out and try the examples in the source code.
+You can also check out the javadoc. After getting the source from
+[github](https://github.com/instreest/roast-java) run:
+
+    ./mvnw javadoc:javadoc
+
+The result is put in /target/reports/apidocs
+
+When committing to the project please use the Spark format configured in [config/spark_formatter_intellij.xml](./config/spark_formatter_intellij.xml)
 
 License
 -------
