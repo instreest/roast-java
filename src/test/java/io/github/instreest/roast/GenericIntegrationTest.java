@@ -113,6 +113,7 @@ public class GenericIntegrationTest {
         });
 
         get("/paramandwild/:param/stuff/*", (q, a) -> "paramandwild: " + q.params(":param") + q.splat()[0]);
+        get("/querysafe", (q, a) -> q.queryParamsSafe("name"));
         get("/paramwithmaj/:paramWithMaj", (q, a) -> "echo: " + q.params(":paramWithMaj"));
 
         get("/templateView", (q, a) ->  new ModelAndView("Hello", "my view"), new TemplateEngine() {
@@ -427,6 +428,13 @@ public class GenericIntegrationTest {
     public void testUnauthorized() throws Exception {
         UrlResponse response = testUtil.doMethod("GET", "/secretcontent/whateva", null);
         Assert.assertTrue(response.status == 401);
+    }
+
+    @Test
+    public void testQueryParamsSafe_isBase64InARoute() throws Exception {
+        UrlResponse response = testUtil.doMethod("GET", "/querysafe?name=%3Cscript%3Ealert(1)%3C%2Fscript%3E", null);
+        Assert.assertEquals(200, response.status);
+        Assert.assertEquals("PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==", response.body);
     }
 
     @Test

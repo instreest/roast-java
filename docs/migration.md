@@ -70,6 +70,8 @@ What changes for an application
 * A plus sign in a path is a plus sign: `request.splat()` no longer turns `+` into a space, and neither do path
   parameters and `request.pathInfo()` when the application is deployed with `ApplicationFilter`. Path parameters
   with the embedded server already behaved this way. A space in a path is written `%20`.
+* `request.queryParamsSafe(name)` returns the Base64 form (URL-safe alphabet) of the value in routes and filters, as
+  its name and Javadoc promise. In Spark it returned the value unchanged there.
 * API that was deprecated in Spark was removed:
 
   | Removed | Use instead |
