@@ -43,6 +43,7 @@ import io.github.instreest.roast.embeddedserver.jetty.HttpRequestWrapper;
 import io.github.instreest.roast.route.HttpMethod;
 import io.github.instreest.roast.serialization.SerializerChain;
 import io.github.instreest.roast.staticfiles.StaticFilesConfiguration;
+import io.github.instreest.roast.utils.RouteUtils;
 
 /**
  * Matches Roast routes and filters.
@@ -111,7 +112,9 @@ public class MatcherFilter implements Filter {
         String method = getHttpMethodFrom(httpRequest);
 
         String httpMethodStr = method.toLowerCase();
-        String uri = httpRequest.getRequestURI();
+        // The path as it was sent, so that an encoded character of a path parameter is decoded once, but without
+        // dot segments: filters and routes have to be matched against the path that getPathInfo() describes
+        String uri = RouteUtils.removeDotSegments(httpRequest.getRequestURI());
         String acceptType = httpRequest.getHeader(ACCEPT_TYPE_REQUEST_MIME_HEADER);
 
         Body body = Body.create();

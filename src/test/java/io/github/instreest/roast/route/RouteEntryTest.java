@@ -122,4 +122,64 @@ public class RouteEntryTest {
                    entry.matches(HttpMethod.get, "/test/this/resource/child/id"));
     }
 
+    @Test
+    public void testMatches_LiteralPartThatIsPercentEncodedInTheRequest() {
+
+        RouteEntry entry = new RouteEntry();
+        entry.httpMethod = HttpMethod.before;
+        entry.path = "/protected/*";
+
+        assertTrue("An encoded character of a literal part must not let a request slip past the route",
+                   entry.matches(HttpMethod.before, "/prot%65cted/secret"));
+    }
+
+    @Test
+    public void testMatches_LiteralPartWithAPathParameterInTheRequest() {
+
+        RouteEntry entry = new RouteEntry();
+        entry.httpMethod = HttpMethod.before;
+        entry.path = "/protected/*";
+
+        assertTrue("A path parameter (;name=value) is not part of the name of a path segment",
+                   entry.matches(HttpMethod.before, "/protected;v=1/secret"));
+    }
+
+    @Test
+    public void testMatches_LiteralPartWithCharactersThatClientsEncode() {
+
+        RouteEntry entry = new RouteEntry();
+        entry.httpMethod = HttpMethod.get;
+        entry.path = "/caf\u00e9/hello world";
+
+        assertTrue("Should match the encoded form of the route",
+                   entry.matches(HttpMethod.get, "/caf%C3%A9/hello%20world"));
+        assertFalse("Should not match another path",
+                    entry.matches(HttpMethod.get, "/caf%C3%A8/hello%20world"));
+    }
+
+    @Test
+    public void testMatches_LiteralPartDeclaredInItsEncodedForm() {
+
+        RouteEntry entry = new RouteEntry();
+        entry.httpMethod = HttpMethod.get;
+        entry.path = "/hello%20world";
+
+        assertTrue("A route declared in its encoded form keeps matching",
+                   entry.matches(HttpMethod.get, "/hello%20world"));
+    }
+
+    @Test
+    public void testMatches_PartThatCannotBeDecoded() {
+
+        RouteEntry entry = new RouteEntry();
+        entry.httpMethod = HttpMethod.get;
+        entry.path = "/test/path";
+
+        assertFalse("Should return false, not fail, for a part that cannot be decoded",
+                    entry.matches(HttpMethod.get, "/test/pa%zzth"));
+        assertFalse("Should return false, not fail, for a part that cannot be decoded",
+                    entry.matches(HttpMethod.get, "/test/%u12"));
+    }
+
+
 }

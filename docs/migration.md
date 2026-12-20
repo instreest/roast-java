@@ -70,6 +70,18 @@ What changes for an application
 * A plus sign in a path is a plus sign: `request.splat()` no longer turns `+` into a space, and neither do path
   parameters and `request.pathInfo()` when the application is deployed with `ApplicationFilter`. Path parameters
   with the embedded server already behaved this way. A space in a path is written `%20`.
+* Filters and routes are matched against the path that `request.pathInfo()` returns: decoded, and without `.` and
+  `..` segments. A literal part of the path of a route or a filter therefore also matches a request that
+  percent-encodes its characters or adds a path parameter to it, and `/x/../protected/y` is `/protected/y`:
+
+  | Declared | Also matches |
+  |---|---|
+  | `get("/café", ...)`, `get("/hello world", ...)` | `/caf%C3%A9`, `/hello%20world` (`404` with the embedded server of Spark) |
+  | `before("/protected/*", ...)` | `/prot%65cted/x`, `/protected;v=1/x`, `/x/../protected/y` |
+
+  Spark compared the path as it was sent. Such a request skipped the filter and could still be answered by a route
+  with a parameter or a wildcard, e.g. `get("/:section/x", ...)`. Values of path parameters and of `request.splat()`
+  no longer contain `.` or `..` segments.
 * `request.queryParamsSafe(name)` returns the Base64 form (URL-safe alphabet) of the value in routes and filters, as
   its name and Javadoc promise. In Spark it returned the value unchanged there.
 * API that was deprecated in Spark was removed:

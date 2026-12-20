@@ -117,6 +117,25 @@ public class ServletTest {
     }
 
     @Test
+    public void testLiteralRouteWithEncodedCharacters() throws Exception {
+        UrlResponse response = testUtil.doMethod("GET", SOMEPATH + "/hello%20world", null);
+        Assert.assertEquals(200, response.status);
+        Assert.assertEquals("Hello encoded World!", response.body);
+    }
+
+    @Test
+    public void testFilterIsNotBypassed_byEncodingACharacterOfItsPath() throws Exception {
+        UrlResponse response = testUtil.doMethod("GET", SOMEPATH + "/prot%65cted/resource", null);
+        Assert.assertEquals(401, response.status);
+    }
+
+    @Test
+    public void testFilterIsNotBypassed_byAPathParameter() throws Exception {
+        UrlResponse response = testUtil.doMethod("GET", SOMEPATH + "/protected;v=1/resource", null);
+        Assert.assertEquals(401, response.status);
+    }
+
+    @Test
     public void testPathParamWithPlusSign() throws Exception {
         // A plus sign in a path is a plus sign; only in a query string does it stand for a space
         UrlResponse response = testUtil.doMethod("GET", SOMEPATH + "/not+broken", null);

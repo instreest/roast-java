@@ -113,6 +113,7 @@ public class GenericIntegrationTest {
         });
 
         get("/paramandwild/:param/stuff/*", (q, a) -> "paramandwild: " + q.params(":param") + q.splat()[0]);
+        get("/caf\u00e9 au lait", (q, a) -> "literal route with encoded characters");
         get("/querysafe", (q, a) -> q.queryParamsSafe("name"));
         get("/paramwithmaj/:paramWithMaj", (q, a) -> "echo: " + q.params(":paramWithMaj"));
 
@@ -428,6 +429,25 @@ public class GenericIntegrationTest {
     public void testUnauthorized() throws Exception {
         UrlResponse response = testUtil.doMethod("GET", "/secretcontent/whateva", null);
         Assert.assertTrue(response.status == 401);
+    }
+
+    @Test
+    public void testUnauthorized_whenACharacterOfTheFilterPathIsEncoded() throws Exception {
+        UrlResponse response = testUtil.doMethod("GET", "/secret%63ontent/whateva", null);
+        Assert.assertEquals(401, response.status);
+    }
+
+    @Test
+    public void testUnauthorized_whenTheFilterPathHasAPathParameter() throws Exception {
+        UrlResponse response = testUtil.doMethod("GET", "/secretcontent;v=1/whateva", null);
+        Assert.assertEquals(401, response.status);
+    }
+
+    @Test
+    public void testLiteralRouteWithEncodedCharacters() throws Exception {
+        UrlResponse response = testUtil.doMethod("GET", "/caf%C3%A9%20au%20lait", null);
+        Assert.assertEquals(200, response.status);
+        Assert.assertEquals("literal route with encoded characters", response.body);
     }
 
     @Test

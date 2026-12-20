@@ -26,6 +26,8 @@ package io.github.instreest.roast.utils;
 import java.util.ArrayList;
 import java.util.List;
 
+import io.github.instreest.roast.utils.urldecoding.UrlDecode;
+
 /**
  * Some utility methods
  *
@@ -47,6 +49,53 @@ public final class RouteUtils {
             }
         }
         return path;
+    }
+
+    /**
+     * Removes the "." and ".." segments of a request path (RFC 3986, 5.2.4), so that the path is the one that the
+     * container resolved for {@code getPathInfo()}. Routes and filters are matched against the result: otherwise
+     * "/x/../admin" would pass a filter on "/admin" and still be answered by a route with a wildcard.
+     * <p>
+     * A segment is also a dot segment when it is one after decoding ("%2e%2e") or without its path parameter
+     * ("..;v=1"). All other segments are kept as they were sent, they are not decoded.
+     *
+     * @param path the path of a request, not decoded
+     * @return the path without dot segments. It does not leave the root: "/../admin" is "/admin".
+     */
+    public static String removeDotSegments(String path) {
+        if (!path.startsWith("/") || (!path.contains("/.") && !path.contains("/%2"))) {
+            return path;
+        }
+        String[] segments = path.split("/", -1);
+        List<String> kept = new ArrayList<>(segments.length);
+        // segments[0] is the empty string in front of the first slash
+        for (int i = 1; i < segments.length; i++) {
+            String segment = segments[i];
+            String name = decodedSegment(segment);
+            if (name.equals(".") || name.equals("..")) {
+                if (name.equals("..") && !kept.isEmpty()) {
+                    kept.remove(kept.size() - 1);
+                }
+                if (i == segments.length - 1) {
+                    // "/a/." and "/a/b/.." are the directory "/a/"
+                    kept.add("");
+                }
+            } else {
+                kept.add(segment);
+            }
+        }
+        return "/" + String.join("/", kept);
+    }
+
+    private static String decodedSegment(String segment) {
+        if (segment.indexOf('%') < 0 && segment.indexOf(';') < 0) {
+            return segment;
+        }
+        try {
+            return UrlDecode.path(segment);
+        } catch (IllegalArgumentException | IndexOutOfBoundsException notDecodable) {
+            return segment;
+        }
     }
 
     public static boolean isParam(String routePart) {

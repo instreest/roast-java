@@ -25,6 +25,7 @@ package io.github.instreest.roast.route;
 import java.util.List;
 
 import io.github.instreest.roast.utils.RouteUtils;
+import io.github.instreest.roast.utils.urldecoding.UrlDecode;
 
 /**
  * Class that holds information about routes
@@ -91,7 +92,7 @@ class RouteEntry {
                 }
 
                 if ((!thisPathPart.startsWith(":"))
-                        && !thisPathPart.equals(pathPart)
+                        && !isSamePart(thisPathPart, pathPart)
                         && !thisPathPart.equals("*")) {
                     return false;
                 }
@@ -118,7 +119,7 @@ class RouteEntry {
                             return true;
                         }
                         if (!thisPathPart.startsWith(":")
-                                && !thisPathPart.equals(pathPart)
+                                && !isSamePart(thisPathPart, pathPart)
                                 && !thisPathPart.equals("*")) {
                             return false;
                         }
@@ -128,6 +129,28 @@ class RouteEntry {
                 }
                 // End check wild card
             }
+            return false;
+        }
+    }
+
+    /**
+     * Tells if a literal part of the route is the given part of the request path.
+     * <p>
+     * The request path is matched as it was sent, so that an encoded slash does not split a part. A part of it can
+     * therefore still be percent-encoded ("caf%C3%A9") or carry a path parameter ("protected;v=1"). Such a part is
+     * the same as the literal part when its decoded form is: otherwise a filter on a literal path would be skipped
+     * for a request that encodes one character of it, while a route with a parameter still handles the request.
+     */
+    private static boolean isSamePart(String routePart, String requestPart) {
+        if (routePart.equals(requestPart)) {
+            return true;
+        }
+        if (requestPart.indexOf('%') < 0 && requestPart.indexOf(';') < 0) {
+            return false;
+        }
+        try {
+            return routePart.equals(UrlDecode.path(requestPart));
+        } catch (IllegalArgumentException | IndexOutOfBoundsException notDecodable) {
             return false;
         }
     }
