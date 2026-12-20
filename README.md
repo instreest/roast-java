@@ -437,6 +437,8 @@ Documents
 
 [The embedded server](./docs/embedded-server.md)
 
+[Deploying to an external container](./docs/external-container.md)
+
 Check out and try the examples in the source code.
 You can also check out the javadoc. After getting the source from
 [github](https://github.com/instreest/roast-java) run:
