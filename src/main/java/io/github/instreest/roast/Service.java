@@ -384,6 +384,9 @@ public final class Service extends Routable {
      * Requests that have not completed when the time is up are aborted. The default is 30 seconds.
      * <p>
      * With {@link Duration#ZERO} the server is stopped at once, and it is not stopped when the JVM is shut down.
+     * <p>
+     * A route or filter must not call {@link System#exit}: the JVM would wait for the server, and the server for
+     * that request, until this time has passed. It calls {@link #stop()} instead, which returns at once.
      *
      * @param stopTimeout the time to wait, must not be negative
      * @return the object with the stop timeout configured

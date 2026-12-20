@@ -57,6 +57,9 @@ What changes for an application
 * `stop()` lets the requests that are being handled complete, for up to 30 seconds, and the server is stopped the
   same way when the JVM is shut down. `stopTimeout(Duration.ZERO)` restores the immediate stop. A stop that fails
   is logged; it no longer exits the JVM.
+* A route or filter that calls `System.exit` now delays the exit of the JVM by the stop timeout, because the server
+  waits for that request, which can never complete. Call `stop()` in the route instead, see
+  [Stopping](./embedded-server.md#stopping).
 * With `secure(...)`, HTTP/2 is offered in addition to HTTP/1.1. `http2(false)` switches it off.
 * Request bodies and form parameters without a charset are read as UTF-8, and a writer obtained from
   `response.raw()` writes UTF-8.

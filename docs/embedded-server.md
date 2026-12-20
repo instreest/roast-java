@@ -46,6 +46,23 @@ stopTimeout(Duration.ofSeconds(10));   // wait up to 10 seconds
 stopTimeout(Duration.ZERO);            // stop at once, and do not stop when the JVM is shut down
 ```
 
+Do not call `System.exit` in a route or a filter. The JVM waits for the server to stop, and the server waits for the
+request that called `System.exit`, which can never complete: the JVM only exits when the stop timeout has passed.
+Call `stop()` instead. It returns at once, the response of the request is still sent, and the JVM exits when the
+server has stopped, unless other threads of the application keep it alive. An application that needs an exit code
+calls `System.exit` on a thread of its own:
+
+```java
+get("/quit", (request, response) -> {
+    stop();
+    new Thread(() -> {
+        awaitStop();
+        System.exit(0);
+    }).start();
+    return "Bye";
+});
+```
+
 HTTP/2
 ------
 
