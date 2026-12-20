@@ -58,6 +58,10 @@ http2(false);
 
 Connections that are not secured always use HTTP/1.1. HTTP/2 without TLS (h2c) is not offered.
 
+HTTP/2 needs the `jetty-http2-server` and `jetty-alpn-java-server` modules, which roast-java depends on. When they
+are excluded, or when a single jar was built from the dependencies without merging the `META-INF/services` files,
+Jetty does not find its ALPN implementation. The server then logs a warning and only offers HTTP/1.1.
+
 Character encoding
 ------------------
 

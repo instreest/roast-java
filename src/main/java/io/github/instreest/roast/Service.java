@@ -362,7 +362,8 @@ public final class Service extends Routable {
      * Sets if the embedded web server offers HTTP/2 on secure connections (see {@link #secure}). This is the
      * default: a client that supports HTTP/2 uses it, any other client keeps using HTTP/1.1.
      * <p>
-     * Connections that are not secured always use HTTP/1.1.
+     * Connections that are not secured always use HTTP/1.1. So do secure connections when Jetty does not find its
+     * HTTP/2 or ALPN module on the class path: a warning is logged and only HTTP/1.1 is offered.
      *
      * @param http2 true to offer HTTP/2 in addition to HTTP/1.1, false to only offer HTTP/1.1
      * @return the object with the use of HTTP/2 configured

@@ -34,6 +34,8 @@ import org.eclipse.jetty.server.Server;
 import org.eclipse.jetty.server.ServerConnector;
 import org.eclipse.jetty.server.SslConnectionFactory;
 import org.eclipse.jetty.util.ssl.SslContextFactory;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import io.github.instreest.roast.ssl.SslStores;
 import io.github.instreest.roast.utils.Assert;
@@ -42,6 +44,8 @@ import io.github.instreest.roast.utils.Assert;
  * Creates socket connectors.
  */
 public class SocketConnectorFactory {
+
+    private static final Logger LOG = LoggerFactory.getLogger(SocketConnectorFactory.class);
 
     /**
      * Creates an ordinary, non-secured Jetty server connector (HTTP/1.1).
@@ -111,24 +115,52 @@ public class SocketConnectorFactory {
         HttpConfiguration httpConfiguration = createHttpConfiguration(trustForwardHeaders, true);
         HttpConnectionFactory http11 = new HttpConnectionFactory(httpConfiguration);
 
-        ServerConnector connector;
+        ServerConnector connector = null;
         if (http2) {
+            try {
+                connector = Http2.createConnector(server, sslContextFactory, httpConfiguration, http11);
+            } catch (IllegalStateException | LinkageError e) {
+                // HTTP/2 is an extra: without it the server still has to start
+                LOG.warn("HTTP/2 is not available, only HTTP/1.1 is offered on the secure connector. Jetty needs"
+                             + " jetty-http2-server and an ALPN implementation (jetty-alpn-java-server) on the class"
+                             + " path, including its META-INF/services entry. Cause: {}", e.toString());
+            }
+        }
+        if (connector == null) {
+            connector = new ServerConnector(server, sslContextFactory, http11);
+        }
+        initializeConnector(connector, host, port);
+        return connector;
+    }
+
+    /**
+     * The HTTP/2 part of the secure connector. In a class of its own, so that the HTTP/2 and ALPN classes of Jetty
+     * are only loaded when HTTP/2 is used.
+     */
+    private static final class Http2 {
+
+        private Http2() {
+        }
+
+        /**
+         * @throws IllegalStateException if Jetty finds no ALPN implementation
+         */
+        static ServerConnector createConnector(Server server,
+                                               SslContextFactory.Server sslContextFactory,
+                                               HttpConfiguration httpConfiguration,
+                                               HttpConnectionFactory http11) {
             // TLS -> ALPN -> HTTP/2 or HTTP/1.1. Clients that do not use ALPN get HTTP/1.1.
-            HTTP2ServerConnectionFactory h2 = new HTTP2ServerConnectionFactory(httpConfiguration);
             ALPNServerConnectionFactory alpn = new ALPNServerConnectionFactory();
             alpn.setDefaultProtocol(http11.getProtocol());
+            HTTP2ServerConnectionFactory h2 = new HTTP2ServerConnectionFactory(httpConfiguration);
 
             // HTTP/2 forbids a number of weak cipher suites: prefer the ones that are allowed.
             sslContextFactory.setCipherComparator(HTTP2Cipher.COMPARATOR);
             sslContextFactory.setUseCipherSuitesOrder(true);
 
             SslConnectionFactory tls = new SslConnectionFactory(sslContextFactory, alpn.getProtocol());
-            connector = new ServerConnector(server, tls, alpn, h2, http11);
-        } else {
-            connector = new ServerConnector(server, sslContextFactory, http11);
+            return new ServerConnector(server, tls, alpn, h2, http11);
         }
-        initializeConnector(connector, host, port);
-        return connector;
     }
 
     private static void initializeConnector(ServerConnector connector, String host, int port) {

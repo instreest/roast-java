@@ -7,6 +7,10 @@
  */
 package io.github.instreest.roast.embeddedserver.jetty;
 
+import java.io.IOException;
+import java.net.URL;
+import java.util.Collections;
+import java.util.Enumeration;
 import java.util.List;
 
 import org.eclipse.jetty.server.ConnectionFactory;
@@ -166,6 +170,31 @@ public class SocketConnectorFactoryTest {
             new Server(), "localhost", 8888, sslStores(), false, false);
 
         assertEquals(List.of("ssl", "http/1.1"), serverConnector.getProtocols());
+    }
+
+    @Test
+    public void testCreateSecureSocketConnector_withoutAnAlpnImplementation_offersHttp11() {
+        Thread thread = Thread.currentThread();
+        ClassLoader original = thread.getContextClassLoader();
+        // Jetty finds its ALPN implementation with the ServiceLoader: hide the entries, as a jar without
+        // META-INF/services (e.g. a carelessly shaded one) or a missing jetty-alpn-java-server does
+        thread.setContextClassLoader(new ClassLoader(original) {
+            @Override
+            public Enumeration<URL> getResources(String name) throws IOException {
+                if (name.startsWith("META-INF/services/org.eclipse.jetty.io.ssl.ALPNProcessor")) {
+                    return Collections.emptyEnumeration();
+                }
+                return super.getResources(name);
+            }
+        });
+        try {
+            ServerConnector serverConnector = SocketConnectorFactory.createSecureSocketConnector(
+                new Server(), "localhost", 8888, sslStores(), false, true);
+
+            assertEquals(List.of("ssl", "http/1.1"), serverConnector.getProtocols());
+        } finally {
+            thread.setContextClassLoader(original);
+        }
     }
 
     @Test
