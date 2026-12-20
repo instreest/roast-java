@@ -7,7 +7,15 @@
  */
 package io.github.instreest.roast.embeddedserver.jetty;
 
+import java.io.IOException;
+import java.net.URL;
+import java.util.Collections;
+import java.util.Enumeration;
+import java.util.List;
+
 import org.eclipse.jetty.server.ConnectionFactory;
+import org.eclipse.jetty.server.ForwardedRequestCustomizer;
+import org.eclipse.jetty.server.HttpConfiguration;
 import org.eclipse.jetty.server.HttpConnectionFactory;
 import org.eclipse.jetty.server.SecureRequestCustomizer;
 import org.eclipse.jetty.server.Server;
@@ -68,7 +76,7 @@ public class SocketConnectorFactoryTest {
     public void testCreateSecureSocketConnector_whenServerIsNull() {
 
         try {
-            SocketConnectorFactory.createSecureSocketConnector(null, "localhost", 80, null, true);
+            SocketConnectorFactory.createSecureSocketConnector(null, "localhost", 80, null, true, true);
             fail("SocketConnector creation should have thrown an IllegalArgumentException");
         } catch(IllegalArgumentException ex) {
             assertEquals("'server' must not be null", ex.getMessage());
@@ -81,7 +89,7 @@ public class SocketConnectorFactoryTest {
         Server server = new Server();
 
         try {
-            SocketConnectorFactory.createSecureSocketConnector(server, null, 80, null, true);
+            SocketConnectorFactory.createSecureSocketConnector(server, null, 80, null, true, true);
             fail("SocketConnector creation should have thrown an IllegalArgumentException");
         } catch(IllegalArgumentException ex) {
             assertEquals("'host' must not be null", ex.getMessage());
@@ -94,7 +102,7 @@ public class SocketConnectorFactoryTest {
         Server server = new Server();
 
         try {
-            SocketConnectorFactory.createSecureSocketConnector(server, "localhost", 80, null, true);
+            SocketConnectorFactory.createSecureSocketConnector(server, "localhost", 80, null, true, true);
             fail("SocketConnector creation should have thrown an IllegalArgumentException");
         } catch(IllegalArgumentException ex) {
             assertEquals("'sslStores' must not be null", ex.getMessage());
@@ -119,7 +127,7 @@ public class SocketConnectorFactoryTest {
 
         Server server = new Server();
 
-        ServerConnector serverConnector = SocketConnectorFactory.createSecureSocketConnector(server, host, port, sslStores, true);
+        ServerConnector serverConnector = SocketConnectorFactory.createSecureSocketConnector(server, host, port, sslStores, true, true);
 
         String internalHost = serverConnector.getHost();
         int internalPort = serverConnector.getPort();
@@ -146,6 +154,86 @@ public class SocketConnectorFactoryTest {
         assertNotNull("Should have a SecureRequestCustomizer because the connector is secure", secureRequestCustomizer);
         assertTrue("Should check that the request host matches the served certificate",
                    secureRequestCustomizer.isSniHostCheck());
+    }
+
+    @Test
+    public void testCreateSecureSocketConnector_offersHttp2AndHttp11() {
+        ServerConnector serverConnector = SocketConnectorFactory.createSecureSocketConnector(
+            new Server(), "localhost", 8888, sslStores(), false, true);
+
+        assertEquals(List.of("ssl", "alpn", "h2", "http/1.1"), serverConnector.getProtocols());
+    }
+
+    @Test
+    public void testCreateSecureSocketConnector_withoutHttp2() {
+        ServerConnector serverConnector = SocketConnectorFactory.createSecureSocketConnector(
+            new Server(), "localhost", 8888, sslStores(), false, false);
+
+        assertEquals(List.of("ssl", "http/1.1"), serverConnector.getProtocols());
+    }
+
+    @Test
+    public void testCreateSecureSocketConnector_withoutAnAlpnImplementation_offersHttp11() {
+        Thread thread = Thread.currentThread();
+        ClassLoader original = thread.getContextClassLoader();
+        // Jetty finds its ALPN implementation with the ServiceLoader: hide the entries, as a jar without
+        // META-INF/services (e.g. a carelessly shaded one) or a missing jetty-alpn-java-server does
+        thread.setContextClassLoader(new ClassLoader(original) {
+            @Override
+            public Enumeration<URL> getResources(String name) throws IOException {
+                if (name.startsWith("META-INF/services/org.eclipse.jetty.io.ssl.ALPNProcessor")) {
+                    return Collections.emptyEnumeration();
+                }
+                return super.getResources(name);
+            }
+        });
+        try {
+            ServerConnector serverConnector = SocketConnectorFactory.createSecureSocketConnector(
+                new Server(), "localhost", 8888, sslStores(), false, true);
+
+            assertEquals(List.of("ssl", "http/1.1"), serverConnector.getProtocols());
+        } finally {
+            thread.setContextClassLoader(original);
+        }
+    }
+
+    @Test
+    public void testConnectors_doNotRevealTheServer() {
+        HttpConfiguration plain = httpConfiguration(
+            SocketConnectorFactory.createSocketConnector(new Server(), "localhost", 8888, false));
+        HttpConfiguration secure = httpConfiguration(
+            SocketConnectorFactory.createSecureSocketConnector(new Server(), "localhost", 8888, sslStores(), false, true));
+
+        assertFalse(plain.getSendServerVersion());
+        assertFalse(plain.getSendXPoweredBy());
+        assertFalse(secure.getSendServerVersion());
+        assertFalse(secure.getSendXPoweredBy());
+    }
+
+    @Test
+    public void testConnectors_trustForwardedHeadersOnlyWhenAsked() {
+        HttpConfiguration untrusted = httpConfiguration(
+            SocketConnectorFactory.createSocketConnector(new Server(), "localhost", 8888, false));
+        HttpConfiguration trusted = httpConfiguration(
+            SocketConnectorFactory.createSocketConnector(new Server(), "localhost", 8888, true));
+
+        assertNull(untrusted.getCustomizer(ForwardedRequestCustomizer.class));
+        assertNotNull(trusted.getCustomizer(ForwardedRequestCustomizer.class));
+    }
+
+    @Test
+    public void testConnectors_useTheDefaultIdleTimeoutOfJetty() {
+        ServerConnector serverConnector = SocketConnectorFactory.createSocketConnector(new Server(), "localhost", 8888, false);
+
+        assertEquals(30000, serverConnector.getIdleTimeout());
+    }
+
+    private static HttpConfiguration httpConfiguration(ServerConnector connector) {
+        return connector.getConnectionFactory(HttpConnectionFactory.class).getHttpConfiguration();
+    }
+
+    private static SslStores sslStores() {
+        return SslStores.create("./src/test/resources/keystore.jks", "password", null, null);
     }
 
 }

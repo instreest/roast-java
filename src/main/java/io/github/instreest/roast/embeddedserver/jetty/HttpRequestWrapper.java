@@ -31,7 +31,6 @@ import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 
-import io.github.instreest.roast.utils.IOUtils;
 
 /**
  * Http request wrapper. Wraps the request so 'getInputStream()' can be called multiple times.
@@ -77,7 +76,7 @@ public class HttpRequestWrapper extends HttpServletRequestWrapper {
     }
 
     private void cacheInputStream() throws IOException {
-        cachedBytes = IOUtils.toByteArray(super.getInputStream());
+        cachedBytes = super.getInputStream().readAllBytes();
     }
 
     private class CachedServletInputStream extends ServletInputStream {

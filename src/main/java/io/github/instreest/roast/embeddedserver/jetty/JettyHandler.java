@@ -24,7 +24,9 @@
 package io.github.instreest.roast.embeddedserver.jetty;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.EnumSet;
+import java.util.Map;
 
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.Filter;
@@ -60,9 +62,11 @@ public class JettyHandler extends ServletContextHandler {
         super("/", ServletContextHandler.SESSIONS);
         this.filter = filter;
 
-        // Roast writes the response body itself: the content type set by the application is sent as it is, no
-        // charset is to be inferred from it by Jetty (e.g. "text/plain" would become "text/plain;charset=iso-8859-1").
-        getMimeTypes().setFrom(new NoInferredCharsetMimeTypes());
+        // Text is UTF-8 unless the application says otherwise: request bodies and parameters without a charset are
+        // read as UTF-8, and a writer obtained from the raw response writes UTF-8 (standard Servlet API).
+        setDefaultRequestCharacterEncoding(StandardCharsets.UTF_8.name());
+        setDefaultResponseCharacterEncoding(StandardCharsets.UTF_8.name());
+        doNotInferCharsets();
 
         addFilter(new FilterHolder(new MatcherFilterBridge()), "/*", EnumSet.of(DispatcherType.REQUEST));
         // Mapped to "/*" so that, like before, the whole request path is exposed as path info.
@@ -74,6 +78,20 @@ public class JettyHandler extends ServletContextHandler {
      */
     public SessionCookieConfig getSessionCookieConfig() {
         return getSessionHandler().getSessionCookieConfig();
+    }
+
+    /**
+     * Roast writes the response body itself, as bytes: the content type set by the application is to be sent as it
+     * is. Jetty would otherwise infer a charset from some content types and add it, e.g. "text/plain" would become
+     * "text/plain;charset=iso-8859-1" although the body is UTF-8. The default response encoding of the context
+     * does not prevent this, the inference has priority. So the charsets Jetty infers are dropped; the mapping of
+     * file extensions to mime types is kept.
+     */
+    private void doNotInferCharsets() {
+        MimeTypes.Mutable mimeTypes = getMimeTypes();
+        Map<String, String> mimeTypeByExtension = Map.copyOf(mimeTypes.getMimeMap());
+        mimeTypes.clear();
+        mimeTypeByExtension.forEach(mimeTypes::addMimeMapping);
     }
 
     /**
@@ -91,16 +109,6 @@ public class JettyHandler extends ServletContextHandler {
             if (wrapper.notConsumed()) {
                 chain.doFilter(request, response);
             }
-        }
-    }
-
-    /**
-     * The Jetty default mime types, without the charsets Jetty adds to content types that do not specify one.
-     */
-    private static final class NoInferredCharsetMimeTypes extends MimeTypes.Mutable {
-
-        NoInferredCharsetMimeTypes() {
-            _inferredEncodings.clear();
         }
     }
 

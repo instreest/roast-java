@@ -287,13 +287,10 @@ public class ResponseTest {
     public void testRedirect_whenLocationAndHttpStatusCodeParameters_shouldModifyStatusCodeSuccessfully() throws
                                                                                                           Exception { // NOSONAR
         final String finalLocation = "/test";
-        int finalStatusCode = HttpServletResponse.SC_BAD_GATEWAY;
+        int finalStatusCode = HttpServletResponse.SC_MOVED_PERMANENTLY;
 
         response.redirect(finalLocation, finalStatusCode);
 
-        verify(httpServletResponse).setStatus(finalStatusCode);
-        verify(httpServletResponse).setHeader("Location", finalLocation);
-        verify(httpServletResponse).setHeader("Connection", "close");
-        verify(httpServletResponse).sendError(finalStatusCode);
+        verify(httpServletResponse).sendRedirect(finalLocation, finalStatusCode);
     }
 }

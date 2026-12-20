@@ -23,9 +23,10 @@
  */
 package io.github.instreest.roast;
 
-import java.io.UnsupportedEncodingException;
-import java.net.URLDecoder;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
@@ -40,9 +41,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
 import io.github.instreest.roast.routematch.RouteMatch;
-import io.github.instreest.roast.utils.IOUtils;
 import io.github.instreest.roast.utils.RouteUtils;
-import io.github.instreest.roast.utils.StringUtils;
 import io.github.instreest.roast.utils.urldecoding.UrlDecode;
 
 /**
@@ -262,7 +261,7 @@ public class Request {
     public String body() {
 
         if (body == null) {
-            body = StringUtils.toString(bodyAsBytes(), servletRequest.getCharacterEncoding());
+            body = new String(bodyAsBytes(), bodyCharset());
         }
 
         return body;
@@ -275,9 +274,21 @@ public class Request {
         return bodyAsBytes;
     }
 
+    /**
+     * @return the charset of the request, UTF-8 if the request does not name one or names one that is not supported
+     */
+    private Charset bodyCharset() {
+        String encoding = servletRequest.getCharacterEncoding();
+        try {
+            return encoding == null ? StandardCharsets.UTF_8 : Charset.forName(encoding);
+        } catch (IllegalArgumentException unknownCharset) {
+            return StandardCharsets.UTF_8;
+        }
+    }
+
     private void readBodyAsBytes() {
         try {
-            bodyAsBytes = IOUtils.toByteArray(servletRequest.getInputStream());
+            bodyAsBytes = servletRequest.getInputStream().readAllBytes();
         } catch (Exception e) {
             LOG.warn("Exception when reading body", e);
         }
@@ -311,7 +322,8 @@ public class Request {
      * Example: query parameter 'me' from the URI: /hello?id=fool.
      */
     public String queryParamsSafe(final String queryParam) {
-        return Base64.encode(servletRequest.getParameter(queryParam));
+        String value = servletRequest.getParameter(queryParam);
+        return value == null ? null : Base64.getUrlEncoder().encodeToString(value.getBytes(StandardCharsets.UTF_8));
     }
 
     /**
@@ -566,11 +578,7 @@ public class Request {
                         splatParam.append(request.get(j));
                     }
                 }
-                try {
-                    String decodedSplat = URLDecoder.decode(splatParam.toString(), "UTF-8");
-                    splat.add(decodedSplat);
-                } catch (UnsupportedEncodingException e) {
-                }
+                splat.add(UrlDecode.path(splatParam.toString()));
             }
         }
 

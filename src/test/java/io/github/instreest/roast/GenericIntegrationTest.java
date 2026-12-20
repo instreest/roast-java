@@ -113,6 +113,8 @@ public class GenericIntegrationTest {
         });
 
         get("/paramandwild/:param/stuff/*", (q, a) -> "paramandwild: " + q.params(":param") + q.splat()[0]);
+        get("/caf\u00e9 au lait", (q, a) -> "literal route with encoded characters");
+        get("/querysafe", (q, a) -> q.queryParamsSafe("name"));
         get("/paramwithmaj/:paramWithMaj", (q, a) -> "echo: " + q.params(":paramWithMaj"));
 
         get("/templateView", (q, a) ->  new ModelAndView("Hello", "my view"), new TemplateEngine() {
@@ -293,13 +295,13 @@ public class GenericIntegrationTest {
     }
 
     @Test
-    public void testXForwardedFor() throws Exception {
+    public void testXForwardedForIsIgnoredByDefault() throws Exception {
         final String xForwardedFor = "XXX.XXX.XXX.XXX";
         Map<String, String> headers = new HashMap<>();
         headers.put("X-Forwarded-For", xForwardedFor);
 
         UrlResponse response = testUtil.doMethod("GET", "/ip", null, false, "text/html", headers);
-        Assert.assertEquals(xForwardedFor, response.body);
+        Assert.assertNotEquals(xForwardedFor, response.body);
 
         response = testUtil.doMethod("GET", "/ip", null, false, "text/html", null);
         Assert.assertNotEquals(xForwardedFor, response.body);
@@ -348,6 +350,20 @@ public class GenericIntegrationTest {
         UrlResponse response = testUtil.doMethod("GET", "/param/" + pathParamWithPlusSign, null);
         Assert.assertEquals(200, response.status);
         Assert.assertEquals("echo: " + pathParamWithPlusSign, response.body);
+    }
+
+    @Test
+    public void testSplatWithPlusSign() throws Exception {
+        UrlResponse response = testUtil.doMethod("GET", "/paramandwild/the+dude/stuff/and+its", null);
+        Assert.assertEquals(200, response.status);
+        Assert.assertEquals("paramandwild: the+dudeand+its", response.body);
+    }
+
+    @Test
+    public void testSplatWithEncodedCharacters() throws Exception {
+        UrlResponse response = testUtil.doMethod("GET", "/paramandwild/thedude/stuff/caf%C3%A9%20au%20lait", null);
+        Assert.assertEquals(200, response.status);
+        Assert.assertEquals("paramandwild: thedudecaf\u00e9 au lait", response.body);
     }
 
     @Test
@@ -413,6 +429,32 @@ public class GenericIntegrationTest {
     public void testUnauthorized() throws Exception {
         UrlResponse response = testUtil.doMethod("GET", "/secretcontent/whateva", null);
         Assert.assertTrue(response.status == 401);
+    }
+
+    @Test
+    public void testUnauthorized_whenACharacterOfTheFilterPathIsEncoded() throws Exception {
+        UrlResponse response = testUtil.doMethod("GET", "/secret%63ontent/whateva", null);
+        Assert.assertEquals(401, response.status);
+    }
+
+    @Test
+    public void testUnauthorized_whenTheFilterPathHasAPathParameter() throws Exception {
+        UrlResponse response = testUtil.doMethod("GET", "/secretcontent;v=1/whateva", null);
+        Assert.assertEquals(401, response.status);
+    }
+
+    @Test
+    public void testLiteralRouteWithEncodedCharacters() throws Exception {
+        UrlResponse response = testUtil.doMethod("GET", "/caf%C3%A9%20au%20lait", null);
+        Assert.assertEquals(200, response.status);
+        Assert.assertEquals("literal route with encoded characters", response.body);
+    }
+
+    @Test
+    public void testQueryParamsSafe_isBase64InARoute() throws Exception {
+        UrlResponse response = testUtil.doMethod("GET", "/querysafe?name=%3Cscript%3Ealert(1)%3C%2Fscript%3E", null);
+        Assert.assertEquals(200, response.status);
+        Assert.assertEquals("PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg==", response.body);
     }
 
     @Test

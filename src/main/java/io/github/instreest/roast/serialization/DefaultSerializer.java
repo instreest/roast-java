@@ -24,7 +24,7 @@ package io.github.instreest.roast.serialization;
 
 import java.io.IOException;
 import java.io.OutputStream;
-import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
 
 /**
  * Serializer that writes the result of toString to output in UTF-8 encoding
@@ -40,11 +40,7 @@ class DefaultSerializer extends Serializer {
 
     @Override
     public void process(OutputStream outputStream, Object element) throws IOException {
-        try {
-            outputStream.write(element.toString().getBytes("utf-8"));
-        } catch (UnsupportedEncodingException e) {
-            throw new IOException(e);
-        }
+        outputStream.write(element.toString().getBytes(StandardCharsets.UTF_8));
     }
 
 }

@@ -25,6 +25,7 @@ package io.github.instreest.roast;
 
 import io.github.instreest.roast.routematch.RouteMatch;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -972,18 +973,6 @@ public class Roast {
      * done.
      *
      * @param ipAddress The ipAddress
-     * @deprecated replaced by {@link #ipAddress(String)}
-     */
-    public static void setIpAddress(String ipAddress) {
-        getInstance().ipAddress(ipAddress);
-    }
-
-    /**
-     * Set the IP address that Roast should listen on. If not called the default
-     * address is '0.0.0.0'. This has to be called before any route mapping is
-     * done.
-     *
-     * @param ipAddress The ipAddress
      */
     public static void ipAddress(String ipAddress) {
         getInstance().ipAddress(ipAddress);
@@ -996,18 +985,6 @@ public class Roast {
      */
     public static void defaultResponseTransformer(ResponseTransformer transformer) {
         getInstance().defaultResponseTransformer(transformer);
-    }
-
-    /**
-     * Set the port that Roast should listen on. If not called the default port
-     * is 4567. This has to be called before any route mapping is done.
-     * If provided port = 0 then the an arbitrary available port will be used.
-     *
-     * @param port The port number
-     * @deprecated replaced by {@link #port(int)}
-     */
-    public static void setPort(int port) {
-        getInstance().port(port);
     }
 
     /**
@@ -1029,29 +1006,6 @@ public class Roast {
      */
     public static int port() {
         return getInstance().port();
-    }
-
-    /**
-     * Set the connection to be secure, using the specified keystore and
-     * truststore. This has to be called before any route mapping is done. You
-     * have to supply a keystore file, truststore file is optional (keystore
-     * will be reused).
-     * This method is only relevant when using embedded Jetty servers. It should
-     * not be used if you are using Servlets, where you will need to secure the
-     * connection in the servlet container
-     *
-     * @param keystoreFile       The keystore file location as string
-     * @param keystorePassword   the password for the keystore
-     * @param truststoreFile     the truststore file location as string, leave null to reuse
-     *                           keystore
-     * @param truststorePassword the trust store password
-     * @deprecated replaced by {@link #secure(String, String, String, String)}
-     */
-    public static void setSecure(String keystoreFile,
-                                 String keystorePassword,
-                                 String truststoreFile,
-                                 String truststorePassword) {
-        getInstance().secure(keystoreFile, keystorePassword, truststoreFile, truststorePassword);
     }
 
     /**
@@ -1297,20 +1251,45 @@ public class Roast {
         getInstance().virtualThreads(virtualThreads);
     }
 
+    /**
+     * Sets if the embedded web server offers HTTP/2 on secure connections (see {@link #secure}). This is the
+     * default: a client that supports HTTP/2 uses it, any other client keeps using HTTP/1.1.
+     * This has to be called before any route mapping is done.
+     *
+     * @param http2 true to offer HTTP/2 in addition to HTTP/1.1, false to only offer HTTP/1.1
+     */
+    public static void http2(boolean http2) {
+        getInstance().http2(http2);
+    }
+
+    /**
+     * Sets how long the embedded web server waits for requests that are being handled when it is stopped, by
+     * {@link #stop()} or because the JVM is shut down. The default is 30 seconds; with {@link Duration#ZERO} the
+     * server is stopped at once. This has to be called before any route mapping is done.
+     *
+     * @param stopTimeout the time to wait, must not be negative
+     */
+    public static void stopTimeout(Duration stopTimeout) {
+        getInstance().stopTimeout(stopTimeout);
+    }
+
     ////////////////
     // Security //
 
     /**
-     * Sets Roast to trust Forwarded, X-Forwarded-Host, X-Forwarded-Server, X-Forwarded-For, X-Forwarded-Proto, X-Proxied-Https headers
-     * as defined at https://www.eclipse.org/jetty/javadoc/current/org/eclipse/jetty/server/ForwardedRequestCustomizer.html
+     * Sets Roast to trust the Forwarded, X-Forwarded-Host, X-Forwarded-Server, X-Forwarded-For, X-Forwarded-Proto and
+     * X-Proxied-Https headers: the scheme, host and client address of a request are then taken from these headers.
+     * <p>
+     * The headers are not trusted by default, because any client can send them. Only call this when the server is
+     * behind a reverse proxy that sets or removes these headers on every request and cannot be bypassed.
      */
     public static void trustForwardHeaders() {
         getInstance().trustForwardHeaders();
     }
 
     /**
-     * Sets Roast to NOT trust Forwarded, X-Forwarded-Host, X-Forwarded-Server, X-Forwarded-For, X-Forwarded-Proto, X-Proxied-Https headers
-     * as defined at https://www.eclipse.org/jetty/javadoc/current/org/eclipse/jetty/server/ForwardedRequestCustomizer.html
+     * Sets Roast to NOT trust the Forwarded, X-Forwarded-Host, X-Forwarded-Server, X-Forwarded-For, X-Forwarded-Proto
+     * and X-Proxied-Https headers. This is the default.
      */
     public static void untrustForwardHeaders() {
         getInstance().untrustForwardHeaders();

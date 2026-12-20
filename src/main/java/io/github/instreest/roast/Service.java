@@ -22,6 +22,7 @@
  */
 package io.github.instreest.roast;
 
+import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.Deque;
 import java.util.HashMap;
@@ -101,8 +102,10 @@ public final class Service extends Routable {
         System.exit(100);
     };
 
-    private boolean trustForwardHeaders = true;
+    private boolean trustForwardHeaders = false;
     private boolean virtualThreads = true;
+    private boolean http2 = true;
+    private Duration stopTimeout = Duration.ofSeconds(30);
 
     /**
      * Creates a new Service (a Roast instance). This should be used instead of the static API if the user wants
@@ -351,6 +354,52 @@ public final class Service extends Routable {
         }
 
         this.virtualThreads = virtualThreads;
+
+        return this;
+    }
+
+    /**
+     * Sets if the embedded web server offers HTTP/2 on secure connections (see {@link #secure}). This is the
+     * default: a client that supports HTTP/2 uses it, any other client keeps using HTTP/1.1.
+     * <p>
+     * Connections that are not secured always use HTTP/1.1. So do secure connections when Jetty does not find its
+     * HTTP/2 or ALPN module on the class path: a warning is logged and only HTTP/1.1 is offered.
+     *
+     * @param http2 true to offer HTTP/2 in addition to HTTP/1.1, false to only offer HTTP/1.1
+     * @return the object with the use of HTTP/2 configured
+     */
+    public synchronized Service http2(boolean http2) {
+        if (initialized) {
+            throwBeforeRouteMappingException();
+        }
+
+        this.http2 = http2;
+
+        return this;
+    }
+
+    /**
+     * Sets how long the embedded web server waits for requests that are being handled when it is stopped, by
+     * {@link #stop()} or because the JVM is shut down. While it waits, new connections are no longer accepted.
+     * Requests that have not completed when the time is up are aborted. The default is 30 seconds.
+     * <p>
+     * With {@link Duration#ZERO} the server is stopped at once, and it is not stopped when the JVM is shut down.
+     * <p>
+     * A route or filter must not call {@link System#exit}: the JVM would wait for the server, and the server for
+     * that request, until this time has passed. It calls {@link #stop()} instead, which returns at once.
+     *
+     * @param stopTimeout the time to wait, must not be negative
+     * @return the object with the stop timeout configured
+     */
+    public synchronized Service stopTimeout(Duration stopTimeout) {
+        if (initialized) {
+            throwBeforeRouteMappingException();
+        }
+        if (stopTimeout == null || stopTimeout.isNegative()) {
+            throw new IllegalArgumentException("The stop timeout must not be null or negative");
+        }
+
+        this.stopTimeout = stopTimeout;
 
         return this;
     }
@@ -620,64 +669,61 @@ public final class Service extends Routable {
         routes.add(httpMethod, filter.withPrefix(getPaths()));
     }
 
-    @Override
-    @Deprecated
-    public void addRoute(String httpMethod, RouteImpl route) {
-        init();
-        routes.add(httpMethod + " '" + getPaths() + route.getPath() + "'", route.getAcceptType(), route);
-    }
-
-    @Override
-    @Deprecated
-    public void addFilter(String httpMethod, FilterImpl filter) {
-        init();
-        routes.add(httpMethod + " '" + getPaths() + filter.getPath() + "'", filter.getAcceptType(), filter);
-    }
-
     public synchronized void init() {
         if (!initialized) {
 
             initializeRouteMatcher();
 
             if (!isRunningFromServlet()) {
-                new Thread(() -> {
-                  try {
-                    EmbeddedServers.initialize();
-
-                    if (embeddedServerIdentifier == null) {
-                        embeddedServerIdentifier = EmbeddedServers.defaultIdentifier();
-                    }
-
-                    server = EmbeddedServers.create(embeddedServerIdentifier,
-                                                    routes,
-                                                    exceptionMapper,
-                                                    staticFilesConfiguration,
-                                                    hasMultipleHandlers());
-
-                    server.configureWebSockets(webSocketHandlers, webSocketIdleTimeoutMillis);
-                    server.trustForwardHeaders(trustForwardHeaders);
-                    server.virtualThreads(virtualThreads);
-
-                    port = server.ignite(
-                            ipAddress,
-                            port,
-                            sslStores,
-                            maxThreads,
-                            minThreads,
-                            threadIdleTimeoutMillis);
-                  } catch (Exception e) {
-                    initExceptionHandler.accept(e);
-                  }
-                    try {
-                        initLatch.countDown();
-                        server.join();
-                    } catch (InterruptedException e) {
-                        LOG.error("server interrupted", e);
-                        Thread.currentThread().interrupt();
-                    }
-                }).start();
+                new Thread(this::runEmbeddedServer).start();
             }
             initialized = true;
+        }
+    }
+
+    /**
+     * Starts the embedded server and waits until it has stopped. Runs on a thread of its own.
+     */
+    private void runEmbeddedServer() {
+        try {
+            EmbeddedServers.initialize();
+
+            if (embeddedServerIdentifier == null) {
+                embeddedServerIdentifier = EmbeddedServers.defaultIdentifier();
+            }
+
+            server = EmbeddedServers.create(embeddedServerIdentifier,
+                                            routes,
+                                            exceptionMapper,
+                                            staticFilesConfiguration,
+                                            hasMultipleHandlers());
+
+            server.configureWebSockets(webSocketHandlers, webSocketIdleTimeoutMillis);
+            server.trustForwardHeaders(trustForwardHeaders);
+            server.virtualThreads(virtualThreads);
+            server.http2(http2);
+            server.stopTimeout(stopTimeout);
+
+            port = server.ignite(
+                    ipAddress,
+                    port,
+                    sslStores,
+                    maxThreads,
+                    minThreads,
+                    threadIdleTimeoutMillis);
+        } catch (Exception e) {
+            // Nothing is listening, so there is nothing to wait for
+            initExceptionHandler.accept(e);
+            initLatch.countDown();
+            return;
+        }
+
+        initLatch.countDown();
+        try {
+            server.join();
+        } catch (InterruptedException e) {
+            LOG.error("server interrupted", e);
+            Thread.currentThread().interrupt();
         }
     }
 
@@ -774,8 +820,12 @@ public final class Service extends Routable {
     }
 
     /**
-     * Sets Roast to trust the HTTP headers that are commonly used in reverse proxies.
-     * More info at https://www.eclipse.org/jetty/javadoc/current/org/eclipse/jetty/server/ForwardedRequestCustomizer.html
+     * Sets Roast to trust the HTTP headers that are commonly used in reverse proxies (Forwarded, X-Forwarded-For,
+     * X-Forwarded-Proto, X-Forwarded-Host, ...): the scheme, host and client address of a request are then taken
+     * from these headers.
+     * <p>
+     * The headers are not trusted by default, because any client can send them. Only call this when the server is
+     * behind a reverse proxy that sets or removes these headers on every request and cannot be bypassed.
      */
     public synchronized Service trustForwardHeaders() {
         if (initialized) {
@@ -787,8 +837,7 @@ public final class Service extends Routable {
     }
 
     /**
-     * Sets Roast to NOT trust the HTTP headers that are commonly used in reverse proxies.
-     * More info at https://www.eclipse.org/jetty/javadoc/current/org/eclipse/jetty/server/ForwardedRequestCustomizer.html
+     * Sets Roast to NOT trust the HTTP headers that are commonly used in reverse proxies. This is the default.
      */
     public synchronized Service untrustForwardHeaders() {
         if (initialized) {

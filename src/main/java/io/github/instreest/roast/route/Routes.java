@@ -43,7 +43,6 @@ import io.github.instreest.roast.utils.StringUtils;
 public class Routes {
 
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(Routes.class);
-    private static final char SINGLE_QUOTE = '\'';
 
     private List<RouteEntry> routes;
 
@@ -265,37 +264,5 @@ public class Routes {
         }
 
         return routes.removeAll(forRemoval);
-    }
-
-    /**
-     * Parse and validates a route and adds it
-     *
-     * @param route      the route path
-     * @param acceptType the accept type
-     * @param target     the invocation target
-     */
-    @Deprecated
-    public void add(String route, String acceptType, Object target) {
-        try {
-            int singleQuoteIndex = route.indexOf(SINGLE_QUOTE);
-            String httpMethod = route.substring(0, singleQuoteIndex).trim().toLowerCase(); // NOSONAR
-            String url = route.substring(singleQuoteIndex + 1, route.length() - 1).trim(); // NOSONAR
-
-            // Use special enum stuff to get from value
-            HttpMethod method;
-            try {
-                method = HttpMethod.valueOf(httpMethod);
-            } catch (IllegalArgumentException e) {
-                LOG.error("The @Route value: "
-                              + route
-                              + " has an invalid HTTP method part: "
-                              + httpMethod
-                              + ".");
-                return;
-            }
-            add(method, url, acceptType, target);
-        } catch (Exception e) {
-            LOG.error("The @Route value: " + route + " is not in the correct format", e);
-        }
     }
 }

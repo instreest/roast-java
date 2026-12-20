@@ -46,6 +46,10 @@ public class MyApp implements WebApplication {
             return "Hello World!";
         });
 
+        get("/hello world", (request, response) -> {
+            return "Hello encoded World!";
+        });
+
         get("/:param", (request, response) -> {
             return "echo: " + request.params(":param");
         });

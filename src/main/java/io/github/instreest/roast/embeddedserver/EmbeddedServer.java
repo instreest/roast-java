@@ -22,6 +22,7 @@
  */
 package io.github.instreest.roast.embeddedserver;
 
+import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 
@@ -53,11 +54,42 @@ public interface EmbeddedServer {
 
 
     /**
-     * Must be called before ignite()
+     * Sets if the headers of reverse proxies (Forwarded, X-Forwarded-*) are trusted. Must be called before ignite().
+     * Not trusted unless this is called with true.
      *
-     * Must be it's own default method to maintain backwards compatibility. Move to ignite method in 3.0.
+     * @param trust true to take scheme, host and client address from these headers
      */
     default void trustForwardHeaders(boolean trust) {
+
+    }
+
+    /**
+     * Sets if requests are handled on virtual threads. Does nothing if the server does not support it.
+     * Must be called before ignite().
+     *
+     * @param enabled true to handle requests on virtual threads
+     */
+    default void virtualThreads(boolean enabled) {
+
+    }
+
+    /**
+     * Sets if HTTP/2 is offered on secure connections. Does nothing if the server does not support it.
+     * Must be called before ignite().
+     *
+     * @param enabled true to offer HTTP/2 in addition to HTTP/1.1
+     */
+    default void http2(boolean enabled) {
+
+    }
+
+    /**
+     * Sets how long requests that are being handled get to complete when the server is stopped. Does nothing if
+     * the server does not support it. Must be called before ignite().
+     *
+     * @param timeout the time to wait, zero to stop at once
+     */
+    default void stopTimeout(Duration timeout) {
 
     }
 
@@ -67,15 +99,6 @@ public interface EmbeddedServer {
      * @param webSocketHandlers          - web socket handlers.
      * @param webSocketIdleTimeoutMillis - Optional WebSocket idle timeout (ms).
      */
-    /**
-     * Sets if requests are handled on virtual threads. Does nothing if the server does not support it.
-     *
-     * @param enabled true to handle requests on virtual threads
-     */
-    default void virtualThreads(boolean enabled) {
-
-    }
-
     default void configureWebSockets(Map<String, WebSocketHandlerWrapper> webSocketHandlers,
                                      Optional<Long> webSocketIdleTimeoutMillis) {
 

@@ -25,8 +25,8 @@ package io.github.instreest.roast.servlet;
 
 import jakarta.servlet.FilterConfig;
 import jakarta.servlet.http.HttpServletRequest;
-import java.io.UnsupportedEncodingException;
-import java.net.URLDecoder;
+
+import io.github.instreest.roast.utils.RouteUtils;
 
 final class FilterTools {
 
@@ -37,8 +37,14 @@ final class FilterTools {
     private FilterTools() {
     }
 
+    /**
+     * @return the path of the request relative to the path the filter is mapped to. Like
+     * {@link HttpServletRequest#getRequestURI()} it is not decoded, so that routes are matched, and path parameters
+     * are decoded, the same way as with the embedded server. It has no "." and ".." segments: the container resolved
+     * them before it chose the context and the filter.
+     */
     static String getRelativePath(HttpServletRequest request, String filterPath) {
-        String path = request.getRequestURI();
+        String path = RouteUtils.removeDotSegments(request.getRequestURI());
         String contextPath = request.getContextPath();
 
         path = path.substring(contextPath.length());
@@ -58,11 +64,6 @@ final class FilterTools {
             path = SLASH + path;
         }
 
-        try {
-            path = URLDecoder.decode(path, "UTF-8");
-        } catch (UnsupportedEncodingException ex) {
-            // this can't really ever happen
-        }
         return path;
     }
 

@@ -7,6 +7,7 @@
 package io.github.instreest.roast.embeddedserver.jetty;
 
 import org.eclipse.jetty.server.Server;
+import org.eclipse.jetty.server.handler.ErrorHandler;
 import org.eclipse.jetty.util.thread.QueuedThreadPool;
 import org.junit.After;
 import org.junit.Test;
@@ -17,6 +18,7 @@ import io.github.instreest.roast.route.Routes;
 import io.github.instreest.roast.staticfiles.StaticFilesConfiguration;
 
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
@@ -46,7 +48,7 @@ public class EmbeddedJettyFactoryTest {
 
         verify(jettyServerFactory, times(1)).create(100, 10, 10000);
         verifyNoMoreInteractions(jettyServerFactory);
-        assertTrue(((JettyHandler) server.getHandler()).getSessionCookieConfig().isHttpOnly());
+        assertTrue(server.getDescendant(JettyHandler.class).getSessionCookieConfig().isHttpOnly());
     }
 
     @Test
@@ -98,11 +100,40 @@ public class EmbeddedJettyFactoryTest {
         when(jettyServerFactory.create(100, 10, 10000)).thenReturn(server);
 
         final EmbeddedJettyFactory embeddedJettyFactory = new EmbeddedJettyFactory(jettyServerFactory).withHttpOnly(false);
-        embeddedServer = embeddedJettyFactory.create(routes, staticFilesConfiguration, false);
+        embeddedServer = embeddedJettyFactory.create(routes, staticFilesConfiguration, mock(ExceptionMapper.class), false);
         embeddedServer.trustForwardHeaders(true);
         embeddedServer.ignite("localhost", 6759, null, 100, 10, 10000);
 
-        assertFalse(((JettyHandler) server.getHandler()).getSessionCookieConfig().isHttpOnly());
+        assertFalse(server.getDescendant(JettyHandler.class).getSessionCookieConfig().isHttpOnly());
+    }
+
+    @Test
+    public void create_usesAnErrorHandlerThatDoesNotDescribeTheServer() throws Exception {
+        Server server = new Server();
+
+        igniteWith(server);
+
+        assertTrue(server.getErrorHandler() instanceof PlainErrorHandler);
+    }
+
+    @Test
+    public void create_keepsTheErrorHandlerOfTheServerOfTheApplication() throws Exception {
+        Server server = new Server();
+        ErrorHandler errorHandlerOfTheApplication = new ErrorHandler();
+        server.setErrorHandler(errorHandlerOfTheApplication);
+
+        igniteWith(server);
+
+        assertSame(errorHandlerOfTheApplication, server.getErrorHandler());
+    }
+
+    private void igniteWith(Server server) throws Exception {
+        final JettyServerFactory jettyServerFactory = mock(JettyServerFactory.class);
+        when(jettyServerFactory.create(100, 10, 10000)).thenReturn(server);
+
+        embeddedServer = new EmbeddedJettyFactory(jettyServerFactory).create(
+            mock(Routes.class), mock(StaticFilesConfiguration.class), mock(ExceptionMapper.class), false);
+        embeddedServer.ignite("localhost", 0, null, 100, 10, 10000);
     }
 
     @After

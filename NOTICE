@@ -138,6 +138,15 @@ The changes are distributed under the same Apache License, Version 2.0:
 * The Maven coordinates were changed from com.sparkjava:spark-core to io.github.instreest:roast-java and the
   build no longer inherits from org.sonatype.oss:oss-parent.
 * The Travis CI configuration was removed; the build runs on GitHub Actions.
+* The defaults of the embedded server were changed: the headers of reverse proxies are not trusted unless
+  enabled, responses carry no information about the server and errors of the server use a minimal error page
+  (PlainErrorHandler.java was added), idle connections are closed after the Jetty default, the server stops
+  gracefully, HTTP/2 is offered on secured connections, and UTF-8 is the default character encoding.
+* API that was deprecated in the original work was removed, including the classes SimpleRouteMatcher and
+  StaticFilesFolder.
+* Helper code that the JDK replaces was removed: the classes IOUtils (derived from Apache Commons IO) and Base64,
+  and the members of the other helper classes in the "utils" packages that nothing used. The attribution for
+  IOUtils.java above is kept as it was, although that file is no longer part of this product.
 
 Every source file of the original work was modified (at least its package) and carries a "NOTICE OF MODIFICATION" comment. The original copyright, license and
 attribution notices above and in the source files are retained unchanged.

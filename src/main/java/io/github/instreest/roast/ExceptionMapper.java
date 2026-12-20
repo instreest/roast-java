@@ -32,11 +32,6 @@ public class ExceptionMapper {
      */
     private static ExceptionMapper servletInstance;
 
-    @Deprecated
-    public static ExceptionMapper getInstance() {
-        return getServletInstance();
-    }
-
     /**
      * Returns exception mapper instance used in servlet mode
      *

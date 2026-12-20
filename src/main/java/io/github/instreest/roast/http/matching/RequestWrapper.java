@@ -152,7 +152,9 @@ final class RequestWrapper extends Request {
     }
     
     @Override
-    public String queryParamsSafe(String queryParam) { return delegate.queryParams(queryParam); }
+    public String queryParamsSafe(String queryParam) {
+        return delegate.queryParamsSafe(queryParam);
+    }
 
 
     @Override

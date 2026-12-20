@@ -18,6 +18,7 @@ import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.ProtocolException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 
@@ -27,7 +28,6 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import io.github.instreest.roast.examples.books.Books;
-import io.github.instreest.roast.utils.IOUtils;
 
 public class BooksIntegrationTest {
 
@@ -170,7 +170,7 @@ public class BooksIntegrationTest {
         HttpURLConnection connection = (HttpURLConnection) url.openConnection();
         connection.setRequestMethod(requestMethod);
         connection.connect();
-        String res = IOUtils.toString(connection.getInputStream());
+        String res = new String(connection.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         response.body = res;
         response.status = connection.getResponseCode();
         response.headers = connection.getHeaderFields();
