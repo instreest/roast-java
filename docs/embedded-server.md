@@ -90,27 +90,8 @@ Text is UTF-8 unless stated otherwise:
 * Request bodies and form parameters without a charset are read as UTF-8.
 * A writer obtained from `response.raw()` writes UTF-8 and adds the charset to the content type.
 
-### In an external container
-
-When the application is deployed to an external container with `ApplicationFilter`, roast-java does not configure
-the container. What roast-java does itself is the same as with the embedded server:
-
-* A `String` returned by a route is written as UTF-8, and without a content type the response is
-  `text/html; charset=utf-8`.
-* `request.body()` is read with the charset of the request, and as UTF-8 when the request names none.
-
-What the container does depends on its configuration. Without one, the Servlet specification makes ISO-8859-1 the
-default:
-
-* Form parameters of a request body without a charset (`request.queryParams(...)` for a posted form).
-* A writer obtained from `response.raw()`.
-
-Set both defaults to UTF-8 in the `web.xml` of the application (Servlet 4.0 and later):
-
-```xml
-<request-character-encoding>UTF-8</request-character-encoding>
-<response-character-encoding>UTF-8</response-character-encoding>
-```
+For an application that is deployed to an external container, see
+[Deploying to an external container](./external-container.md).
 
 Virtual threads
 ---------------
