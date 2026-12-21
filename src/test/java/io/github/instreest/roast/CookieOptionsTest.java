@@ -84,4 +84,12 @@ public class CookieOptionsTest {
     public void anAttributeNeedsAName() {
         assertThrows(IllegalArgumentException.class, () -> CookieOptions.create().attribute(" ", "x"));
     }
+
+    @Test
+    public void sessionCookieOptions_areCheckedWhenTheyAreSet() {
+        Service service = Service.ignite();
+
+        assertThrows(IllegalArgumentException.class,
+                     () -> service.sessionCookie(CookieOptions.create().sameSite(SameSite.NONE)));
+    }
 }

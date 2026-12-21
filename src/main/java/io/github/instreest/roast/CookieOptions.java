@@ -174,7 +174,10 @@ public final class CookieOptions {
         attributes.forEach(sessionCookie::setAttribute);
     }
 
-    private void validate() {
+    /**
+     * @throws IllegalArgumentException if the attributes contradict each other (SameSite=None without Secure)
+     */
+    void validate() {
         String sameSite = attributes.entrySet().stream()
             .filter(attribute -> attribute.getKey().equalsIgnoreCase(SAME_SITE))
             .map(Map.Entry::getValue)

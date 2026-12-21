@@ -440,6 +440,7 @@ public final class Service extends Routable {
                 "The session cookie of an external container is configured in web.xml (<cookie-config>)");
         }
         requireNonNull(options, "The cookie options cannot be null");
+        options.validate();
 
         this.sessionCookieName = name;
         this.sessionCookieOptions = options;
