@@ -96,6 +96,14 @@
             <artifactId>jetty-ee11-websocket-jetty-server</artifactId>
             <version>${jetty.version}</version>
         </dependency>
+        <!-- Jakarta WebSocket (jakarta.websocket) endpoints. Optional: an application that registers such an
+             endpoint with webSocket(...) adds this dependency itself. -->
+        <dependency>
+            <groupId>org.eclipse.jetty.ee11.websocket</groupId>
+            <artifactId>jetty-ee11-websocket-jakarta-server</artifactId>
+            <version>${jetty.version}</version>
+            <optional>true</optional>
+        </dependency>
 
         <!-- HTTP/2 on secure connectors, negotiated with ALPN -->
         <dependency>

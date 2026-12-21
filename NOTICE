@@ -147,6 +147,9 @@ The changes are distributed under the same Apache License, Version 2.0:
 * Helper code that the JDK replaces was removed: the classes IOUtils (derived from Apache Commons IO) and Base64,
   and the members of the other helper classes in the "utils" packages that nothing used. The attribution for
   IOUtils.java above is kept as it was, although that file is no longer part of this product.
+* Cookie attributes (CookieOptions.java, SameSite.java) and a configurable session cookie were added, multipart
+  requests are enabled and limited through an API (MultipartOptions.java), and endpoints of Jakarta WebSocket
+  can be registered next to handlers of the Jetty WebSocket API (JakartaWebSockets.java).
 
 Every source file of the original work was modified (at least its package) and carries a "NOTICE OF MODIFICATION" comment. The original copyright, license and
 attribution notices above and in the source files are retained unchanged.

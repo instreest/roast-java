@@ -98,6 +98,8 @@ What changes for an application
 * File uploads no longer need the request attribute `org.eclipse.jetty.multipartConfig`. Enable multipart requests
   once with `multipart(MultipartOptions.create())` and read the files with `request.part(name)`, see
   [File uploads](./uploads.md).
+* `webSocket(path, ...)` also accepts endpoints of Jakarta WebSocket (`@ServerEndpoint`, `Endpoint`), which are not
+  tied to Jetty. Handlers of the Jetty WebSocket API keep working, see [Web sockets](./websockets.md).
 * API that was deprecated in Spark was removed:
 
   | Removed | Use instead |

@@ -543,7 +543,16 @@ public final class Service extends Routable {
     }
 
     /**
-     * Maps the given path to the given WebSocket handler class.
+     * Maps the given path to the given WebSocket handler class. The class is either
+     * <ul>
+     * <li>an endpoint of Jakarta WebSocket: annotated with {@code @ServerEndpoint} or a subclass of
+     * {@code jakarta.websocket.Endpoint}. A new instance is created for every connection, and the path can contain
+     * parameters ({@code /rooms/{room}}). The path of the annotation has to be the path given here. This needs the
+     * dependency {@code org.eclipse.jetty.ee11.websocket:jetty-ee11-websocket-jakarta-server}.</li>
+     * <li>a handler of the Jetty WebSocket API: annotated with {@code @WebSocket} or a {@code Session.Listener}.
+     * One instance handles all connections.</li>
+     * </ul>
+     * Routes are tried before web sockets.
      * <p>
      * This is currently only available in the embedded server mode.
      *
@@ -555,7 +564,8 @@ public final class Service extends Routable {
     }
 
     /**
-     * Maps the given path to the given WebSocket handler instance.
+     * Maps the given path to the given WebSocket handler instance, see {@link #webSocket(String, Class)}. The
+     * instance handles all connections, also when it is an endpoint of Jakarta WebSocket.
      * <p>
      * This is currently only available in the embedded server mode.
      *
@@ -582,7 +592,7 @@ public final class Service extends Routable {
     }
 
     /**
-     * Sets the max idle timeout in milliseconds for WebSocket connections.
+     * Sets the max idle timeout in milliseconds for WebSocket connections, of both WebSocket APIs.
      *
      * @param timeoutMillis The max idle timeout in milliseconds.
      * @return the object with max idle timeout set for WebSocket connections

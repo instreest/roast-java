@@ -40,7 +40,8 @@ public class WebSocketCreatorFactoryTest {
             fail("Handler creation should have thrown an IllegalArgumentException");
         } catch (IllegalArgumentException ex) {
             assertEquals(
-                    "WebSocket handler must implement 'Session.Listener' or be annotated as '@WebSocket'",
+                    "WebSocket handler must be a Jakarta WebSocket endpoint ('@ServerEndpoint' or 'Endpoint'), "
+                        + "or implement 'Session.Listener' or be annotated as '@WebSocket' (Jetty WebSocket API)",
                     ex.getMessage());
         }
     }
