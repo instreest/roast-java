@@ -87,6 +87,14 @@ What changes for an application
   no longer contain `.` or `..` segments.
 * `request.queryParamsSafe(name)` returns the Base64 form (URL-safe alphabet) of the value in routes and filters, as
   its name and Javadoc promise. In Spark it returned the value unchanged there.
+* The session cookie of the embedded server is `SameSite=Lax` in addition to `HttpOnly`: it is no longer sent with
+  requests that another site makes on behalf of the user. `sessionCookie(CookieOptions)` changes the attributes, see
+  [Cookies](./cookies.md).
+* The `response.cookie(...)` overloads with five or more positional parameters are deprecated. Use
+  `response.cookie(name, value, CookieOptions)`, which can also set `SameSite`.
+* `response.header(name, int)`, `response.header(name, Date)`, `response.header(name, Instant)` and
+  `response.cookie(name, value, maxAge, secured, httpOnly)` work in routes and filters. In Spark they threw a
+  `NullPointerException` there.
 * API that was deprecated in Spark was removed:
 
   | Removed | Use instead |

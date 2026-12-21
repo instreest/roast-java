@@ -70,3 +70,24 @@ Set both defaults to UTF-8 in the `web.xml` of the application (Servlet 4.0 and 
 <request-character-encoding>UTF-8</request-character-encoding>
 <response-character-encoding>UTF-8</response-character-encoding>
 ```
+
+Session cookie
+--------------
+
+`sessionCookie(...)` configures the embedded server only. In an external container the session cookie is configured
+in `web.xml`; attributes such as `SameSite` are written as `<attribute>` elements (Servlet 6.0 and later):
+
+```xml
+<session-config>
+    <cookie-config>
+        <http-only>true</http-only>
+        <secure>true</secure>
+        <attribute>
+            <attribute-name>SameSite</attribute-name>
+            <attribute-value>Lax</attribute-value>
+        </attribute>
+    </cookie-config>
+</session-config>
+```
+
+Cookies written with `response.cookie(name, value, CookieOptions)` work the same way in every container.

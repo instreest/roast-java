@@ -106,6 +106,8 @@ public final class Service extends Routable {
     private boolean virtualThreads = true;
     private boolean http2 = true;
     private Duration stopTimeout = Duration.ofSeconds(30);
+    private String sessionCookieName;
+    private CookieOptions sessionCookieOptions;
 
     /**
      * Creates a new Service (a Roast instance). This should be used instead of the static API if the user wants
@@ -400,6 +402,46 @@ public final class Service extends Routable {
         }
 
         this.stopTimeout = stopTimeout;
+
+        return this;
+    }
+
+    /**
+     * Sets the attributes of the session cookie of the embedded web server. Attributes that are not set keep their
+     * default: the session cookie is {@code HttpOnly} and {@code SameSite=Lax}, and it is {@code Secure} when the
+     * request is.
+     * <pre>{@code
+     * sessionCookie(CookieOptions.create().secure(true).sameSite(SameSite.STRICT));
+     * }</pre>
+     * In an external container the session cookie is configured in {@code web.xml} ({@code <cookie-config>}).
+     *
+     * @param options the attributes of the session cookie
+     * @return the object with the session cookie configured
+     */
+    public synchronized Service sessionCookie(CookieOptions options) {
+        return sessionCookie(null, options);
+    }
+
+    /**
+     * Sets the name and the attributes of the session cookie of the embedded web server, see
+     * {@link #sessionCookie(CookieOptions)}.
+     *
+     * @param name    the name of the session cookie, null to keep the default (JSESSIONID)
+     * @param options the attributes of the session cookie
+     * @return the object with the session cookie configured
+     */
+    public synchronized Service sessionCookie(String name, CookieOptions options) {
+        if (initialized) {
+            throwBeforeRouteMappingException();
+        }
+        if (isRunningFromServlet()) {
+            throw new IllegalStateException(
+                "The session cookie of an external container is configured in web.xml (<cookie-config>)");
+        }
+        requireNonNull(options, "The cookie options cannot be null");
+
+        this.sessionCookieName = name;
+        this.sessionCookieOptions = options;
 
         return this;
     }
@@ -703,6 +745,9 @@ public final class Service extends Routable {
             server.virtualThreads(virtualThreads);
             server.http2(http2);
             server.stopTimeout(stopTimeout);
+            if (sessionCookieOptions != null) {
+                server.sessionCookie(sessionCookieName, sessionCookieOptions);
+            }
 
             port = server.ignite(
                     ipAddress,

@@ -68,6 +68,10 @@ public class JettyHandler extends ServletContextHandler {
         setDefaultResponseCharacterEncoding(StandardCharsets.UTF_8.name());
         doNotInferCharsets();
 
+        // The session cookie is not sent with requests that other sites make on behalf of the user (forms, images,
+        // scripts), only when the user navigates to this site. Service.sessionCookie(...) changes it.
+        getSessionCookieConfig().setAttribute("SameSite", "Lax");
+
         addFilter(new FilterHolder(new MatcherFilterBridge()), "/*", EnumSet.of(DispatcherType.REQUEST));
         // Mapped to "/*" so that, like before, the whole request path is exposed as path info.
         addServlet(new ServletHolder("not-consumed", new NotConsumedServlet()), "/*");

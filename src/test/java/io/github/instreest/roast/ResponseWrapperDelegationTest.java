@@ -53,6 +53,13 @@ public class ResponseWrapperDelegationTest {
             }
         });
 
+        get("/headers", (q, a) -> {
+            a.header("X-Int", 3);
+            a.header("X-Instant", java.time.Instant.ofEpochSecond(0));
+            a.header("X-Date", new java.util.Date(0));
+            return "";
+        });
+
         exception(Exception.class, (exception, q, a) -> {
             exception.printStackTrace();
         });
@@ -73,5 +80,14 @@ public class ResponseWrapperDelegationTest {
         Assert.assertEquals(200, response.status);
         Assert.assertEquals("{\"status\": \"ok\"}", response.body);
         Assert.assertEquals("text/plain", response.headers.get("Content-Type"));
+    }
+
+    @Test
+    public void headers_that_are_not_strings_reach_the_response() throws Exception {
+        UrlResponse response = testUtil.get("/headers");
+        Assert.assertEquals(200, response.status);
+        Assert.assertEquals("3", response.headers.get("X-Int"));
+        Assert.assertEquals("Thu, 01 Jan 1970 00:00:00 GMT", response.headers.get("X-Instant"));
+        Assert.assertEquals("Thu, 01 Jan 1970 00:00:00 GMT", response.headers.get("X-Date"));
     }
 }
