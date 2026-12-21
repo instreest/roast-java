@@ -43,6 +43,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import io.github.instreest.roast.CookieOptions;
+import io.github.instreest.roast.MultipartOptions;
 import io.github.instreest.roast.embeddedserver.EmbeddedServer;
 import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketHandlerWrapper;
 import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketServletContextHandlerFactory;
@@ -75,6 +76,7 @@ public class EmbeddedJettyServer implements EmbeddedServer {
     private Duration stopTimeout = DEFAULT_STOP_TIMEOUT;
     private String sessionCookieName;
     private CookieOptions sessionCookieOptions;
+    private MultipartOptions multipartOptions;
 
     public EmbeddedJettyServer(JettyServerFactory serverFactory, Handler handler) {
         this.serverFactory = serverFactory;
@@ -107,6 +109,11 @@ public class EmbeddedJettyServer implements EmbeddedServer {
     @Override
     public void stopTimeout(Duration timeout) {
         this.stopTimeout = timeout;
+    }
+
+    @Override
+    public void multipart(MultipartOptions options) {
+        this.multipartOptions = options;
     }
 
     @Override
@@ -168,6 +175,7 @@ public class EmbeddedJettyServer implements EmbeddedServer {
         }
 
         configureSessionCookie();
+        configureMultipart();
 
         Handler requestHandler = withWebSockets(handler);
 
@@ -193,6 +201,16 @@ public class EmbeddedJettyServer implements EmbeddedServer {
         }
 
         return port;
+    }
+
+    private void configureMultipart() {
+        if (multipartOptions == null) {
+            return;
+        }
+        if (!(handler instanceof JettyHandler jettyHandler)) {
+            throw new IllegalStateException("Multipart requests can only be configured on a JettyHandler");
+        }
+        jettyHandler.setMultipartConfig(multipartOptions.toMultipartConfigElement());
     }
 
     private void configureSessionCookie() {

@@ -23,21 +23,26 @@
  */
 package io.github.instreest.roast;
 
+import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
+import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.Part;
 import jakarta.servlet.http.HttpSession;
 
 import io.github.instreest.roast.routematch.RouteMatch;
@@ -451,6 +456,70 @@ public class Request {
         if (queryMap == null) {
             queryMap = new QueryParamsMap(raw());
         }
+    }
+
+    /**
+     * Gets a part of a multipart request, e.g. an uploaded file:
+     * <pre>{@code
+     * Part file = request.part("file");
+     * try (InputStream content = file.getInputStream()) { ... }
+     * }</pre>
+     * Multipart requests have to be enabled: with {@link Service#multipart(MultipartOptions)} for the embedded
+     * server, with {@code <multipart-config>} in {@code web.xml} in an external container. The container deletes
+     * the files it stored for the parts when the request has been handled.
+     * <p>
+     * A request that exceeds the configured limits is answered with {@code 413 Content Too Large}, a request that
+     * is not a readable multipart request with {@code 400 Bad Request}.
+     *
+     * @param name the name of the part (the name of the form field)
+     * @return the part, null if the request has no part with that name
+     * @throws IllegalStateException if multipart requests are not enabled
+     */
+    public Part part(String name) {
+        try {
+            return servletRequest.getPart(name);
+        } catch (IOException | ServletException | RuntimeException e) {
+            throw multipartFailure(e);
+        }
+    }
+
+    /**
+     * Gets all parts of a multipart request, see {@link #part(String)}.
+     *
+     * @return the parts, files and form fields
+     * @throws IllegalStateException if multipart requests are not enabled
+     */
+    public Collection<Part> parts() {
+        try {
+            return servletRequest.getParts();
+        } catch (IOException | ServletException | RuntimeException e) {
+            throw multipartFailure(e);
+        }
+    }
+
+    /**
+     * Containers report a multipart request they do not accept in different ways (Jakarta Servlet only names an
+     * IllegalStateException for exceeded limits), so the reason is taken from the messages of the exception and
+     * its causes. A reason that is not recognised is a bad request.
+     */
+    private static RuntimeException multipartFailure(Exception failure) {
+        StringBuilder reasons = new StringBuilder();
+        for (Throwable cause = failure; cause != null && reasons.length() < 4000; cause = cause.getCause()) {
+            reasons.append(cause.getClass().getSimpleName()).append(' ').append(cause.getMessage()).append('\n');
+        }
+        String reason = reasons.toString().toLowerCase(Locale.ROOT);
+
+        if (reason.contains("no multipart config") || reason.contains("no multi-part config")) {
+            return new IllegalStateException(
+                "Multipart requests are not enabled. Call multipart(MultipartOptions) before the first route "
+                    + "(embedded server) or add <multipart-config> to the servlet in web.xml (external container).",
+                failure);
+        }
+        LOG.debug("multipart request rejected", failure);
+        if (reason.contains("exceed")) {
+            return new HaltException(413, "<html><body><h2>413 Content Too Large</h2></body></html>");
+        }
+        return new HaltException(400, "<html><body><h2>400 Bad Request</h2></body></html>");
     }
 
     /**

@@ -91,3 +91,28 @@ in `web.xml`; attributes such as `SameSite` are written as `<attribute>` element
 ```
 
 Cookies written with `response.cookie(name, value, CookieOptions)` work the same way in every container.
+
+File uploads
+------------
+
+`multipart(...)` configures the embedded server only. The multipart configuration of Jakarta Servlet belongs to the
+servlet a request is mapped to, and `ApplicationFilter` is a filter: configure the servlet that the paths of the
+uploads are mapped to in `web.xml`. That servlet is not called when a route answers the request.
+
+```xml
+<servlet>
+    <servlet-name>uploads</servlet-name>
+    <servlet-class>com.example.NotFoundServlet</servlet-class>
+    <multipart-config>
+        <max-file-size>10485760</max-file-size>
+        <max-request-size>20971520</max-request-size>
+    </multipart-config>
+</servlet>
+<servlet-mapping>
+    <servlet-name>uploads</servlet-name>
+    <url-pattern>/*</url-pattern>
+</servlet-mapping>
+```
+
+Some containers have a setting that allows multipart requests for every servlet instead, for example
+`allowCasualMultipartParsing` of a Tomcat context. See [File uploads](./uploads.md) for the API.

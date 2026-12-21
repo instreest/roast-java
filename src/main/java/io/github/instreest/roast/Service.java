@@ -108,6 +108,7 @@ public final class Service extends Routable {
     private Duration stopTimeout = Duration.ofSeconds(30);
     private String sessionCookieName;
     private CookieOptions sessionCookieOptions;
+    private MultipartOptions multipartOptions;
 
     /**
      * Creates a new Service (a Roast instance). This should be used instead of the static API if the user wants
@@ -447,6 +448,33 @@ public final class Service extends Routable {
     }
 
     /**
+     * Allows multipart requests (file uploads) on the embedded web server, within the given limits. Without this
+     * call multipart requests are not read: {@link Request#part(String)} fails.
+     * <pre>{@code
+     * multipart(MultipartOptions.create().maxFileSize(10_000_000).maxRequestSize(20_000_000));
+     * }</pre>
+     * In an external container multipart requests are configured in {@code web.xml} ({@code <multipart-config>}
+     * of the servlet the requests are mapped to).
+     *
+     * @param options where uploaded files are stored and how large they can be
+     * @return the object with multipart requests configured
+     */
+    public synchronized Service multipart(MultipartOptions options) {
+        if (initialized) {
+            throwBeforeRouteMappingException();
+        }
+        if (isRunningFromServlet()) {
+            throw new IllegalStateException(
+                "Multipart requests of an external container are configured in web.xml (<multipart-config>)");
+        }
+        requireNonNull(options, "The multipart options cannot be null");
+
+        this.multipartOptions = options;
+
+        return this;
+    }
+
+    /**
      * Sets the folder in classpath serving static files. Observe: this method
      * must be called before all other methods.
      *
@@ -745,6 +773,9 @@ public final class Service extends Routable {
             server.virtualThreads(virtualThreads);
             server.http2(http2);
             server.stopTimeout(stopTimeout);
+            if (multipartOptions != null) {
+                server.multipart(multipartOptions);
+            }
             if (sessionCookieOptions != null) {
                 server.sessionCookie(sessionCookieName, sessionCookieOptions);
             }

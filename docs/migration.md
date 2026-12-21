@@ -95,6 +95,9 @@ What changes for an application
 * `response.header(name, int)`, `response.header(name, Date)`, `response.header(name, Instant)` and
   `response.cookie(name, value, maxAge, secured, httpOnly)` work in routes and filters. In Spark they threw a
   `NullPointerException` there.
+* File uploads no longer need the request attribute `org.eclipse.jetty.multipartConfig`. Enable multipart requests
+  once with `multipart(MultipartOptions.create())` and read the files with `request.part(name)`, see
+  [File uploads](./uploads.md).
 * API that was deprecated in Spark was removed:
 
   | Removed | Use instead |

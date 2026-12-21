@@ -1295,6 +1295,16 @@ public class Roast {
         getInstance().sessionCookie(name, options);
     }
 
+    /**
+     * Allows multipart requests (file uploads) on the embedded web server, within the given limits. Without this
+     * call multipart requests are not read. This has to be called before any route mapping is done.
+     *
+     * @param options where uploaded files are stored and how large they can be
+     */
+    public static void multipart(MultipartOptions options) {
+        getInstance().multipart(options);
+    }
+
     ////////////////
     // Security //
 
