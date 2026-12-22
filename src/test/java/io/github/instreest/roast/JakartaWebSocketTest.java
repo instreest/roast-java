@@ -42,9 +42,9 @@ import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketHandlerClassWrapper;
-import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketHandlerInstanceWrapper;
-import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketHandlerWrapper;
+import io.github.instreest.roast.embeddedserver.websocket.WebSocketHandlerClassWrapper;
+import io.github.instreest.roast.embeddedserver.websocket.WebSocketHandlerInstanceWrapper;
+import io.github.instreest.roast.embeddedserver.websocket.WebSocketHandlerWrapper;
 import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketServletContextHandlerFactory;
 import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketTestHandler;
 

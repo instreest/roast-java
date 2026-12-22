@@ -46,8 +46,9 @@ Servlet API jar in `WEB-INF/lib`, but they can be left out:
 </dependency>
 ```
 
-The options of the embedded server (`port`, `secure`, `webSocket`, `http2`, ...) have no effect in an external
-container, with or without Jetty in the WAR: configure the container instead.
+The options of the embedded server (`port`, `secure`, `webSocket`, `http2`, ...) do not configure an external
+container, with or without Jetty in the WAR, and some of them throw an exception there: configure the container instead. Web sockets are deployed by the
+container, see [Web sockets](./websockets.md#external-container).
 
 Character encoding
 ------------------

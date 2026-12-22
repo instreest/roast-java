@@ -33,11 +33,15 @@ import jakarta.servlet.DispatcherType;
 
 import org.eclipse.jetty.ee11.servlet.FilterHolder;
 import org.eclipse.jetty.ee11.servlet.ServletContextHandler;
+import org.eclipse.jetty.ee11.websocket.jakarta.server.config.JakartaWebSocketServletContainerInitializer;
 import org.eclipse.jetty.ee11.websocket.server.JettyWebSocketCreator;
 import org.eclipse.jetty.ee11.websocket.server.config.JettyWebSocketServletContainerInitializer;
 import org.eclipse.jetty.ee11.websocket.servlet.WebSocketUpgradeFilter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import io.github.instreest.roast.embeddedserver.websocket.JakartaWebSocketEndpoints;
+import io.github.instreest.roast.embeddedserver.websocket.WebSocketHandlerWrapper;
 
 /**
  * Creates websocket servlet context handlers.
@@ -139,6 +143,21 @@ public class WebSocketServletContextHandlerFactory {
         }
         JakartaWebSockets.configure(servletContextHandler, endpoints,
                                     webSocketIdleTimeoutMillis == null ? Optional.empty() : webSocketIdleTimeoutMillis);
+    }
+
+    /**
+     * Starts the Jakarta WebSocket container of Jetty, the rest is done with the standard API. A class of its own,
+     * so that it is only loaded when the container is on the class path.
+     */
+    private static final class JakartaWebSockets {
+
+        static void configure(ServletContextHandler servletContextHandler,
+                              Map<String, WebSocketHandlerWrapper> endpoints,
+                              Optional<Long> idleTimeoutMillis) {
+            JakartaWebSocketEndpoints jakartaEndpoints = new JakartaWebSocketEndpoints(endpoints, idleTimeoutMillis);
+            JakartaWebSocketServletContainerInitializer.configure(
+                servletContextHandler, (servletContext, container) -> jakartaEndpoints.register(container));
+        }
     }
 
 }

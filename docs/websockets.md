@@ -1,7 +1,9 @@
 Web sockets
 ===========
 
-`webSocket(path, handler)` accepts handlers of two APIs. roast-java recognises the API from the class.
+`webSocket(path, handler)` accepts handlers of two APIs. roast-java recognises the API from the class. Use Jakarta
+WebSocket for new handlers: it is the standard, so a handler is not tied to the server. The Jetty WebSocket API remains
+available for existing handlers.
 
 | | Jakarta WebSocket | Jetty WebSocket API |
 |---|---|---|
@@ -14,7 +16,8 @@ Web sockets
 Web sockets are declared before the first route. Routes are tried first: a route that matches the path of a web
 socket answers the request, and the connection is not upgraded.
 
-Web sockets are available with the embedded server only.
+`webSocket(...)` configures the embedded server only. In an external container web sockets belong to the container, see
+[below](#external-container).
 
 Jakarta WebSocket
 -----------------
@@ -73,3 +76,14 @@ Idle timeout
 
 `webSocketIdleTimeoutMillis(...)` applies to both APIs. For Jakarta WebSocket it becomes the default maximum idle
 timeout of sessions (`ServerContainer.setDefaultMaxSessionIdleTimeout`).
+
+External container
+------------------
+
+An external container that supports Jakarta WebSocket deploys the classes of the web application that are annotated
+with `@ServerEndpoint` itself. They are not registered with `webSocket(...)`, which throws an exception there. A
+subclass of `Endpoint` is deployed with a `jakarta.websocket.server.ServerApplicationConfig`.
+
+`ApplicationFilter` passes a WebSocket handshake on to the container when no route matches its path. Whether a route or
+a web socket with the same path has priority depends on the container, so give them different paths. Handlers of the
+Jetty WebSocket API are not deployed by a container.

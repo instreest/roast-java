@@ -13,6 +13,7 @@ import org.eclipse.jetty.ee11.websocket.server.JettyWebSocketCreator;
 import org.junit.Test;
 
 import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketCreatorFactory.HandlerWebSocketCreator;
+import io.github.instreest.roast.embeddedserver.websocket.WebSocketHandlerClassWrapper;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -63,11 +64,11 @@ public class WebSocketCreatorFactoryTest {
     }
 
     @WebSocket
-    static class AnnotatedHandler {
+    public static class AnnotatedHandler {
 
     }
 
-    static class ListenerHandler extends Session.Listener.Abstract {
+    public static class ListenerHandler extends Session.Listener.Abstract {
 
     }
 

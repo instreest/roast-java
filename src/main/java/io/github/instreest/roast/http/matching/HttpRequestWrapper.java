@@ -21,7 +21,7 @@
  * and Java 25, and move from the package "spark" to "io.github.instreest.roast".
  * The original copyright and license notices are retained.
  */
-package io.github.instreest.roast.embeddedserver.jetty;
+package io.github.instreest.roast.http.matching;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;

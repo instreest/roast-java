@@ -29,6 +29,8 @@ import org.eclipse.jetty.server.ServerConnector;
 import org.eclipse.jetty.websocket.client.WebSocketClient;
 import org.junit.After;
 import org.junit.Test;
+import io.github.instreest.roast.embeddedserver.websocket.WebSocketHandlerClassWrapper;
+import io.github.instreest.roast.embeddedserver.websocket.WebSocketHandlerWrapper;
 
 public class WebSocketServletContextHandlerFactoryTest {
 

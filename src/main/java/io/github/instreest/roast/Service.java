@@ -38,9 +38,9 @@ import org.slf4j.LoggerFactory;
 
 import io.github.instreest.roast.embeddedserver.EmbeddedServer;
 import io.github.instreest.roast.embeddedserver.EmbeddedServers;
-import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketHandlerClassWrapper;
-import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketHandlerInstanceWrapper;
-import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketHandlerWrapper;
+import io.github.instreest.roast.embeddedserver.websocket.WebSocketHandlerClassWrapper;
+import io.github.instreest.roast.embeddedserver.websocket.WebSocketHandlerInstanceWrapper;
+import io.github.instreest.roast.embeddedserver.websocket.WebSocketHandlerWrapper;
 import io.github.instreest.roast.route.HttpMethod;
 import io.github.instreest.roast.route.Routes;
 import io.github.instreest.roast.route.ServletRoutes;
@@ -581,7 +581,7 @@ public final class Service extends Routable {
             throwBeforeRouteMappingException();
         }
         if (isRunningFromServlet()) {
-            throw new IllegalStateException("WebSockets are only supported in the embedded server");
+            throw webSocketsBelongToTheContainer();
         }
         requireNonNull(path, "WebSocket path cannot be null");
         if (webSocketHandlers == null) {
@@ -602,7 +602,7 @@ public final class Service extends Routable {
             throwBeforeRouteMappingException();
         }
         if (isRunningFromServlet()) {
-            throw new IllegalStateException("WebSockets are only supported in the embedded server");
+            throw webSocketsBelongToTheContainer();
         }
         webSocketIdleTimeoutMillis = Optional.of(timeoutMillis);
         return this;
@@ -655,6 +655,12 @@ public final class Service extends Routable {
             LOG.info("Interrupted by another thread");
             Thread.currentThread().interrupt();
         }
+    }
+
+    private static IllegalStateException webSocketsBelongToTheContainer() {
+        return new IllegalStateException(
+            "webSocket(...) and its options are only supported with the embedded server. An external container deploys "
+                + "the classes of the web application that are annotated with @ServerEndpoint itself.");
     }
 
     private void throwBeforeRouteMappingException() {
