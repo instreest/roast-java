@@ -4,7 +4,8 @@ Releasing roast-java
 Status: prepared, not in use yet. roast-java has not been published to Maven Central.
 
 Releases go to Maven Central through the Sonatype Central Portal. With a Portal user token stored as server `central`
-in `~/.m2/settings.xml`, a GPG key whose public key is on a key server, and a non-SNAPSHOT version in `pom.xml`:
+in `~/.m2/settings.xml`, a GPG key whose public key is on a key server, and a non-SNAPSHOT version in the `pom.xml` of the
+parent and of every module:
 
     ./mvnw -Prelease deploy
 
