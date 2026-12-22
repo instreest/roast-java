@@ -29,6 +29,8 @@ import java.time.Duration;
 import java.util.List;
 import java.util.function.Consumer;
 
+import javax.net.ssl.SSLContext;
+
 import static io.github.instreest.roast.Service.ignite;
 
 /**
@@ -1113,6 +1115,32 @@ public class Roast {
                               String truststorePassword,
                               boolean needsClientCert) {
         getInstance().secure(keystoreFile, keystorePassword, certAlias, truststoreFile, truststorePassword, needsClientCert);
+    }
+
+    /**
+     * Set the connection to be secure, using an SSLContext of the JDK. This has to be called before any route mapping
+     * is done. Everything about keys and trusted certificates is up to the context, for example several certificates,
+     * keys that are not in a file, or certificates that are renewed while the server is running. Client certificates
+     * are not requested.
+     * This method is only relevant when using the embedded server.
+     *
+     * @param sslContext the context, already initialized with the key of the server
+     */
+    public static void secure(SSLContext sslContext) {
+        getInstance().secure(sslContext);
+    }
+
+    /**
+     * Set the connection to be secure, using an SSLContext of the JDK. This has to be called before any route mapping
+     * is done. Everything about keys and trusted certificates is up to the context, for example several certificates,
+     * keys that are not in a file, or certificates that are renewed while the server is running.
+     * This method is only relevant when using the embedded server.
+     *
+     * @param sslContext the context, already initialized with the key of the server
+     * @param needsClientCert whether clients have to present a certificate that the context trusts
+     */
+    public static void secure(SSLContext sslContext, boolean needsClientCert) {
+        getInstance().secure(sslContext, needsClientCert);
     }
 
     /**

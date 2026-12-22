@@ -63,6 +63,34 @@ get("/quit", (request, response) -> {
 });
 ```
 
+TLS
+---
+
+`secure(...)` takes the files of a keystore and a truststore, or an `SSLContext` of the JDK:
+
+```java
+secure("keystore.p12", "password", null, null);
+```
+
+```java
+char[] password = "password".toCharArray();
+KeyStore keyStore = KeyStore.getInstance(new File("keystore.p12"), password);
+KeyManagerFactory keys = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+keys.init(keyStore, password);
+SSLContext sslContext = SSLContext.getInstance("TLS");
+sslContext.init(keys.getKeyManagers(), null, null);
+
+secure(sslContext);
+```
+
+The files are enough for one keystore. Use an `SSLContext` for everything else: keys that are not in a file, several
+certificates, or certificates that are renewed while the server is running are a matter of its key managers.
+`secure(sslContext, true)` requires a client certificate that the context trusts.
+
+The JDK does the encryption and negotiates the protocol. The protocol versions and cipher suites are the ones the JDK
+enables, except for old ones that Jetty excludes; `jdk.tls.disabledAlgorithms` in the `java.security` file of the JDK
+disables more. With both variants a request whose host is not covered by the certificate is answered with `400`.
+
 HTTP/2
 ------
 
@@ -75,9 +103,10 @@ http2(false);
 
 Connections that are not secured always use HTTP/1.1. HTTP/2 without TLS (h2c) is not offered.
 
-HTTP/2 needs the `jetty-http2-server` and `jetty-alpn-java-server` modules, which roast-java depends on. When they
-are excluded, or when a single jar was built from the dependencies without merging the `META-INF/services` files,
-Jetty does not find its ALPN implementation. The server then logs a warning and only offers HTTP/1.1.
+The JDK has an HTTP/2 client but no HTTP/2 server, so HTTP/2 is provided by Jetty. It needs the `jetty-http2-server`
+and `jetty-alpn-java-server` modules, which roast-java depends on. When they are excluded, or when a single jar was
+built from the dependencies without merging the `META-INF/services` files, Jetty does not find its ALPN
+implementation. The server then logs a warning and only offers HTTP/1.1.
 
 Character encoding
 ------------------

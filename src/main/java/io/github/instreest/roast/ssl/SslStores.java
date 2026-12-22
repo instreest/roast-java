@@ -22,8 +22,12 @@
  */
 package io.github.instreest.roast.ssl;
 
+import java.util.Objects;
+
+import javax.net.ssl.SSLContext;
+
 /**
- * SSL Stores
+ * What secure connections use: the files of a keystore and a truststore, or an {@link SSLContext}.
  */
 public class SslStores {
 
@@ -33,6 +37,7 @@ public class SslStores {
     protected String truststoreFile;
     protected String truststorePassword;
     protected boolean needsClientCert;
+    private final SSLContext sslContext;
 
     /**
      * Creates a Stores instance.
@@ -79,12 +84,29 @@ public class SslStores {
         return new SslStores(keystoreFile, keystorePassword, certAlias, truststoreFile, truststorePassword, needsClientCert);
     }
 
+    /**
+     * Creates an instance for an SSLContext of the application. There are no keystore and truststore files then.
+     *
+     * @param sslContext      the context, already initialized
+     * @param needsClientCert if clients have to present a certificate
+     * @return the SslStores instance.
+     */
+    public static SslStores create(SSLContext sslContext, boolean needsClientCert) {
+        return new SslStores(Objects.requireNonNull(sslContext, "'sslContext' must not be null"), needsClientCert);
+    }
+
+    private SslStores(SSLContext sslContext, boolean needsClientCert) {
+        this.sslContext = sslContext;
+        this.needsClientCert = needsClientCert;
+    }
+
     private SslStores(String keystoreFile,
                       String keystorePassword,
                       String certAlias,
                       String truststoreFile,
                       String truststorePassword,
                       boolean needsClientCert) {
+        this.sslContext = null;
         this.keystoreFile = keystoreFile;
         this.keystorePassword = keystorePassword;
         this.certAlias = certAlias;
@@ -94,7 +116,14 @@ public class SslStores {
     }
 
     /**
-     * @return keystoreFile
+     * @return the SSLContext of the application, null if keystore files are used
+     */
+    public SSLContext sslContext() {
+        return sslContext;
+    }
+
+    /**
+     * @return keystoreFile, null if an SSLContext is used
      */
     public String keystoreFile() {
         return keystoreFile;

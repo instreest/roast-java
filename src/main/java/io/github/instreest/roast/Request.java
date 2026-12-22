@@ -434,7 +434,7 @@ public class Request {
     }
 
     /**
-     * @return the raw HttpServletRequest object handed in by Jetty
+     * @return the raw HttpServletRequest object handed in by the servlet container
      */
     public HttpServletRequest raw() {
         return servletRequest;

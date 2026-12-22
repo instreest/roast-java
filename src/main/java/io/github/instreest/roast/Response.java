@@ -111,7 +111,7 @@ public class Response {
     }
 
     /**
-     * @return the raw response object handed in by Jetty
+     * @return the raw response object handed in by the servlet container
      */
     public HttpServletResponse raw() {
         return response;

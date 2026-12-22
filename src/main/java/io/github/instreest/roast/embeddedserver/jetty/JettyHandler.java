@@ -23,27 +23,16 @@
  */
 package io.github.instreest.roast.embeddedserver.jetty;
 
-import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.EnumSet;
 import java.util.Map;
 
-import jakarta.servlet.DispatcherType;
 import jakarta.servlet.Filter;
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.ServletRequest;
-import jakarta.servlet.ServletResponse;
 import jakarta.servlet.MultipartConfigElement;
 import jakarta.servlet.SessionCookieConfig;
-import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 
-import org.eclipse.jetty.ee11.servlet.FilterHolder;
 import org.eclipse.jetty.ee11.servlet.ServletContextHandler;
-import org.eclipse.jetty.ee11.servlet.ServletHolder;
 import org.eclipse.jetty.http.MimeTypes;
+
+import io.github.instreest.roast.embeddedserver.ServletContextSetup;
 
 /**
  * Simple Jetty Handler
@@ -51,45 +40,29 @@ import org.eclipse.jetty.http.MimeTypes;
  * Since Jetty 12 the Servlet API is only available inside a servlet context, so this handler is a
  * {@link ServletContextHandler} (context path "/", sessions enabled) that runs the Roast filter for every request.
  * Requests that Roast does not consume are passed down the filter chain (e.g. to the WebSocket upgrade filter)
- * and finally answered with a 404.
+ * and finally answered with a 404. The context is set up with the standard API by {@link ServletContextSetup}, only
+ * what the standard does not cover is done here.
  *
  * @author Per Wendel
  */
 public class JettyHandler extends ServletContextHandler {
 
-    private final Filter filter;
-
-    private final ServletHolder notConsumedServlet;
+    private final ServletContextSetup setup;
 
     public JettyHandler(Filter filter) {
         super("/", ServletContextHandler.SESSIONS);
-        this.filter = filter;
-
-        // Text is UTF-8 unless the application says otherwise: request bodies and parameters without a charset are
-        // read as UTF-8, and a writer obtained from the raw response writes UTF-8 (standard Servlet API).
-        setDefaultRequestCharacterEncoding(StandardCharsets.UTF_8.name());
-        setDefaultResponseCharacterEncoding(StandardCharsets.UTF_8.name());
+        this.setup = new ServletContextSetup(filter);
         doNotInferCharsets();
-
-        // The session cookie is not sent with requests that other sites make on behalf of the user (forms, images,
-        // scripts), only when the user navigates to this site. Service.sessionCookie(...) changes it.
-        getSessionCookieConfig().setAttribute("SameSite", "Lax");
-
-        addFilter(new FilterHolder(new MatcherFilterBridge()), "/*", EnumSet.of(DispatcherType.REQUEST));
-        // Mapped to "/*" so that, like before, the whole request path is exposed as path info.
-        notConsumedServlet = new ServletHolder("not-consumed", new NotConsumedServlet());
-        addServlet(notConsumedServlet, "/*");
+        addServletContainerInitializer(setup);
     }
 
     /**
-     * Allows multipart requests. The multipart configuration of Jakarta Servlet belongs to the servlet a request is
-     * mapped to, which is the servlet at the end of the chain here; it also applies when a filter, and so a route,
-     * reads the parts.
+     * Allows multipart requests, see {@link ServletContextSetup#setMultipartConfig(MultipartConfigElement)}.
      *
      * @param multipartConfig where uploaded files are stored and how large they can be
      */
     public void setMultipartConfig(MultipartConfigElement multipartConfig) {
-        notConsumedServlet.getRegistration().setMultipartConfig(multipartConfig);
+        setup.setMultipartConfig(multipartConfig);
     }
 
     /**
@@ -111,36 +84,6 @@ public class JettyHandler extends ServletContextHandler {
         Map<String, String> mimeTypeByExtension = Map.copyOf(mimeTypes.getMimeMap());
         mimeTypes.clear();
         mimeTypeByExtension.forEach(mimeTypes::addMimeMapping);
-    }
-
-    /**
-     * Invokes the Roast filter and lets the rest of the chain handle the request if Roast did not consume it.
-     */
-    private final class MatcherFilterBridge implements Filter {
-
-        @Override
-        public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
-            throws IOException, ServletException {
-
-            HttpRequestWrapper wrapper = new HttpRequestWrapper((HttpServletRequest) request);
-            filter.doFilter(wrapper, response, null);
-
-            if (wrapper.notConsumed()) {
-                chain.doFilter(request, response);
-            }
-        }
-    }
-
-    /**
-     * End of the chain: nothing (neither Roast nor any other filter) consumed the request.
-     */
-    private static final class NotConsumedServlet extends HttpServlet {
-        private static final long serialVersionUID = 1L;
-
-        @Override
-        protected void service(HttpServletRequest request, HttpServletResponse response) throws IOException {
-            response.sendError(HttpServletResponse.SC_NOT_FOUND);
-        }
     }
 
 }

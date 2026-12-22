@@ -24,7 +24,6 @@
 package io.github.instreest.roast.embeddedserver.jetty;
 
 import org.eclipse.jetty.alpn.server.ALPNServerConnectionFactory;
-import org.eclipse.jetty.http2.HTTP2Cipher;
 import org.eclipse.jetty.http2.server.HTTP2ServerConnectionFactory;
 import org.eclipse.jetty.server.ForwardedRequestCustomizer;
 import org.eclipse.jetty.server.HttpConfiguration;
@@ -67,7 +66,7 @@ public class SocketConnectorFactory {
     }
 
     /**
-     * Creates a secured Jetty server connector. Keystore required, truststore
+     * Creates a secured Jetty server connector. An SSLContext or a keystore is required, a truststore is
      * optional. If truststore not specified keystore will be reused.
      *
      * @param server              Jetty server
@@ -88,30 +87,7 @@ public class SocketConnectorFactory {
         Assert.notNull(host, "'host' must not be null");
         Assert.notNull(sslStores, "'sslStores' must not be null");
 
-        SslContextFactory.Server sslContextFactory = new SslContextFactory.Server();
-        sslContextFactory.setKeyStorePath(sslStores.keystoreFile());
-
-        if (sslStores.keystorePassword() != null) {
-            sslContextFactory.setKeyStorePassword(sslStores.keystorePassword());
-        }
-
-        if (sslStores.certAlias() != null) {
-            sslContextFactory.setCertAlias(sslStores.certAlias());
-        }
-
-        if (sslStores.trustStoreFile() != null) {
-            sslContextFactory.setTrustStorePath(sslStores.trustStoreFile());
-        }
-
-        if (sslStores.trustStorePassword() != null) {
-            sslContextFactory.setTrustStorePassword(sslStores.trustStorePassword());
-        }
-
-        if (sslStores.needsClientCert()) {
-            sslContextFactory.setNeedClientAuth(true);
-            sslContextFactory.setWantClientAuth(true);
-        }
-
+        SslContextFactory.Server sslContextFactory = createSslContextFactory(sslStores);
         HttpConfiguration httpConfiguration = createHttpConfiguration(trustForwardHeaders, true);
         HttpConnectionFactory http11 = new HttpConnectionFactory(httpConfiguration);
 
@@ -133,6 +109,37 @@ public class SocketConnectorFactory {
         return connector;
     }
 
+    private static SslContextFactory.Server createSslContextFactory(SslStores sslStores) {
+        SslContextFactory.Server sslContextFactory = new SslContextFactory.Server();
+        if (sslStores.sslContext() != null) {
+            sslContextFactory.setSslContext(sslStores.sslContext());
+        } else {
+            sslContextFactory.setKeyStorePath(sslStores.keystoreFile());
+
+            if (sslStores.keystorePassword() != null) {
+                sslContextFactory.setKeyStorePassword(sslStores.keystorePassword());
+            }
+
+            if (sslStores.certAlias() != null) {
+                sslContextFactory.setCertAlias(sslStores.certAlias());
+            }
+
+            if (sslStores.trustStoreFile() != null) {
+                sslContextFactory.setTrustStorePath(sslStores.trustStoreFile());
+            }
+
+            if (sslStores.trustStorePassword() != null) {
+                sslContextFactory.setTrustStorePassword(sslStores.trustStorePassword());
+            }
+        }
+
+        if (sslStores.needsClientCert()) {
+            sslContextFactory.setNeedClientAuth(true);
+            sslContextFactory.setWantClientAuth(true);
+        }
+        return sslContextFactory;
+    }
+
     /**
      * The HTTP/2 part of the secure connector. In a class of its own, so that the HTTP/2 and ALPN classes of Jetty
      * are only loaded when HTTP/2 is used.
@@ -149,14 +156,11 @@ public class SocketConnectorFactory {
                                                SslContextFactory.Server sslContextFactory,
                                                HttpConfiguration httpConfiguration,
                                                HttpConnectionFactory http11) {
-            // TLS -> ALPN -> HTTP/2 or HTTP/1.1. Clients that do not use ALPN get HTTP/1.1.
+            // TLS -> ALPN -> HTTP/2 or HTTP/1.1. Clients that do not use ALPN get HTTP/1.1. TLS and ALPN are those of
+            // the JDK, and so is the order of the cipher suites: the ones HTTP/2 forbids come last.
             ALPNServerConnectionFactory alpn = new ALPNServerConnectionFactory();
             alpn.setDefaultProtocol(http11.getProtocol());
             HTTP2ServerConnectionFactory h2 = new HTTP2ServerConnectionFactory(httpConfiguration);
-
-            // HTTP/2 forbids a number of weak cipher suites: prefer the ones that are allowed.
-            sslContextFactory.setCipherComparator(HTTP2Cipher.COMPARATOR);
-            sslContextFactory.setUseCipherSuitesOrder(true);
 
             SslConnectionFactory tls = new SslConnectionFactory(sslContextFactory, alpn.getProtocol());
             return new ServerConnector(server, tls, alpn, h2, http11);

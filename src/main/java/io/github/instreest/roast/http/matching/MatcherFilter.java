@@ -40,7 +40,6 @@ import io.github.instreest.roast.ExceptionMapper;
 import io.github.instreest.roast.HaltException;
 import io.github.instreest.roast.RequestResponseFactory;
 import io.github.instreest.roast.Response;
-import io.github.instreest.roast.embeddedserver.jetty.HttpRequestWrapper;
 import io.github.instreest.roast.route.HttpMethod;
 import io.github.instreest.roast.serialization.SerializerChain;
 import io.github.instreest.roast.staticfiles.StaticFilesConfiguration;
@@ -176,6 +175,13 @@ public class MatcherFilter implements Filter {
                 }
             }
 
+            // The web sockets of an external container belong to the container. Depending on the container they are
+            // handled after this filter, so a handshake that no route answers is passed on.
+            if (body.notSet() && externalContainer && chain != null && isWebSocketHandshake(httpRequest)) {
+                chain.doFilter(httpRequest, httpResponse);
+                return;
+            }
+
             if (body.notSet()) {
                 LOG.info("The requested route [{}] has not been mapped in Roast for {}: [{}]",
                          uri, ACCEPT_TYPE_REQUEST_MIME_HEADER, acceptType);
@@ -222,6 +228,10 @@ public class MatcherFilter implements Filter {
             && httpRequest.getProtocol().startsWith("HTTP/1.")) {
             httpResponse.setHeader("Connection", "close");
         }
+    }
+
+    private static boolean isWebSocketHandshake(HttpServletRequest httpRequest) {
+        return "GET".equals(httpRequest.getMethod()) && "websocket".equalsIgnoreCase(httpRequest.getHeader("Upgrade"));
     }
 
     private String getHttpMethodFrom(HttpServletRequest httpRequest) {

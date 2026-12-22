@@ -165,7 +165,9 @@ public class ApplicationFilter implements Filter {
             return;
         }
 
-        matcherFilter.doFilter(requestWrapper, response, chain);
+        // The rest of the chain gets the request of the container, not the one with the path relative to this filter
+        matcherFilter.doFilter(requestWrapper, response,
+                               (ignoredRequest, ignoredResponse) -> chain.doFilter(request, response));
     }
 
     @Override

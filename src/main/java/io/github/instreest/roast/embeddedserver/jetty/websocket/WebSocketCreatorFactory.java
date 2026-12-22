@@ -25,6 +25,7 @@ package io.github.instreest.roast.embeddedserver.jetty.websocket;
 import org.eclipse.jetty.ee11.websocket.server.JettyServerUpgradeRequest;
 import org.eclipse.jetty.ee11.websocket.server.JettyServerUpgradeResponse;
 import org.eclipse.jetty.ee11.websocket.server.JettyWebSocketCreator;
+import io.github.instreest.roast.embeddedserver.websocket.WebSocketHandlerWrapper;
 
 import static java.util.Objects.requireNonNull;
 

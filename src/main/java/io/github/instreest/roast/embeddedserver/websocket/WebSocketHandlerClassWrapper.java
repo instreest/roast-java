@@ -5,7 +5,7 @@
  * and Java 25, and move from the package "spark" to "io.github.instreest.roast".
  * The original copyright and license notices are retained.
  */
-package io.github.instreest.roast.embeddedserver.jetty.websocket;
+package io.github.instreest.roast.embeddedserver.websocket;
 
 import static java.util.Objects.requireNonNull;
 

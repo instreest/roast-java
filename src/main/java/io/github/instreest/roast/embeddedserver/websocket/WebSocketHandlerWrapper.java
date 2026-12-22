@@ -5,12 +5,9 @@
  * and Java 25, and move from the package "spark" to "io.github.instreest.roast".
  * The original copyright and license notices are retained.
  */
-package io.github.instreest.roast.embeddedserver.jetty.websocket;
+package io.github.instreest.roast.embeddedserver.websocket;
 
 import java.lang.annotation.Annotation;
-
-import org.eclipse.jetty.websocket.api.Session;
-import org.eclipse.jetty.websocket.api.annotations.WebSocket;
 
 /**
  * A wrapper for web socket handler classes/instances.
@@ -47,13 +44,37 @@ public interface WebSocketHandlerWrapper {
      * an optional dependency, is not needed to answer.
      */
     static boolean isJakartaEndpoint(Class<?> handlerClass) {
-        for (Annotation annotation : handlerClass.getAnnotations()) {
-            if (annotation.annotationType().getName().equals("jakarta.websocket.server.ServerEndpoint")) {
+        return isAnnotatedWith(handlerClass, "jakarta.websocket.server.ServerEndpoint")
+            || isSubtypeOf(handlerClass, "jakarta.websocket.Endpoint");
+    }
+
+    /**
+     * Tells if a class is a handler of the Jetty WebSocket API: annotated with {@code @WebSocket} or a
+     * {@code Session.Listener}. Compared by name too: only the embedded Jetty server needs that API.
+     */
+    static boolean isJettyHandler(Class<?> handlerClass) {
+        return isAnnotatedWith(handlerClass, "org.eclipse.jetty.websocket.api.annotations.WebSocket")
+            || isSubtypeOf(handlerClass, "org.eclipse.jetty.websocket.api.Session$Listener");
+    }
+
+    private static boolean isAnnotatedWith(Class<?> type, String annotationName) {
+        for (Annotation annotation : type.getAnnotations()) {
+            if (annotation.annotationType().getName().equals(annotationName)) {
                 return true;
             }
         }
-        for (Class<?> type = handlerClass; type != null; type = type.getSuperclass()) {
-            if (type.getName().equals("jakarta.websocket.Endpoint")) {
+        return false;
+    }
+
+    private static boolean isSubtypeOf(Class<?> type, String superTypeName) {
+        if (type == null) {
+            return false;
+        }
+        if (type.getName().equals(superTypeName) || isSubtypeOf(type.getSuperclass(), superTypeName)) {
+            return true;
+        }
+        for (Class<?> implemented : type.getInterfaces()) {
+            if (isSubtypeOf(implemented, superTypeName)) {
                 return true;
             }
         }
@@ -61,9 +82,7 @@ public interface WebSocketHandlerWrapper {
     }
 
     static void validateHandlerClass(Class<?> handlerClass) {
-        boolean valid = Session.Listener.class.isAssignableFrom(handlerClass)
-                || handlerClass.isAnnotationPresent(WebSocket.class)
-                || isJakartaEndpoint(handlerClass);
+        boolean valid = isJakartaEndpoint(handlerClass) || isJettyHandler(handlerClass);
         if (!valid) {
             throw new IllegalArgumentException(
                     "WebSocket handler must be a Jakarta WebSocket endpoint ('@ServerEndpoint' or 'Endpoint'), "

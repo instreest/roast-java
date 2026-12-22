@@ -28,7 +28,7 @@ import java.util.Optional;
 
 import io.github.instreest.roast.CookieOptions;
 import io.github.instreest.roast.MultipartOptions;
-import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketHandlerWrapper;
+import io.github.instreest.roast.embeddedserver.websocket.WebSocketHandlerWrapper;
 import io.github.instreest.roast.ssl.SslStores;
 
 /**

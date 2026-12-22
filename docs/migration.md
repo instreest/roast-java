@@ -41,6 +41,9 @@ What changes for an application
   with `session.sendText(text, Callback.NOOP)` instead of `session.getRemote().sendString(text)`.
 * Custom embedded servers: `io.github.instreest.roast.embeddedserver.jetty.JettyHandler` is now a Jetty
   `org.eclipse.jetty.ee11.servlet.ServletContextHandler`, and `JettyServerFactory` returns a Jetty 12 `Server`.
+  Classes that do not depend on Jetty are no longer in its package: `HttpRequestWrapper` is in
+  `io.github.instreest.roast.http.matching`, `WebSocketHandlerWrapper` and its implementations are in
+  `io.github.instreest.roast.embeddedserver.websocket`.
 * With Jetty 12, key store and trust store files passed to `secure(...)` must exist when the server starts.
 * Requests whose path contains an encoded slash (`%2F`) are rejected with `400 Bad Request`, as Jakarta Servlet 6
   requires for ambiguous URIs. Pass such values as query parameters or in the request body instead.

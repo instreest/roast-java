@@ -33,14 +33,16 @@ import java.util.concurrent.CountDownLatch;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+import javax.net.ssl.SSLContext;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import io.github.instreest.roast.embeddedserver.EmbeddedServer;
 import io.github.instreest.roast.embeddedserver.EmbeddedServers;
-import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketHandlerClassWrapper;
-import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketHandlerInstanceWrapper;
-import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketHandlerWrapper;
+import io.github.instreest.roast.embeddedserver.websocket.WebSocketHandlerClassWrapper;
+import io.github.instreest.roast.embeddedserver.websocket.WebSocketHandlerInstanceWrapper;
+import io.github.instreest.roast.embeddedserver.websocket.WebSocketHandlerWrapper;
 import io.github.instreest.roast.route.HttpMethod;
 import io.github.instreest.roast.route.Routes;
 import io.github.instreest.roast.route.ServletRoutes;
@@ -308,6 +310,39 @@ public final class Service extends Routable {
         }
 
         sslStores = SslStores.create(keystoreFile, keystorePassword, certAlias, truststoreFile, truststorePassword, needsClientCert);
+        return this;
+    }
+
+    /**
+     * Set the connection to be secure, using an SSLContext of the JDK. This has to be called before any route mapping
+     * is done. Everything about keys and trusted certificates is up to the context, for example several certificates,
+     * keys that are not in a file, or certificates that are renewed while the server is running. Client certificates
+     * are not requested.
+     * This method is only relevant when using the embedded server.
+     *
+     * @param sslContext the context, already initialized with the key of the server
+     * @return the object with connection set to be secure
+     */
+    public synchronized Service secure(SSLContext sslContext) {
+        return secure(sslContext, false);
+    }
+
+    /**
+     * Set the connection to be secure, using an SSLContext of the JDK. This has to be called before any route mapping
+     * is done. Everything about keys and trusted certificates is up to the context, for example several certificates,
+     * keys that are not in a file, or certificates that are renewed while the server is running.
+     * This method is only relevant when using the embedded server.
+     *
+     * @param sslContext the context, already initialized with the key of the server
+     * @param needsClientCert whether clients have to present a certificate that the context trusts
+     * @return the object with connection set to be secure
+     */
+    public synchronized Service secure(SSLContext sslContext, boolean needsClientCert) {
+        if (initialized) {
+            throwBeforeRouteMappingException();
+        }
+
+        sslStores = SslStores.create(sslContext, needsClientCert);
         return this;
     }
 
@@ -581,7 +616,7 @@ public final class Service extends Routable {
             throwBeforeRouteMappingException();
         }
         if (isRunningFromServlet()) {
-            throw new IllegalStateException("WebSockets are only supported in the embedded server");
+            throw webSocketsBelongToTheContainer();
         }
         requireNonNull(path, "WebSocket path cannot be null");
         if (webSocketHandlers == null) {
@@ -602,7 +637,7 @@ public final class Service extends Routable {
             throwBeforeRouteMappingException();
         }
         if (isRunningFromServlet()) {
-            throw new IllegalStateException("WebSockets are only supported in the embedded server");
+            throw webSocketsBelongToTheContainer();
         }
         webSocketIdleTimeoutMillis = Optional.of(timeoutMillis);
         return this;
@@ -655,6 +690,12 @@ public final class Service extends Routable {
             LOG.info("Interrupted by another thread");
             Thread.currentThread().interrupt();
         }
+    }
+
+    private static IllegalStateException webSocketsBelongToTheContainer() {
+        return new IllegalStateException(
+            "webSocket(...) and its options are only supported with the embedded server. An external container deploys "
+                + "the classes of the web application that are annotated with @ServerEndpoint itself.");
     }
 
     private void throwBeforeRouteMappingException() {
