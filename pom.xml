@@ -48,6 +48,8 @@
     <modules>
         <!-- the framework -->
         <module>roast-java</module>
+        <!-- debug screen for development -->
+        <module>roast-java-debug</module>
     </modules>
 
     <properties>

@@ -29,6 +29,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import io.github.instreest.roast.CustomErrorPages;
 import io.github.instreest.roast.ExceptionHandlerImpl;
 import io.github.instreest.roast.ExceptionMapper;
+import io.github.instreest.roast.Request;
 import io.github.instreest.roast.RequestResponseFactory;
 
 /**
@@ -47,6 +48,7 @@ final class GeneralError {
                        RequestWrapper requestWrapper,
                        ResponseWrapper responseWrapper,
                        ExceptionMapper exceptionMapper,
+                       UnhandledExceptionPages unhandledExceptionPages,
                        Exception e) {
 
         ExceptionHandlerImpl handler = exceptionMapper.getHandler(e);
@@ -63,7 +65,17 @@ final class GeneralError {
 
             httpResponse.setStatus(500);
 
-            if (CustomErrorPages.existsFor(500)) {
+            // The request the route has seen, which knows the path parameters, if a route or filter was reached
+            Request request = requestWrapper.getDelegate() != null
+                ? requestWrapper.getDelegate()
+                : RequestResponseFactory.create(httpRequest);
+            String page = unhandledExceptionPages.render(e, request);
+
+            if (page != null) {
+                httpResponse.setContentType("text/html; charset=utf-8");
+                httpResponse.setHeader("Cache-Control", "no-store");
+                body.set(page);
+            } else if (CustomErrorPages.existsFor(500)) {
                 requestWrapper.setDelegate(RequestResponseFactory.create(httpRequest));
                 responseWrapper.setDelegate(RequestResponseFactory.create(httpResponse));
                 body.set(CustomErrorPages.getFor(500, requestWrapper, responseWrapper));
