@@ -18,13 +18,16 @@
  * NOTICE OF MODIFICATION:
  * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
  * by the roast-java fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
- * and Java 25, and move from the package "spark" to "io.github.instreest.roast".
+ * and Java 25, and move from the package "spark" to "io.github.instreest.roast"; the response is no longer
+ * flushed after the body was written, and only a GZIP stream is closed (as the Spark fork
+ * https://github.com/nmondal/spark-11 does, Apache License 2.0).
  * The original copyright and license notices are retained.
  */
 package io.github.instreest.roast.http.matching;
 
 import java.io.IOException;
 import java.io.OutputStream;
+import java.util.zip.GZIPOutputStream;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -78,10 +81,13 @@ final class Body {
             // Serialize the body to output stream
             serializerChain.process(responseStream, content);
 
-            responseStream.flush(); // needed for GZIP stream. Not sure where the HTTP response actually gets cleaned up
-            responseStream.close(); // needed for GZIP
+            // Not flushed: the container then knows the whole body when it writes the response. It can send it
+            // with its length and in one piece, instead of the chunks that a flush before the end results in.
+            if (responseStream instanceof GZIPOutputStream) {
+                // Writes the rest of the compressed data and the GZIP trailer
+                responseStream.close();
+            }
         }
     }
-
 
 }

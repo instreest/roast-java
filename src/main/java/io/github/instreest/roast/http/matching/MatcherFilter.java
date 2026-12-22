@@ -18,7 +18,8 @@
  * NOTICE OF MODIFICATION:
  * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
  * by the roast-java fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
- * and Java 25, and move from the package "spark" to "io.github.instreest.roast".
+ * and Java 25, and move from the package "spark" to "io.github.instreest.roast"; the HTTP method is found
+ * without converting its name with the language of the JVM.
  * The original copyright and license notices are retained.
  */
 package io.github.instreest.roast.http.matching;
@@ -109,9 +110,8 @@ public class MatcherFilter implements Filter {
             return;
         }
 
-        String method = getHttpMethodFrom(httpRequest);
+        HttpMethod httpMethod = HttpMethod.ofRequest(getHttpMethodFrom(httpRequest));
 
-        String httpMethodStr = method.toLowerCase();
         // The path as it was sent, so that an encoded character of a path parameter is decoded once, but without
         // dot segments: filters and routes have to be matched against the path that getPathInfo() describes
         String uri = RouteUtils.removeDotSegments(httpRequest.getRequestURI());
@@ -123,8 +123,6 @@ public class MatcherFilter implements Filter {
         ResponseWrapper responseWrapper = ResponseWrapper.create();
 
         Response response = RequestResponseFactory.create(httpResponse);
-
-        HttpMethod httpMethod = HttpMethod.get(httpMethodStr);
 
         RouteContext context = RouteContext.create()
                 .withMatcher(routeMatcher)

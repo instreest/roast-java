@@ -85,6 +85,13 @@ What changes for an application
   Spark compared the path as it was sent. Such a request skipped the filter and could still be answered by a route
   with a parameter or a wildcard, e.g. `get("/:section/x", ...)`. Values of path parameters and of `request.splat()`
   no longer contain `.` or `..` segments.
+* The body that a route, a filter or `halt(...)` produces is sent with a `Content-Length` header when it fits into
+  the output buffer of the container (32 KiB by default with the embedded server), like a body that is written to
+  `response.raw()` and not flushed. Spark flushed every body, which made it a chunked response
+  (`Transfer-Encoding: chunked`) however small it was. Larger bodies are still sent in chunks.
+* Routes and filters are looked up in an index of their paths, so that the time to find them no longer grows with
+  the number of routes. Nothing changes in which of them match and in their order: the route that was declared
+  first is chosen, and filters run in the order of their declaration.
 * `request.queryParamsSafe(name)` returns the Base64 form (URL-safe alphabet) of the value in routes and filters, as
   its name and Javadoc promise. In Spark it returned the value unchanged there.
 * The session cookie of the embedded server is `SameSite=Lax` in addition to `HttpOnly`: it is no longer sent with

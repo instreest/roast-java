@@ -150,6 +150,15 @@ The changes are distributed under the same Apache License, Version 2.0:
 * Cookie attributes (CookieOptions.java, SameSite.java) and a configurable session cookie were added, multipart
   requests are enabled and limited through an API (MultipartOptions.java), and endpoints of Jakarta WebSocket
   can be registered next to handlers of the Jetty WebSocket API (JakartaWebSockets.java).
+* Routes and filters are looked up in an index of their paths (RouteIndex.java was added) instead of testing
+  every route for every request, and the result of the content negotiation for routes without an accept type is
+  kept for the Accept headers that were seen.
+* The body of a response is no longer flushed before it is complete, the request headers are only read for GZIP
+  when the response asks for it, and the HTTP method of a request is found by its name in upper case. These three
+  changes follow the Spark fork "spark-11" (https://github.com/nmondal/spark-11, commit 4361c5e "Performance - Gzip
+  improvements", 2026, by Nabarun Mondal), which is also a modified version of Spark under the Apache License,
+  Version 2.0. That fork adds no copyright or attribution notices of its own to the ones above. The files
+  Body.java, GzipUtils.java and HttpMethod.java name it in their "NOTICE OF MODIFICATION" comment.
 
 Every source file of the original work was modified (at least its package) and carries a "NOTICE OF MODIFICATION" comment. The original copyright, license and
 attribution notices above and in the source files are retained unchanged.

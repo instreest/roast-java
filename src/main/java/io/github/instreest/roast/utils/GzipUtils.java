@@ -18,14 +18,16 @@
  * NOTICE OF MODIFICATION:
  * This file has been modified from the original Spark source (https://github.com/perwendel/spark)
  * by the roast-java fork in 2026: migration to Jakarta Servlet 6.1 (jakarta.servlet), Jetty 12.1 (EE11)
- * and Java 25, and move from the package "spark" to "io.github.instreest.roast".
+ * and Java 25, and move from the package "spark" to "io.github.instreest.roast"; the headers of the request
+ * are only read when the response can be compressed, and without copying them (as the Spark fork
+ * https://github.com/nmondal/spark-11 does, Apache License 2.0).
  * The original copyright and license notices are retained.
  */
 package io.github.instreest.roast.utils;
 
 import java.io.IOException;
 import java.io.OutputStream;
-import java.util.Collections;
+import java.util.Enumeration;
 import java.util.zip.GZIPOutputStream;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -67,24 +69,29 @@ public class GzipUtils {
         OutputStream responseStream = httpResponse.getOutputStream();
 
         // GZIP Support handled here. First we must ensure that we want to use gzip, and that the client supports gzip
-        boolean acceptsGzip = Collections.list(httpRequest.getHeaders(ACCEPT_ENCODING)).stream()
-            .anyMatch(value -> value != null && value.contains(GZIP));
         boolean wantGzip = httpResponse.getHeaders(CONTENT_ENCODING).contains(GZIP);
-
-        if (acceptsGzip) {
-            if (!requireWantsHeader || wantGzip) {
-                responseStream = new GZIPOutputStream(responseStream, true);
-                addContentEncodingHeaderIfMissing(httpResponse, wantGzip);
-            }
+        if (requireWantsHeader && !wantGzip) {
+            // The usual case of a route: nothing asked for GZIP, so it does not matter what the client accepts
+            return responseStream;
         }
-
-        return responseStream;
+        if (!acceptsGzip(httpRequest)) {
+            return responseStream;
+        }
+        if (!wantGzip) {
+            httpResponse.setHeader(CONTENT_ENCODING, GZIP);
+        }
+        return new GZIPOutputStream(responseStream, true);
     }
 
-    private static void addContentEncodingHeaderIfMissing(HttpServletResponse response, boolean wantsGzip) {
-        if (!wantsGzip) {
-            response.setHeader(CONTENT_ENCODING, GZIP);
+    private static boolean acceptsGzip(HttpServletRequest httpRequest) {
+        Enumeration<String> values = httpRequest.getHeaders(ACCEPT_ENCODING);
+        while (values != null && values.hasMoreElements()) {
+            String value = values.nextElement();
+            if (value != null && value.contains(GZIP)) {
+                return true;
+            }
         }
+        return false;
     }
 
 }
