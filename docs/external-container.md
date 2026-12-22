@@ -2,7 +2,7 @@ Deploying to an external container
 ==================================
 
 Instead of starting the embedded server, an application can be packaged as a WAR and deployed to a container that
-supports Jakarta Servlet 6.1 (for example Jetty 12.1 EE11 or Tomcat 11). The application implements
+supports Jakarta Servlet 6.1 (for example Jetty 12.1 EE11). The application implements
 `io.github.instreest.roast.servlet.WebApplication`, and `web.xml` maps
 `io.github.instreest.roast.servlet.ApplicationFilter` with the init parameter `applicationClass`.
 
@@ -114,5 +114,4 @@ uploads are mapped to in `web.xml`. That servlet is not called when a route answ
 </servlet-mapping>
 ```
 
-Some containers have a setting that allows multipart requests for every servlet instead, for example
-`allowCasualMultipartParsing` of a Tomcat context. See [File uploads](./uploads.md) for the API.
+See [File uploads](./uploads.md) for the API.

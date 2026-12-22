@@ -35,7 +35,7 @@ What changes for an application
   be switched off with `virtualThreads(false)`.
 * Replace `javax.servlet.*` imports with `jakarta.servlet.*` (e.g. when using `request.raw()`, `response.raw()` or
   `MultipartConfigElement`). When deploying to an external container with `io.github.instreest.roast.servlet.ApplicationFilter`, the container
-  has to support Jakarta Servlet 6.1 (e.g. Jetty 12.1 EE11, Tomcat 11).
+  has to support Jakarta Servlet 6.1 (e.g. Jetty 12.1 EE11).
 * WebSocket handlers use the Jetty 12 WebSocket API: `@OnWebSocketConnect` is now `@OnWebSocketOpen`,
   `WebSocketListener`/`WebSocketAdapter` are now `Session.Listener`/`Session.Listener.Abstract`, and messages are sent
   with `session.sendText(text, Callback.NOOP)` instead of `session.getRemote().sendString(text)`.
