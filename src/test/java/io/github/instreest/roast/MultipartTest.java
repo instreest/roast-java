@@ -28,6 +28,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.stream.Collectors;
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.AfterClass;
@@ -199,6 +200,21 @@ public class MultipartTest {
             assertEquals(path, 400, upload(uploads, path, truncated).statusCode());
         }
         assertEquals(400, upload(uploads, "/upload", partWithoutAName).statusCode());
+    }
+
+    @Test
+    public void clientIsToldThatTheConnectionIsClosed_whenTheRequestCouldNotBeRead() throws Exception {
+        // The server closes the connection: a client that is not told loses the next request it sends over it
+        String truncated = form("file", 300).substring(0, 200);
+
+        for (HttpResponse<String> response : List.of(upload(uploads, "/upload", form("file", 1500)),
+                                                     upload(uploads, "/fields-first/upload", form("file", 1500)),
+                                                     upload(uploads, "/upload", truncated),
+                                                     upload(brokenServer, "/upload", form("file", 300)))) {
+            assertEquals("status " + response.statusCode(),
+                         "close", response.headers().firstValue("Connection").orElse("not announced"));
+        }
+        assertTrue(upload(uploads, "/upload", form("file", 300)).headers().firstValue("Connection").isEmpty());
     }
 
     @Test

@@ -52,6 +52,11 @@ import io.github.instreest.roast.utils.RouteUtils;
  */
 public class MatcherFilter implements Filter {
 
+    /**
+     * Request attribute that is set when the connection cannot be used for another request after the response.
+     */
+    public static final String CLOSE_CONNECTION_ATTRIBUTE = "io.github.instreest.roast.closeConnection";
+
     private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(MatcherFilter.class);
 
     private static final String ACCEPT_TYPE_REQUEST_MIME_HEADER = "Accept";
@@ -202,9 +207,22 @@ public class MatcherFilter implements Filter {
         }
 
         if (body.isSet()) {
+            announceClosedConnection(httpRequest, httpResponse);
             body.serializeTo(httpResponse, serializerChain, httpRequest);
         } else if (chain != null) {
             chain.doFilter(httpRequest, httpResponse);
+        }
+    }
+
+    /**
+     * Tells the client that the connection is closed after the response. Otherwise a client that keeps connections
+     * alive may send its next request over it and lose that request.
+     */
+    private static void announceClosedConnection(HttpServletRequest httpRequest, HttpServletResponse httpResponse) {
+        // HTTP/2 has no such header
+        if (httpRequest.getAttribute(CLOSE_CONNECTION_ATTRIBUTE) != null
+            && httpRequest.getProtocol().startsWith("HTTP/1.")) {
+            httpResponse.setHeader("Connection", "close");
         }
     }
 

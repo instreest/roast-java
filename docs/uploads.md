@@ -52,6 +52,9 @@ What happens when
 The Servlet API does not say how a container reports an exceeded limit, so roast-java recognises it by the message of
 the exception. With a container that words it differently the request is answered with `400` or `500` instead of `413`.
 
+The rest of a request that failed in this way is not read, so the server closes the connection. The response says so with
+`Connection: close` (HTTP/1.1), and the client uses a new connection for its next request.
+
 The container reads the whole form as soon as a field is read. The answers are therefore the same when a filter or a
 route calls `request.queryParams(...)` before `request.part(...)`, for example to check a CSRF token.
 

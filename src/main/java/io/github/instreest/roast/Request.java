@@ -49,6 +49,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.Part;
 import jakarta.servlet.http.HttpSession;
 
+import io.github.instreest.roast.http.matching.MatcherFilter;
 import io.github.instreest.roast.routematch.RouteMatch;
 import io.github.instreest.roast.utils.RouteUtils;
 import io.github.instreest.roast.utils.urldecoding.UrlDecode;
@@ -525,7 +526,7 @@ public class Request {
      * reason that is known to lie in the request is answered with 413 or 400, everything else is an error of the
      * server.
      */
-    private static RuntimeException multipartFailure(Exception failure) {
+    private RuntimeException multipartFailure(Exception failure) {
         StringBuilder reasons = new StringBuilder();
         boolean storageFailed = false;
         int depth = 0;
@@ -538,15 +539,19 @@ public class Request {
         }
         String reason = reasons.toString().toLowerCase(Locale.ROOT);
 
-        if (storageFailed) {
-            return new IllegalStateException("The multipart request could not be read or stored", failure);
-        }
         // Jetty, Undertow
         if (reason.contains("no multipart config") || reason.contains("multipart config was not present")) {
             return new IllegalStateException(
                 "Multipart requests are not enabled. Call multipart(MultipartOptions) before the first route "
                     + "(embedded server) or add <multipart-config> to the servlet in web.xml (external container).",
                 failure);
+        }
+
+        // The rest of the body is not read any more, so the container closes the connection after the response
+        servletRequest.setAttribute(MatcherFilter.CLOSE_CONNECTION_ATTRIBUTE, true);
+
+        if (storageFailed) {
+            return new IllegalStateException("The multipart request could not be read or stored", failure);
         }
         if (reason.contains("exceed")) {
             LOG.debug("multipart request rejected", failure);
