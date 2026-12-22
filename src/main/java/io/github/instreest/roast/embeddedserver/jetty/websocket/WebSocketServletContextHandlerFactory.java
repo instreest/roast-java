@@ -45,6 +45,8 @@ import org.slf4j.LoggerFactory;
 public class WebSocketServletContextHandlerFactory {
 
     private static final Logger logger = LoggerFactory.getLogger(WebSocketServletContextHandlerFactory.class);
+    private static final String JAKARTA_WEBSOCKET_CONTAINER =
+        "org.eclipse.jetty.ee11.websocket.jakarta.server.config.JakartaWebSocketServletContainerInitializer";
 
     /**
      * Creates a new websocket servlet context handler.
@@ -85,31 +87,58 @@ public class WebSocketServletContextHandlerFactory {
         if (servletContextHandler == null || webSocketHandlers == null) {
             return false;
         }
+        Map<String, WebSocketHandlerWrapper> jakartaEndpoints = new LinkedHashMap<>();
         try {
             // Resolve the creators up front so that configuration problems are reported here and not on start.
             Map<String, JettyWebSocketCreator> creators = new LinkedHashMap<>();
             for (Map.Entry<String, WebSocketHandlerWrapper> entry : webSocketHandlers.entrySet()) {
-                creators.put(entry.getKey(), WebSocketCreatorFactory.create(entry.getValue()));
+                if (entry.getValue().isJakartaEndpoint()) {
+                    jakartaEndpoints.put(entry.getKey(), entry.getValue());
+                } else {
+                    creators.put(entry.getKey(), WebSocketCreatorFactory.create(entry.getValue()));
+                }
             }
+            Optional<Long> idleTimeoutMillis = webSocketIdleTimeoutMillis == null ? Optional.empty()
+                                                                                  : webSocketIdleTimeoutMillis;
 
             // Register the upgrade filter explicitly: Jetty would otherwise put it in front of all other filters.
-            // It is found by Jetty through its name.
+            // It is found by Jetty through its name, and it is shared by both WebSocket APIs.
             FilterHolder upgradeFilter = new FilterHolder(WebSocketUpgradeFilter.class);
             upgradeFilter.setName(WebSocketUpgradeFilter.class.getName());
             upgradeFilter.setAsyncSupported(true);
             servletContextHandler.addFilter(upgradeFilter, "/*", EnumSet.of(DispatcherType.REQUEST));
 
-            JettyWebSocketServletContainerInitializer.configure(servletContextHandler, (servletContext, container) -> {
-                if (webSocketIdleTimeoutMillis != null && webSocketIdleTimeoutMillis.isPresent()) {
-                    container.setIdleTimeout(Duration.ofMillis(webSocketIdleTimeoutMillis.get()));
-                }
-                creators.forEach(container::addMapping);
-            });
-            return true;
+            if (!creators.isEmpty()) {
+                JettyWebSocketServletContainerInitializer.configure(servletContextHandler, (servletContext, container) -> {
+                    idleTimeoutMillis.ifPresent(millis -> container.setIdleTimeout(Duration.ofMillis(millis)));
+                    creators.forEach(container::addMapping);
+                });
+            }
         } catch (Exception ex) {
             logger.error("configuration of websocket context handler failed.", ex);
             return false;
         }
+        if (!jakartaEndpoints.isEmpty()) {
+            // A problem here (dependency missing, paths that differ) is an error of the application: it is thrown
+            configureJakartaEndpoints(servletContextHandler, jakartaEndpoints, webSocketIdleTimeoutMillis);
+        }
+        return true;
+    }
+
+    private static void configureJakartaEndpoints(ServletContextHandler servletContextHandler,
+                                                  Map<String, WebSocketHandlerWrapper> endpoints,
+                                                  Optional<Long> webSocketIdleTimeoutMillis) {
+        // Jakarta WebSocket is an optional dependency: check before the class that uses it is loaded
+        try {
+            Class.forName(JAKARTA_WEBSOCKET_CONTAINER, false, WebSocketServletContextHandlerFactory.class.getClassLoader());
+        } catch (ClassNotFoundException | LinkageError e) {
+            throw new IllegalStateException(
+                "A Jakarta WebSocket endpoint was registered, but the Jakarta WebSocket container of Jetty is not on "
+                    + "the class path. Add the dependency org.eclipse.jetty.ee11.websocket:"
+                    + "jetty-ee11-websocket-jakarta-server (same version as the other Jetty modules).", e);
+        }
+        JakartaWebSockets.configure(servletContextHandler, endpoints,
+                                    webSocketIdleTimeoutMillis == null ? Optional.empty() : webSocketIdleTimeoutMillis);
     }
 
 }

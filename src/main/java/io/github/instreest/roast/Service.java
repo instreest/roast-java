@@ -106,6 +106,9 @@ public final class Service extends Routable {
     private boolean virtualThreads = true;
     private boolean http2 = true;
     private Duration stopTimeout = Duration.ofSeconds(30);
+    private String sessionCookieName;
+    private CookieOptions sessionCookieOptions;
+    private MultipartOptions multipartOptions;
 
     /**
      * Creates a new Service (a Roast instance). This should be used instead of the static API if the user wants
@@ -405,6 +408,74 @@ public final class Service extends Routable {
     }
 
     /**
+     * Sets the attributes of the session cookie of the embedded web server. Attributes that are not set keep their
+     * default: the session cookie is {@code HttpOnly} and {@code SameSite=Lax}, and it is {@code Secure} when the
+     * request is.
+     * <pre>{@code
+     * sessionCookie(CookieOptions.create().secure(true).sameSite(SameSite.STRICT));
+     * }</pre>
+     * In an external container the session cookie is configured in {@code web.xml} ({@code <cookie-config>}).
+     *
+     * @param options the attributes of the session cookie
+     * @return the object with the session cookie configured
+     */
+    public synchronized Service sessionCookie(CookieOptions options) {
+        return sessionCookie(null, options);
+    }
+
+    /**
+     * Sets the name and the attributes of the session cookie of the embedded web server, see
+     * {@link #sessionCookie(CookieOptions)}.
+     *
+     * @param name    the name of the session cookie, null to keep the default (JSESSIONID)
+     * @param options the attributes of the session cookie
+     * @return the object with the session cookie configured
+     */
+    public synchronized Service sessionCookie(String name, CookieOptions options) {
+        if (initialized) {
+            throwBeforeRouteMappingException();
+        }
+        if (isRunningFromServlet()) {
+            throw new IllegalStateException(
+                "The session cookie of an external container is configured in web.xml (<cookie-config>)");
+        }
+        requireNonNull(options, "The cookie options cannot be null");
+        options.validate();
+
+        this.sessionCookieName = name;
+        this.sessionCookieOptions = options;
+
+        return this;
+    }
+
+    /**
+     * Allows multipart requests (file uploads) on the embedded web server, within the given limits. Without this
+     * call multipart requests are not read: {@link Request#part(String)} fails.
+     * <pre>{@code
+     * multipart(MultipartOptions.create().maxFileSize(10_000_000).maxRequestSize(20_000_000));
+     * }</pre>
+     * In an external container multipart requests are configured in {@code web.xml} ({@code <multipart-config>}
+     * of the servlet the requests are mapped to).
+     *
+     * @param options where uploaded files are stored and how large they can be
+     * @return the object with multipart requests configured
+     */
+    public synchronized Service multipart(MultipartOptions options) {
+        if (initialized) {
+            throwBeforeRouteMappingException();
+        }
+        if (isRunningFromServlet()) {
+            throw new IllegalStateException(
+                "Multipart requests of an external container are configured in web.xml (<multipart-config>)");
+        }
+        requireNonNull(options, "The multipart options cannot be null");
+
+        this.multipartOptions = options;
+
+        return this;
+    }
+
+    /**
      * Sets the folder in classpath serving static files. Observe: this method
      * must be called before all other methods.
      *
@@ -472,7 +543,16 @@ public final class Service extends Routable {
     }
 
     /**
-     * Maps the given path to the given WebSocket handler class.
+     * Maps the given path to the given WebSocket handler class. The class is either
+     * <ul>
+     * <li>an endpoint of Jakarta WebSocket: annotated with {@code @ServerEndpoint} or a subclass of
+     * {@code jakarta.websocket.Endpoint}. A new instance is created for every connection, and the path can contain
+     * parameters ({@code /rooms/{room}}). The path of the annotation has to be the path given here. This needs the
+     * dependency {@code org.eclipse.jetty.ee11.websocket:jetty-ee11-websocket-jakarta-server}.</li>
+     * <li>a handler of the Jetty WebSocket API: annotated with {@code @WebSocket} or a {@code Session.Listener}.
+     * One instance handles all connections.</li>
+     * </ul>
+     * Routes are tried before web sockets.
      * <p>
      * This is currently only available in the embedded server mode.
      *
@@ -484,7 +564,8 @@ public final class Service extends Routable {
     }
 
     /**
-     * Maps the given path to the given WebSocket handler instance.
+     * Maps the given path to the given WebSocket handler instance, see {@link #webSocket(String, Class)}. The
+     * instance handles all connections, also when it is an endpoint of Jakarta WebSocket.
      * <p>
      * This is currently only available in the embedded server mode.
      *
@@ -511,7 +592,7 @@ public final class Service extends Routable {
     }
 
     /**
-     * Sets the max idle timeout in milliseconds for WebSocket connections.
+     * Sets the max idle timeout in milliseconds for WebSocket connections, of both WebSocket APIs.
      *
      * @param timeoutMillis The max idle timeout in milliseconds.
      * @return the object with max idle timeout set for WebSocket connections
@@ -703,6 +784,12 @@ public final class Service extends Routable {
             server.virtualThreads(virtualThreads);
             server.http2(http2);
             server.stopTimeout(stopTimeout);
+            if (multipartOptions != null) {
+                server.multipart(multipartOptions);
+            }
+            if (sessionCookieOptions != null) {
+                server.sessionCookie(sessionCookieName, sessionCookieOptions);
+            }
 
             port = server.ignite(
                     ipAddress,

@@ -23,10 +23,12 @@
  */
 package io.github.instreest.roast.http.matching;
 
+import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.Part;
 
 import io.github.instreest.roast.Access;
 import io.github.instreest.roast.QueryParamsMap;
@@ -225,6 +227,16 @@ final class RequestWrapper extends Request {
     @Override
     public Set<String> attributes() {
         return delegate.attributes();
+    }
+
+    @Override
+    public Part part(String name) {
+        return delegate.part(name);
+    }
+
+    @Override
+    public Collection<Part> parts() {
+        return delegate.parts();
     }
 
     @Override

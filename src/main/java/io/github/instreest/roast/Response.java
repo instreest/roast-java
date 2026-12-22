@@ -234,7 +234,7 @@ public class Response {
      * @param secured if true : cookie will be secured
      */
     public void cookie(String name, String value, int maxAge, boolean secured) {
-        cookie(name, value, maxAge, secured, false);
+        addCookie("", "", name, value, maxAge, secured, false);
     }
 
     /**
@@ -245,9 +245,12 @@ public class Response {
      * @param maxAge   max age of the cookie in seconds (negative for the not persistent cookie, zero - deletes the cookie)
      * @param secured  if true : cookie will be secured
      * @param httpOnly if true: cookie will be marked as http only
+     * @deprecated the order of this many parameters is easy to get wrong: use
+     * {@link #cookie(String, String, CookieOptions)}
      */
+    @Deprecated
     public void cookie(String name, String value, int maxAge, boolean secured, boolean httpOnly) {
-        cookie("", "", name, value, maxAge, secured, httpOnly);
+        addCookie("", "", name, value, maxAge, secured, httpOnly);
     }
 
     /**
@@ -258,9 +261,12 @@ public class Response {
      * @param value   value of the cookie
      * @param maxAge  max age of the cookie in seconds (negative for the not persistent cookie, zero - deletes the cookie)
      * @param secured if true : cookie will be secured
+     * @deprecated the order of this many parameters is easy to get wrong: use
+     * {@link #cookie(String, String, CookieOptions)}
      */
+    @Deprecated
     public void cookie(String path, String name, String value, int maxAge, boolean secured) {
-        cookie("", path, name, value, maxAge, secured, false);
+        addCookie("", path, name, value, maxAge, secured, false);
     }
 
     /**
@@ -272,9 +278,12 @@ public class Response {
      * @param maxAge   max age of the cookie in seconds (negative for the not persistent cookie, zero - deletes the cookie)
      * @param secured  if true : cookie will be secured
      * @param httpOnly if true: cookie will be marked as http only
+     * @deprecated the order of this many parameters is easy to get wrong: use
+     * {@link #cookie(String, String, CookieOptions)}
      */
+    @Deprecated
     public void cookie(String path, String name, String value, int maxAge, boolean secured, boolean httpOnly) {
-        cookie("", path, name, value, maxAge, secured, httpOnly);
+        addCookie("", path, name, value, maxAge, secured, httpOnly);
     }
 
     /**
@@ -287,14 +296,39 @@ public class Response {
      * @param maxAge   max age of the cookie in seconds (negative for the not persistent cookie, zero - deletes the cookie)
      * @param secured  if true : cookie will be secured
      * @param httpOnly if true: cookie will be marked as http only
+     * @deprecated the order of this many parameters is easy to get wrong: use
+     * {@link #cookie(String, String, CookieOptions)}
      */
+    @Deprecated
     public void cookie(String domain, String path, String name, String value, int maxAge, boolean secured, boolean httpOnly) {
+        addCookie(domain, path, name, value, maxAge, secured, httpOnly);
+    }
+
+    private void addCookie(String domain, String path, String name, String value, int maxAge, boolean secured, boolean httpOnly) {
         Cookie cookie = new Cookie(name, value);
         cookie.setPath(path);
         cookie.setDomain(domain);
         cookie.setMaxAge(maxAge);
         cookie.setSecure(secured);
         cookie.setHttpOnly(httpOnly);
+        response.addCookie(cookie);
+    }
+
+    /**
+     * Adds a cookie with the given attributes to the response. Can be invoked multiple times to insert more than
+     * one cookie.
+     * <pre>{@code
+     * response.cookie("theme", "dark", CookieOptions.create().path("/").maxAge(3600).sameSite(SameSite.LAX));
+     * }</pre>
+     *
+     * @param name    name of the cookie
+     * @param value   value of the cookie
+     * @param options the attributes of the cookie. Attributes that are not set are not written; without a max age
+     *                the cookie ends with the browser session.
+     */
+    public void cookie(String name, String value, CookieOptions options) {
+        Cookie cookie = new Cookie(name, value);
+        options.applyTo(cookie);
         response.addCookie(cookie);
     }
 
@@ -316,6 +350,21 @@ public class Response {
     public void removeCookie(String path, String name) {
         Cookie cookie = new Cookie(name, "");
         cookie.setPath(path);
+        cookie.setMaxAge(0);
+        response.addCookie(cookie);
+    }
+
+    /**
+     * Removes the cookie that was added with the given attributes. A browser only removes a cookie when the path
+     * and the domain are the ones the cookie was set with, and it only accepts the removal of a cookie with
+     * {@code SameSite=None} when it is secure: pass the options the cookie was added with.
+     *
+     * @param name    name of the cookie
+     * @param options the attributes the cookie was added with; the max age is ignored
+     */
+    public void removeCookie(String name, CookieOptions options) {
+        Cookie cookie = new Cookie(name, "");
+        options.applyTo(cookie);
         cookie.setMaxAge(0);
         response.addCookie(cookie);
     }

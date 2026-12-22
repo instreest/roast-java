@@ -25,6 +25,7 @@ package io.github.instreest.roast.http.matching;
 
 import jakarta.servlet.http.HttpServletResponse;
 
+import io.github.instreest.roast.CookieOptions;
 import io.github.instreest.roast.Response;
 
 class ResponseWrapper extends Response {
@@ -109,6 +110,26 @@ class ResponseWrapper extends Response {
     }
 
     @Override
+    public void header(String header, int value) {
+        delegate.header(header, value);
+    }
+
+    @Override
+    public void header(String header, java.util.Date value) {
+        delegate.header(header, value);
+    }
+
+    @Override
+    public void header(String header, java.sql.Date value) {
+        delegate.header(header, value);
+    }
+
+    @Override
+    public void header(String header, java.time.Instant value) {
+        delegate.header(header, value);
+    }
+
+    @Override
     public String toString() {
         return delegate.toString();
     }
@@ -138,19 +159,38 @@ class ResponseWrapper extends Response {
         delegate.cookie(name, value, maxAge, secured);
     }
 
+    @Deprecated
+    @Override
+    public void cookie(String name, String value, int maxAge, boolean secured, boolean httpOnly) {
+        delegate.cookie(name, value, maxAge, secured, httpOnly);
+    }
+
+    @Deprecated
     @Override
     public void cookie(String path, String name, String value, int maxAge, boolean secured) {
         delegate.cookie(path, name, value, maxAge, secured);
     }
 
+    @Deprecated
     @Override
     public void cookie(String path, String name, String value, int maxAge, boolean secured, boolean httpOnly) {
         delegate.cookie(path, name, value, maxAge, secured, httpOnly);
     }
 
+    @Deprecated
     @Override
     public void cookie(String domain, String path, String name, String value, int maxAge, boolean secured, boolean httpOnly) {
         delegate.cookie(domain, path, name, value, maxAge, secured, httpOnly);
+    }
+
+    @Override
+    public void cookie(String name, String value, CookieOptions options) {
+        delegate.cookie(name, value, options);
+    }
+
+    @Override
+    public void removeCookie(String name, CookieOptions options) {
+        delegate.removeCookie(name, options);
     }
 
     @Override

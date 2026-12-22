@@ -34,6 +34,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
+import jakarta.servlet.MultipartConfigElement;
 import jakarta.servlet.SessionCookieConfig;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -58,6 +59,8 @@ public class JettyHandler extends ServletContextHandler {
 
     private final Filter filter;
 
+    private final ServletHolder notConsumedServlet;
+
     public JettyHandler(Filter filter) {
         super("/", ServletContextHandler.SESSIONS);
         this.filter = filter;
@@ -68,9 +71,25 @@ public class JettyHandler extends ServletContextHandler {
         setDefaultResponseCharacterEncoding(StandardCharsets.UTF_8.name());
         doNotInferCharsets();
 
+        // The session cookie is not sent with requests that other sites make on behalf of the user (forms, images,
+        // scripts), only when the user navigates to this site. Service.sessionCookie(...) changes it.
+        getSessionCookieConfig().setAttribute("SameSite", "Lax");
+
         addFilter(new FilterHolder(new MatcherFilterBridge()), "/*", EnumSet.of(DispatcherType.REQUEST));
         // Mapped to "/*" so that, like before, the whole request path is exposed as path info.
-        addServlet(new ServletHolder("not-consumed", new NotConsumedServlet()), "/*");
+        notConsumedServlet = new ServletHolder("not-consumed", new NotConsumedServlet());
+        addServlet(notConsumedServlet, "/*");
+    }
+
+    /**
+     * Allows multipart requests. The multipart configuration of Jakarta Servlet belongs to the servlet a request is
+     * mapped to, which is the servlet at the end of the chain here; it also applies when a filter, and so a route,
+     * reads the parts.
+     *
+     * @param multipartConfig where uploaded files are stored and how large they can be
+     */
+    public void setMultipartConfig(MultipartConfigElement multipartConfig) {
+        notConsumedServlet.getRegistration().setMultipartConfig(multipartConfig);
     }
 
     /**

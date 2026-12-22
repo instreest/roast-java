@@ -23,4 +23,14 @@ public class WebSocketHandlerInstanceWrapper implements WebSocketHandlerWrapper 
         return handler;
     }
 
+    @Override
+    public Class<?> getHandlerClass() {
+        return handler.getClass();
+    }
+
+    @Override
+    public boolean isInstance() {
+        return true;
+    }
+
 }

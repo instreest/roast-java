@@ -1273,6 +1273,38 @@ public class Roast {
         getInstance().stopTimeout(stopTimeout);
     }
 
+    /**
+     * Sets the attributes of the session cookie of the embedded web server. Attributes that are not set keep their
+     * default: the session cookie is {@code HttpOnly} and {@code SameSite=Lax}. This has to be called before any
+     * route mapping is done.
+     *
+     * @param options the attributes of the session cookie
+     */
+    public static void sessionCookie(CookieOptions options) {
+        getInstance().sessionCookie(options);
+    }
+
+    /**
+     * Sets the name and the attributes of the session cookie of the embedded web server. This has to be called
+     * before any route mapping is done.
+     *
+     * @param name    the name of the session cookie, null to keep the default (JSESSIONID)
+     * @param options the attributes of the session cookie
+     */
+    public static void sessionCookie(String name, CookieOptions options) {
+        getInstance().sessionCookie(name, options);
+    }
+
+    /**
+     * Allows multipart requests (file uploads) on the embedded web server, within the given limits. Without this
+     * call multipart requests are not read. This has to be called before any route mapping is done.
+     *
+     * @param options where uploaded files are stored and how large they can be
+     */
+    public static void multipart(MultipartOptions options) {
+        getInstance().multipart(options);
+    }
+
     ////////////////
     // Security //
 

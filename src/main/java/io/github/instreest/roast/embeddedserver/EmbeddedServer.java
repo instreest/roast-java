@@ -26,6 +26,8 @@ import java.time.Duration;
 import java.util.Map;
 import java.util.Optional;
 
+import io.github.instreest.roast.CookieOptions;
+import io.github.instreest.roast.MultipartOptions;
 import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketHandlerWrapper;
 import io.github.instreest.roast.ssl.SslStores;
 
@@ -81,6 +83,27 @@ public interface EmbeddedServer {
      */
     default void http2(boolean enabled) {
 
+    }
+
+    /**
+     * Sets the name and the attributes of the session cookie. Must be called before ignite().
+     *
+     * @param name    the name of the session cookie, null to keep the name of the server
+     * @param options the attributes of the session cookie, attributes that are not set keep their default
+     * @throws UnsupportedOperationException if the server cannot configure its session cookie
+     */
+    default void sessionCookie(String name, CookieOptions options) {
+        throw new UnsupportedOperationException("This embedded server cannot configure the session cookie");
+    }
+
+    /**
+     * Allows multipart requests (file uploads) within the given limits. Must be called before ignite().
+     *
+     * @param options where uploaded files are stored and how large they can be
+     * @throws UnsupportedOperationException if the server cannot configure multipart requests
+     */
+    default void multipart(MultipartOptions options) {
+        throw new UnsupportedOperationException("This embedded server cannot configure multipart requests");
     }
 
     /**

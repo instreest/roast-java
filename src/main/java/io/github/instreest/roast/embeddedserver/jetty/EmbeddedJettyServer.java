@@ -29,6 +29,8 @@ import java.util.Optional;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeoutException;
 
+import jakarta.servlet.SessionCookieConfig;
+
 import org.eclipse.jetty.server.Connector;
 import org.eclipse.jetty.server.Handler;
 import org.eclipse.jetty.server.Server;
@@ -40,6 +42,8 @@ import org.eclipse.jetty.util.thread.ThreadPool;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import io.github.instreest.roast.CookieOptions;
+import io.github.instreest.roast.MultipartOptions;
 import io.github.instreest.roast.embeddedserver.EmbeddedServer;
 import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketHandlerWrapper;
 import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketServletContextHandlerFactory;
@@ -70,6 +74,9 @@ public class EmbeddedJettyServer implements EmbeddedServer {
     private boolean virtualThreads = true; // true by default
     private boolean http2 = true; // true by default, only used by secure connectors
     private Duration stopTimeout = DEFAULT_STOP_TIMEOUT;
+    private String sessionCookieName;
+    private CookieOptions sessionCookieOptions;
+    private MultipartOptions multipartOptions;
 
     public EmbeddedJettyServer(JettyServerFactory serverFactory, Handler handler) {
         this.serverFactory = serverFactory;
@@ -102,6 +109,17 @@ public class EmbeddedJettyServer implements EmbeddedServer {
     @Override
     public void stopTimeout(Duration timeout) {
         this.stopTimeout = timeout;
+    }
+
+    @Override
+    public void multipart(MultipartOptions options) {
+        this.multipartOptions = options;
+    }
+
+    @Override
+    public void sessionCookie(String name, CookieOptions options) {
+        this.sessionCookieName = name;
+        this.sessionCookieOptions = options;
     }
 
     /**
@@ -156,6 +174,9 @@ public class EmbeddedJettyServer implements EmbeddedServer {
             server.setErrorHandler(new PlainErrorHandler());
         }
 
+        configureSessionCookie();
+        configureMultipart();
+
         Handler requestHandler = withWebSockets(handler);
 
         if (stopTimeout.isPositive()) {
@@ -180,6 +201,32 @@ public class EmbeddedJettyServer implements EmbeddedServer {
         }
 
         return port;
+    }
+
+    private void configureMultipart() {
+        if (multipartOptions == null) {
+            return;
+        }
+        if (!(handler instanceof JettyHandler jettyHandler)) {
+            throw new IllegalStateException("Multipart requests can only be configured on a JettyHandler");
+        }
+        jettyHandler.setMultipartConfig(multipartOptions.toMultipartConfigElement());
+    }
+
+    private void configureSessionCookie() {
+        if (sessionCookieName == null && sessionCookieOptions == null) {
+            return;
+        }
+        if (!(handler instanceof ServletContextHandler servletContextHandler)) {
+            throw new IllegalStateException("The session cookie can only be configured on a ServletContextHandler");
+        }
+        SessionCookieConfig sessionCookie = servletContextHandler.getSessionHandler().getSessionCookieConfig();
+        if (sessionCookieName != null) {
+            sessionCookie.setName(sessionCookieName);
+        }
+        if (sessionCookieOptions != null) {
+            sessionCookieOptions.applyTo(sessionCookie);
+        }
     }
 
     /**
