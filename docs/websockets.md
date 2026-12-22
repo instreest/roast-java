@@ -47,7 +47,9 @@ webSocket("/rooms/{room}", RoomEndpoint.class);
 * `webSocket(path, EndpointClass.class)` creates an instance for every connection, as Jakarta WebSocket specifies.
   `webSocket(path, new EndpointClass())` uses that one instance for all connections: its fields are shared and have
   to be thread-safe.
-* The encoders, decoders, subprotocols and the configurator of the annotation are used.
+* The encoders, decoders, subprotocols and the configurator of the annotation are used. An endpoint whose annotation
+  names a configurator can only be registered as a class, because the configurator decides about the instances: the
+  server does not start when an instance is given.
 * Without the dependency the server does not start, and the exception names the dependency.
 
 Jetty WebSocket API

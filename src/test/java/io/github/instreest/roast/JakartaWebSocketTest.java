@@ -43,6 +43,7 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketHandlerClassWrapper;
+import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketHandlerInstanceWrapper;
 import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketHandlerWrapper;
 import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketServletContextHandlerFactory;
 import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketTestHandler;
@@ -50,9 +51,12 @@ import io.github.instreest.roast.embeddedserver.jetty.websocket.WebSocketTestHan
 import jakarta.websocket.Endpoint;
 import jakarta.websocket.EndpointConfig;
 import jakarta.websocket.MessageHandler;
+import jakarta.websocket.HandshakeResponse;
 import jakarta.websocket.OnMessage;
+import jakarta.websocket.server.HandshakeRequest;
 import jakarta.websocket.server.PathParam;
 import jakarta.websocket.server.ServerEndpoint;
+import jakarta.websocket.server.ServerEndpointConfig;
 
 /**
  * Endpoints of Jakarta WebSocket, registered with the same webSocket(...) methods as handlers of the Jetty API.
@@ -103,6 +107,30 @@ public class JakartaWebSocketTest {
         }
     }
 
+    public static class CountingConfigurator extends ServerEndpointConfig.Configurator {
+
+        static final AtomicInteger INSTANCES = new AtomicInteger();
+        static final AtomicInteger HANDSHAKES = new AtomicInteger();
+
+        public CountingConfigurator() {
+            INSTANCES.incrementAndGet();
+        }
+
+        @Override
+        public void modifyHandshake(ServerEndpointConfig config, HandshakeRequest request, HandshakeResponse response) {
+            HANDSHAKES.incrementAndGet();
+        }
+    }
+
+    @ServerEndpoint(value = "/configured", configurator = CountingConfigurator.class)
+    public static class ConfiguredEndpoint {
+
+        @OnMessage
+        public String onMessage(String message) {
+            return "configured: " + message;
+        }
+    }
+
     @WebSocket
     public static class Client {
 
@@ -130,6 +158,7 @@ public class JakartaWebSocketTest {
         service.webSocket("/rooms/{room}", RoomEndpoint.class);
         service.webSocket("/counter", new CountingEndpoint());
         service.webSocket("/programmatic", ProgrammaticEndpoint.class);
+        service.webSocket("/configured", ConfiguredEndpoint.class);
         service.webSocket("/jetty", WebSocketTestHandler.class);
         service.webSocket("/taken", ProgrammaticEndpoint.class);
         service.get("/taken", (request, response) -> "route");
@@ -239,6 +268,27 @@ public class JakartaWebSocketTest {
 
         assertTrue(failure.getMessage(), failure.getMessage().contains("/annotated-path"));
         assertTrue(failure.getMessage(), failure.getMessage().contains("/registered-path"));
+    }
+
+    @Test
+    public void configuratorOfTheAnnotation_isUsedForAnEndpointClass() throws Exception {
+        int before = CountingConfigurator.HANDSHAKES.get();
+
+        assertEquals("configured: hi", exchange("/configured", "hi"));
+
+        assertEquals(before + 1, CountingConfigurator.HANDSHAKES.get());
+        assertEquals(1, CountingConfigurator.INSTANCES.get());
+    }
+
+    @Test
+    public void endpointInstance_cannotBeCombinedWithAConfigurator() {
+        Map<String, WebSocketHandlerWrapper> handlers = new LinkedHashMap<>();
+        handlers.put("/configured", new WebSocketHandlerInstanceWrapper(new ConfiguredEndpoint()));
+
+        IllegalArgumentException failure = assertThrows(IllegalArgumentException.class, () ->
+            WebSocketServletContextHandlerFactory.configure(new ServletContextHandler("/"), handlers, Optional.empty()));
+
+        assertTrue(failure.getMessage(), failure.getMessage().contains(CountingConfigurator.class.getName()));
     }
 
     @Test

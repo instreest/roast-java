@@ -75,7 +75,14 @@ final class JakartaWebSockets {
                     .subprotocols(List.of(annotation.subprotocols()));
             }
 
+            // Jetty takes the configurator from the annotation if it names one, and ignores the one set here
             if (endpoint.isInstance()) {
+                if (annotation != null && annotation.configurator() != ServerEndpointConfig.Configurator.class) {
+                    throw new IllegalArgumentException(
+                        "The WebSocket endpoint " + endpointClass.getName() + " names the configurator "
+                            + annotation.configurator().getName() + ", which decides about the instances of the "
+                            + "endpoint: register the class instead of an instance, or remove the configurator.");
+                }
                 // Jakarta WebSocket creates an endpoint per connection: hand out the instance of the application
                 Object instance = endpoint.getHandler();
                 builder.configurator(new ServerEndpointConfig.Configurator() {
@@ -84,19 +91,8 @@ final class JakartaWebSockets {
                         return type.cast(instance);
                     }
                 });
-            } else if (annotation != null && annotation.configurator() != ServerEndpointConfig.Configurator.class) {
-                builder.configurator(newConfigurator(annotation.configurator()));
             }
             return builder.build();
-        }
-
-        private static ServerEndpointConfig.Configurator newConfigurator(
-            Class<? extends ServerEndpointConfig.Configurator> type) {
-            try {
-                return type.getDeclaredConstructor().newInstance();
-            } catch (ReflectiveOperationException e) {
-                throw new IllegalArgumentException("Could not instantiate the configurator " + type.getName(), e);
-            }
         }
     }
 }
