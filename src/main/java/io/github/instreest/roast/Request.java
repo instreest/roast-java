@@ -23,9 +23,11 @@
  */
 package io.github.instreest.roast;
 
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileSystemException;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collection;
@@ -36,8 +38,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Supplier;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.Cookie;
@@ -314,7 +318,7 @@ public class Request {
      * Example: query parameter 'id' from the following request URI: /hello?id=foo
      */
     public String queryParams(String queryParam) {
-        return servletRequest.getParameter(queryParam);
+        return parameters(() -> servletRequest.getParameter(queryParam));
     }
 
     //CS304 Issue link:https://github.com/perwendel/spark/issues/1061
@@ -327,7 +331,7 @@ public class Request {
      * Example: query parameter 'me' from the URI: /hello?id=fool.
      */
     public String queryParamsSafe(final String queryParam) {
-        String value = servletRequest.getParameter(queryParam);
+        String value = queryParams(queryParam);
         return value == null ? null : Base64.getUrlEncoder().encodeToString(value.getBytes(StandardCharsets.UTF_8));
     }
 
@@ -352,7 +356,7 @@ public class Request {
      * @return the values of the provided queryParam, null if it doesn't exists
      */
     public String[] queryParamsValues(String queryParam) {
-        return servletRequest.getParameterValues(queryParam);
+        return parameters(() -> servletRequest.getParameterValues(queryParam));
     }
 
     /**
@@ -369,7 +373,7 @@ public class Request {
      * @return all query parameters
      */
     public Set<String> queryParams() {
-        return servletRequest.getParameterMap().keySet();
+        return parameters(() -> servletRequest.getParameterMap().keySet());
     }
 
     /**
@@ -454,7 +458,7 @@ public class Request {
 
     private void initQueryMap() {
         if (queryMap == null) {
-            queryMap = new QueryParamsMap(raw());
+            queryMap = parameters(() -> new QueryParamsMap(raw()));
         }
     }
 
@@ -469,13 +473,15 @@ public class Request {
      * the files it stored for the parts when the request has been handled.
      * <p>
      * A request that exceeds the configured limits is answered with {@code 413 Content Too Large}, a request that
-     * is not a readable multipart request with {@code 400 Bad Request}.
+     * is not a readable multipart request with {@code 400 Bad Request}. The same applies when the form fields of a
+     * multipart request are read first, with {@link #queryParams(String)}.
      *
      * @param name the name of the part (the name of the form field)
      * @return the part, null if the request has no part with that name
      * @throws IllegalStateException if multipart requests are not enabled
      */
     public Part part(String name) {
+        Objects.requireNonNull(name, "The name of the part cannot be null");
         try {
             return servletRequest.getPart(name);
         } catch (IOException | ServletException | RuntimeException e) {
@@ -498,28 +504,59 @@ public class Request {
     }
 
     /**
+     * Reads parameters. The container parses the body of a multipart request for them, so this can fail in the same
+     * way as reading the parts.
+     */
+    private <T> T parameters(Supplier<T> reader) {
+        try {
+            return reader.get();
+        } catch (RuntimeException e) {
+            String contentType = servletRequest.getContentType();
+            if (contentType == null || !contentType.toLowerCase(Locale.ROOT).startsWith("multipart/form-data")) {
+                throw e;
+            }
+            throw multipartFailure(e);
+        }
+    }
+
+    /**
      * Containers report a multipart request they do not accept in different ways (Jakarta Servlet only names an
-     * IllegalStateException for exceeded limits), so the reason is taken from the messages of the exception and
-     * its causes. A reason that is not recognised is a bad request.
+     * IllegalStateException for exceeded limits), so the reason is taken from the exception and its causes. Only a
+     * reason that is known to lie in the request is answered with 413 or 400, everything else is an error of the
+     * server.
      */
     private static RuntimeException multipartFailure(Exception failure) {
         StringBuilder reasons = new StringBuilder();
-        for (Throwable cause = failure; cause != null && reasons.length() < 4000; cause = cause.getCause()) {
-            reasons.append(cause.getClass().getSimpleName()).append(' ').append(cause.getMessage()).append('\n');
+        boolean storageFailed = false;
+        int depth = 0;
+        for (Throwable cause = failure; cause != null && depth < 20; cause = cause.getCause(), depth++) {
+            reasons.append(cause.getMessage()).append('\n');
+            // Jetty reports these as a bad request too. Subclasses such as EOFException are caused by the request.
+            storageFailed |= cause.getClass() == IOException.class
+                || cause instanceof FileSystemException
+                || cause instanceof FileNotFoundException;
         }
         String reason = reasons.toString().toLowerCase(Locale.ROOT);
 
-        if (reason.contains("no multipart config") || reason.contains("no multi-part config")) {
+        if (storageFailed) {
+            return new IllegalStateException("The multipart request could not be read or stored", failure);
+        }
+        // Jetty, Undertow
+        if (reason.contains("no multipart config") || reason.contains("multipart config was not present")) {
             return new IllegalStateException(
                 "Multipart requests are not enabled. Call multipart(MultipartOptions) before the first route "
                     + "(embedded server) or add <multipart-config> to the servlet in web.xml (external container).",
                 failure);
         }
-        LOG.debug("multipart request rejected", failure);
         if (reason.contains("exceed")) {
+            LOG.debug("multipart request rejected", failure);
             return new HaltException(413, "<html><body><h2>413 Content Too Large</h2></body></html>");
         }
-        return new HaltException(400, "<html><body><h2>400 Bad Request</h2></body></html>");
+        if (reason.contains("multipart")) {
+            LOG.debug("multipart request rejected", failure);
+            return new HaltException(400, "<html><body><h2>400 Bad Request</h2></body></html>");
+        }
+        return new IllegalStateException("The multipart request could not be read", failure);
     }
 
     /**

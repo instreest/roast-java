@@ -44,6 +44,7 @@ public class MultipartTest {
     private static Path directory;
     private static Service uploads;
     private static Service notEnabled;
+    private static Service brokenServer;
 
     @BeforeClass
     public static void setup() throws Exception {
@@ -62,7 +63,21 @@ public class MultipartTest {
         });
         uploads.post("/parts", (request, response) ->
             request.parts().stream().map(Part::getName).sorted().collect(Collectors.joining(",")));
+        uploads.before("/fields-first/*", (request, response) -> request.queryParams("note"));
+        uploads.post("/fields-first/upload", (request, response) -> "note=" + request.queryParams("note")
+            + ":size=" + request.part("file").getSize());
+        uploads.post("/query-map", (request, response) -> request.queryMap("note").value());
+        uploads.post("/names", (request, response) -> String.join(",", request.queryParams()));
+        uploads.post("/values", (request, response) -> request.queryParamsValues("note")[0]);
+        uploads.post("/safe", (request, response) -> request.queryParamsSafe("note"));
         uploads.awaitInitialization();
+
+        // The directory for uploads cannot be used: a file is in its place
+        brokenServer = ignite().port(0)
+            .multipart(MultipartOptions.create().location(Files.createTempFile("roast-multipart-test", ".file")));
+        brokenServer.post("/upload", (request, response) -> request.part("file").getSize());
+        brokenServer.post("/field", (request, response) -> request.queryParams("note"));
+        brokenServer.awaitInitialization();
 
         notEnabled = ignite().port(0);
         notEnabled.post("/upload", (request, response) -> request.part("file").getSubmittedFileName());
@@ -73,8 +88,10 @@ public class MultipartTest {
     public static void tearDown() {
         uploads.stop();
         notEnabled.stop();
+        brokenServer.stop();
         uploads.awaitStop();
         notEnabled.awaitStop();
+        brokenServer.awaitStop();
     }
 
     private static long filesIn(Path directory) throws Exception {
@@ -156,6 +173,38 @@ public class MultipartTest {
             + form("third", 900) + form("fourth", 900);
 
         assertEquals(413, upload(uploads, "/upload", twoFiles).statusCode());
+    }
+
+    @Test
+    public void formFieldThatIsReadBeforeTheFile() throws Exception {
+        HttpResponse<String> response = upload(uploads, "/fields-first/upload", form("file", 300));
+
+        assertEquals(200, response.statusCode());
+        assertEquals("note=hello:size=300", response.body());
+    }
+
+    @Test
+    public void fileOverTheLimit_isAnsweredWith413_whenAFormFieldIsReadFirst() throws Exception {
+        for (String path : new String[] {"/fields-first/upload", "/query-map", "/names", "/values", "/safe"}) {
+            assertEquals(path, 413, upload(uploads, path, form("file", 1500)).statusCode());
+        }
+    }
+
+    @Test
+    public void malformedRequest_isAnsweredWith400() throws Exception {
+        String truncated = form("file", 300).substring(0, 200);
+        String partWithoutAName = "--BOUNDARY\r\nX-Other: 1\r\n\r\nhello\r\n--BOUNDARY--\r\n";
+
+        for (String path : new String[] {"/upload", "/fields-first/upload"}) {
+            assertEquals(path, 400, upload(uploads, path, truncated).statusCode());
+        }
+        assertEquals(400, upload(uploads, "/upload", partWithoutAName).statusCode());
+    }
+
+    @Test
+    public void failureOfTheServer_isNotBlamedOnTheClient() throws Exception {
+        assertEquals(500, upload(brokenServer, "/upload", form("file", 300)).statusCode());
+        assertEquals(500, upload(brokenServer, "/field", form("file", 300)).statusCode());
     }
 
     @Test
