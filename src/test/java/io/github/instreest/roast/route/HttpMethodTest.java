@@ -45,4 +45,23 @@ public class HttpMethodTest {
         Assert.assertEquals(HttpMethod.unsupported, method);
     }
 
+    @Test
+    public void testMethodOfARequest_inAnyCase() {
+        Assert.assertEquals(HttpMethod.get, HttpMethod.ofRequest("GET"));
+        Assert.assertEquals(HttpMethod.options, HttpMethod.ofRequest("options"));
+        Assert.assertEquals(HttpMethod.delete, HttpMethod.ofRequest("Delete"));
+        Assert.assertEquals(HttpMethod.unsupported, HttpMethod.ofRequest("LOCK"));
+    }
+
+    @Test
+    public void testMethodOfARequest_doesNotDependOnTheLanguageOfTheJvm() {
+        java.util.Locale language = java.util.Locale.getDefault();
+        java.util.Locale.setDefault(java.util.Locale.forLanguageTag("tr-TR"));
+        try {
+            Assert.assertEquals(HttpMethod.options, HttpMethod.ofRequest("Options"));
+        } finally {
+            java.util.Locale.setDefault(language);
+        }
+    }
+
 }
