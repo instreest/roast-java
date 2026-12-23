@@ -390,7 +390,7 @@ public class FreeMarkerExample {
             attributes.put("message", "Hello FreeMarker World");
 
             // The hello.ftl file is located in directory:
-            // src/test/resources/io/github/instreest/roast/examples/templateview/freemarker
+            // roast-java/src/test/resources/io/github/instreest/roast/examples/templateview/freemarker
             return modelAndView(attributes, "hello.ftl");
         }, new FreeMarkerTemplateEngine());
     }
@@ -437,15 +437,17 @@ Documents
 
 [The embedded server](./docs/embedded-server.md)
 
+[Debug screen](./docs/debugging.md)
+
 [Deploying to an external container](./docs/external-container.md)
 
 Check out and try the examples in the source code.
 You can also check out the javadoc. After getting the source from
 [github](https://github.com/instreest/roast-java) run:
 
-    ./mvnw javadoc:javadoc
+    ./mvnw -pl roast-java javadoc:javadoc
 
-The result is put in /target/reports/apidocs
+The result is put in /roast-java/target/reports/apidocs
 
 When committing to the project please use the Spark format configured in [config/spark_formatter_intellij.xml](./config/spark_formatter_intellij.xml)
 
