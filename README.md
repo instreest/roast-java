@@ -340,59 +340,36 @@ public class JsonAcceptTypeExample {
 ```
 ---------------------------------
 
-Example showing how to render a view from a template. Note that we are using `ModelAndView` class for setting the object and name/location of template. 
+Example showing how to render a view from a template. The route returns a `ModelAndView` with the model and the name of the template, and a template engine renders it.
 
-First of all we define a class which handles and renders output depending on template engine used. In this case [FreeMarker](http://freemarker.incubator.apache.org/).
+This example uses [FreeMarker](https://freemarker.apache.org/). Add the module to your dependencies (there are also modules for Thymeleaf and jte, see [Templates](./docs/templates.md)):
 
-
-```java
-public class FreeMarkerTemplateEngine extends TemplateEngine {
-
-    private Configuration configuration;
-
-    protected FreeMarkerTemplateEngine() {
-        this.configuration = createFreemarkerConfiguration();
-    }
-
-    @Override
-    public String render(ModelAndView modelAndView) {
-        try {
-            StringWriter stringWriter = new StringWriter();
-
-            Template template = configuration.getTemplate(modelAndView.getViewName());
-            template.process(modelAndView.getModel(), stringWriter);
-
-            return stringWriter.toString();
-        } catch (IOException e) {
-            throw new IllegalArgumentException(e);
-        } catch (TemplateException e) {
-            throw new IllegalArgumentException(e);
-        }
-    }
-
-    private Configuration createFreemarkerConfiguration() {
-        Configuration retVal = new Configuration();
-        retVal.setClassForTemplateLoading(FreeMarkerTemplateEngine.class, "freemarker");
-        return retVal;
-    }
-}
+```xml
+<dependency>
+    <groupId>io.github.instreest</groupId>
+    <artifactId>roast-java-template-freemarker</artifactId>
+    <version>3.0.0-SNAPSHOT</version>
+</dependency>
 ```
 
-Then we can use it to generate our content. Note how we are setting model data and view name. Because we are using FreeMarker, in this case a `Map` and the name of the template is required:
+Put the template `hello.ftl` into `src/main/resources/templates`:
+
+```html
+<h1>${message}</h1>
+```
 
 ```java
+import java.util.Map;
+
+import io.github.instreest.roast.template.freemarker.FreeMarkerTemplateEngine;
+
+import static io.github.instreest.roast.Roast.*;
+
 public class FreeMarkerExample {
 
-    public static void main(String args[]) {
-
-        get("/hello", (request, response) -> {
-            Map<String, Object> attributes = new HashMap<>();
-            attributes.put("message", "Hello FreeMarker World");
-
-            // The hello.ftl file is located in directory:
-            // roast-java/src/test/resources/io/github/instreest/roast/examples/templateview/freemarker
-            return modelAndView(attributes, "hello.ftl");
-        }, new FreeMarkerTemplateEngine());
+    public static void main(String[] args) {
+        get("/hello", (request, response) ->
+            modelAndView(Map.of("message", "Hello FreeMarker World"), "hello.ftl"), new FreeMarkerTemplateEngine());
     }
 }
 ```
@@ -436,6 +413,8 @@ Documents
 [Java 25 features](./docs/java-25.md)
 
 [The embedded server](./docs/embedded-server.md)
+
+[Templates](./docs/templates.md)
 
 [Debug screen](./docs/debugging.md)
 
