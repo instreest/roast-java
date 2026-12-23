@@ -51,8 +51,8 @@ class path:
 
     java -cp "libs/*" HelloWorld.java
 
-A compact source file can not have a `package` statement. See `src/test/java/HelloWorldCompact.java` for the example
-that is run by the tests.
+A compact source file can not have a `package` statement. See `roast-java/src/test/java/HelloWorldCompact.java` for the
+example that is run by the tests.
 
 Compact object headers
 ----------------------

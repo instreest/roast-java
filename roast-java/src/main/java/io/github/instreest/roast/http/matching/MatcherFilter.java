@@ -62,6 +62,8 @@ public class MatcherFilter implements Filter {
     private static final String ACCEPT_TYPE_REQUEST_MIME_HEADER = "Accept";
     private static final String HTTP_METHOD_OVERRIDE_HEADER = "X-HTTP-Method-Override";
 
+    private final UnhandledExceptionPages unhandledExceptionPages;
+
     private final StaticFilesConfiguration staticFiles;
 
     private io.github.instreest.roast.route.Routes routeMatcher;
@@ -92,6 +94,7 @@ public class MatcherFilter implements Filter {
         this.externalContainer = externalContainer;
         this.hasOtherHandlers = hasOtherHandlers;
         this.serializerChain = new SerializerChain();
+        this.unhandledExceptionPages = UnhandledExceptionPages.load();
     }
 
     @Override
@@ -159,6 +162,7 @@ public class MatcherFilter implements Filter {
                         requestWrapper,
                         responseWrapper,
                         exceptionMapper,
+                        unhandledExceptionPages,
                         generalException);
 
             }
@@ -206,6 +210,7 @@ public class MatcherFilter implements Filter {
                         requestWrapper,
                         responseWrapper,
                         exceptionMapper,
+                        unhandledExceptionPages,
                         generalException);
             }
         }

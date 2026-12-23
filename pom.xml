@@ -6,15 +6,16 @@
   The original copyright and license notices are retained.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd"
+         child.project.url.inherit.append.path="false">
     <modelVersion>4.0.0</modelVersion>
     <!-- Coordinates of the fork: "com.sparkjava" is the namespace of the original project and is not used. -->
     <groupId>io.github.instreest</groupId>
-    <artifactId>roast-java</artifactId>
-    <packaging>bundle</packaging>
+    <artifactId>roast-java-parent</artifactId>
+    <packaging>pom</packaging>
     <version>3.0.0-SNAPSHOT</version>
-    <name>roast-java</name>
-    <description>A micro framework for creating web applications in Kotlin and Java with minimal effort. Fork of Spark (com.sparkjava:spark-core) for Jakarta Servlet 6.1 / Jetty 12 / Java 25</description>
+    <name>roast-java-parent</name>
+    <description>Common build configuration of roast-java and its modules</description>
     <url>https://github.com/instreest/roast-java</url>
     <inceptionYear>2011</inceptionYear>
     <licenses>
@@ -24,7 +25,10 @@
             <distribution>repo</distribution>
         </license>
     </licenses>
-    <scm>
+    <!-- The modules have the same addresses: Maven would otherwise append their names -->
+    <scm child.scm.connection.inherit.append.path="false"
+         child.scm.developerConnection.inherit.append.path="false"
+         child.scm.url.inherit.append.path="false">
         <connection>scm:git:https://github.com/instreest/roast-java.git</connection>
         <developerConnection>scm:git:git@github.com:instreest/roast-java.git</developerConnection>
         <url>https://github.com/instreest/roast-java</url>
@@ -41,6 +45,13 @@
         <url>https://github.com/instreest/roast-java/issues</url>
     </issueManagement>
 
+    <modules>
+        <!-- the framework -->
+        <module>roast-java</module>
+        <!-- debug screen for development -->
+        <module>roast-java-debug</module>
+    </modules>
+
     <properties>
         <!-- Java 25: virtual threads without pinning on synchronized, compact source files, compact object headers -->
         <java.version>25</java.version>
@@ -55,115 +66,6 @@
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <mockito.version>5.25.0</mockito.version>
     </properties>
-
-    <dependencies>
-        <!-- LOGGING DEPENDENCIES -->
-        <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-api</artifactId>
-            <version>${slf4j.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>org.slf4j</groupId>
-            <artifactId>slf4j-simple</artifactId>
-            <version>${slf4j.version}</version>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- JAKARTA SERVLET API (Jakarta EE 11) -->
-        <dependency>
-            <groupId>jakarta.servlet</groupId>
-            <artifactId>jakarta.servlet-api</artifactId>
-            <version>${jakarta.servlet.version}</version>
-        </dependency>
-
-        <!-- JETTY DEPENDENCIES (Jetty 12, EE11 environment) -->
-        <dependency>
-            <groupId>org.eclipse.jetty</groupId>
-            <artifactId>jetty-server</artifactId>
-            <version>${jetty.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>org.eclipse.jetty.ee11</groupId>
-            <artifactId>jetty-ee11-servlet</artifactId>
-            <version>${jetty.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>org.eclipse.jetty.ee11.websocket</groupId>
-            <artifactId>jetty-ee11-websocket-jetty-server</artifactId>
-            <version>${jetty.version}</version>
-        </dependency>
-        <!-- Jakarta WebSocket (jakarta.websocket) endpoints. Optional: an application that registers such an
-             endpoint with webSocket(...) adds this dependency itself. -->
-        <dependency>
-            <groupId>org.eclipse.jetty.ee11.websocket</groupId>
-            <artifactId>jetty-ee11-websocket-jakarta-server</artifactId>
-            <version>${jetty.version}</version>
-            <optional>true</optional>
-        </dependency>
-
-        <!-- HTTP/2 on secure connectors, negotiated with ALPN -->
-        <dependency>
-            <groupId>org.eclipse.jetty.http2</groupId>
-            <artifactId>jetty-http2-server</artifactId>
-            <version>${jetty.version}</version>
-        </dependency>
-
-        <dependency>
-            <groupId>org.eclipse.jetty</groupId>
-            <artifactId>jetty-alpn-java-server</artifactId>
-            <version>${jetty.version}</version>
-        </dependency>
-
-        <!-- Only used to test the deployment as a web application (ApplicationFilter) -->
-        <dependency>
-            <groupId>org.eclipse.jetty.ee11</groupId>
-            <artifactId>jetty-ee11-webapp</artifactId>
-            <version>${jetty.version}</version>
-            <scope>test</scope>
-        </dependency>
-
-        <!-- JUNIT DEPENDENCY FOR TESTING -->
-        <dependency>
-            <groupId>junit</groupId>
-            <artifactId>junit</artifactId>
-            <version>4.13.2</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.mockito</groupId>
-            <artifactId>mockito-core</artifactId>
-            <version>${mockito.version}</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.apache.httpcomponents</groupId>
-            <artifactId>httpclient</artifactId>
-            <version>4.5.14</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.freemarker</groupId>
-            <artifactId>freemarker</artifactId>
-            <version>2.3.28</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>com.google.code.gson</groupId>
-            <artifactId>gson</artifactId>
-            <version>2.8.5</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.eclipse.jetty.websocket</groupId>
-            <artifactId>jetty-websocket-jetty-client</artifactId>
-            <version>${jetty.version}</version>
-            <scope>test</scope>
-        </dependency>
-    </dependencies>
 
     <build>
 
@@ -182,10 +84,11 @@
                     <exclude>**/*.java</exclude>
                 </excludes>
             </resource>
-            <!-- The Apache License 2.0 requires the license and the notices to be distributed with the work -->
+            <!-- The Apache License 2.0 requires the license and the notices to be distributed with the work. They are
+                 in the root of the repository, which is the parent directory of every module. -->
             <resource>
                 <filtering>false</filtering>
-                <directory>${project.basedir}</directory>
+                <directory>${project.basedir}/..</directory>
                 <includes>
                     <include>LICENSE</include>
                     <include>NOTICE</include>
@@ -291,7 +194,7 @@
                 <configuration>
                     <instructions>
                         <!-- Stable module name when the jar is put on the module path -->
-                        <Automatic-Module-Name>io.github.instreest.roast</Automatic-Module-Name>
+                        <Automatic-Module-Name>${module.name}</Automatic-Module-Name>
                     </instructions>
                 </configuration>
             </plugin>
