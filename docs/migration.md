@@ -110,6 +110,18 @@ What changes for an application
   [File uploads](./uploads.md).
 * `webSocket(path, ...)` also accepts endpoints of Jakarta WebSocket (`@ServerEndpoint`, `Endpoint`), which are not
   tied to Jetty. Handlers of the Jetty WebSocket API keep working, see [Web sockets](./websockets.md).
+* The template engines of [spark-template-engines](https://github.com/perwendel/spark-template-engines) do not work with
+  roast-java. There are modules for Thymeleaf, FreeMarker and jte, see [Templates](./templates.md). For the other engines,
+  move the engine class into the application; one that extends `TemplateEngine` and returns a `String` only needs the new
+  imports. Differences of the modules:
+
+  | Spark | roast-java |
+  |---|---|
+  | `spark.template.freemarker.FreeMarkerEngine` | `io.github.instreest.roast.template.freemarker.FreeMarkerTemplateEngine` |
+  | FreeMarker templates in the package of the engine (`spark/template/freemarker`) | in `templates`, like Thymeleaf |
+  | FreeMarker values not escaped | escaped for HTML; use `?no_esc` for HTML that is trusted |
+  | `FreeMarkerEngine.setConfiguration(...)` | the constructor |
+  | `ThymeleafTemplateEngine.render(modelAndView, locale)` | override `locale(modelAndView)` |
 * API that was deprecated in Spark was removed:
 
   | Removed | Use instead |
