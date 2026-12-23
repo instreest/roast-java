@@ -45,7 +45,8 @@ public class Response {
     private static final Logger LOG = LoggerFactory.getLogger(Response.class);
 
     private HttpServletResponse response;
-    private String body;
+    /** A String, or a TemplateOutput that is only turned into a String when somebody asks for it. */
+    private Object body;
 
     protected Response() {
         // Used by wrapper
@@ -107,7 +108,18 @@ public class Response {
      * @return the body
      */
     public String body() {
-        return this.body;
+        return body == null ? null : body.toString();
+    }
+
+    /**
+     * @return the body as it was set, without converting it
+     */
+    Object content() {
+        return body;
+    }
+
+    void content(TemplateOutput output) {
+        this.body = output;
     }
 
     /**
