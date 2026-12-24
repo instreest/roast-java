@@ -342,37 +342,47 @@ public class JsonAcceptTypeExample {
 
 Example showing how to render a view from a template. The route returns a `ModelAndView` with the model and the name of the template, and a template engine renders it.
 
-This example uses [FreeMarker](https://freemarker.apache.org/). Add the module to your dependencies (there are also modules for Thymeleaf and jte, see [Templates](./docs/templates.md)):
+This example uses [jte](https://jte.gg/). Add the module, and the compiler of jte for the templates, to your dependencies (there are also modules for Thymeleaf and FreeMarker, see [Templates](./docs/templates.md)):
 
 ```xml
 <dependency>
     <groupId>io.github.instreest</groupId>
-    <artifactId>roast-java-template-freemarker</artifactId>
+    <artifactId>roast-java-template-jte</artifactId>
     <version>3.0.0-SNAPSHOT</version>
+</dependency>
+<dependency>
+    <groupId>gg.jte</groupId>
+    <artifactId>jte</artifactId>
+    <version>3.2.5</version>
 </dependency>
 ```
 
-Put the template `hello.ftl` into `src/main/resources/templates`:
+Create the template `src/main/jte/hello.jte`:
 
 ```html
+@param String message
 <h1>${message}</h1>
 ```
 
 ```java
+import java.nio.file.Path;
 import java.util.Map;
 
-import io.github.instreest.roast.template.freemarker.FreeMarkerTemplateEngine;
+import io.github.instreest.roast.template.jte.JteTemplateEngine;
 
 import static io.github.instreest.roast.Roast.*;
 
-public class FreeMarkerExample {
+public class JteExample {
 
     public static void main(String[] args) {
         get("/hello", (request, response) ->
-            modelAndView(Map.of("message", "Hello FreeMarker World"), "hello.ftl"), new FreeMarkerTemplateEngine());
+            modelAndView(Map.of("message", "Hello jte World"), "hello.jte"),
+            JteTemplateEngine.fromDirectory(Path.of("src/main/jte")));
     }
 }
 ```
+
+Templates are compiled when they are used, and again when you change them. For production, let the build compile them, see [Templates](./docs/templates.md#jte).
 
 ---------------------------------
 
