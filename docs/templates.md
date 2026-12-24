@@ -24,8 +24,9 @@ Each engine is a module of its own. The framework itself does not depend on any 
         <version>3.0.0-SNAPSHOT</version>
     </dependency>
 
-By default the templates are in the directory `templates` of the class path (`src/main/resources/templates`), are UTF-8,
-and values are escaped for HTML. To change this, pass a configuration (FreeMarker), a template resolver or engine
+By default the templates of Thymeleaf and FreeMarker are in the directory `templates` of the class path
+(`src/main/resources/templates`). Those of jte are source code that is compiled, and by convention are in `src/main/jte`,
+the default of the Gradle plugin and the Spring Boot starters of jte. Templates are UTF-8, and values are escaped for HTML. To change this, pass a configuration (FreeMarker), a template resolver or engine
 (Thymeleaf), or an engine (jte) to the constructor.
 
 Do not take the name of the view from the request. It selects the file that is rendered.
