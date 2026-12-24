@@ -63,8 +63,10 @@ public abstract class TemplateViewRouteImpl extends RouteImpl {
 
         return new TemplateViewRouteImpl(path, acceptType, route) {
             @Override
-            public String render(ModelAndView modelAndView) {
-                return engine.render(modelAndView);
+            public Object render(ModelAndView modelAndView) {
+                return engine instanceof BufferedTemplateEngine buffered
+                    ? buffered.renderToOutput(modelAndView)
+                    : engine.render(modelAndView);
             }
 
             @Override

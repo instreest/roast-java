@@ -45,7 +45,10 @@ public final class SerializerChain {
         BytesSerializer bytesSerializer = new BytesSerializer();
         bytesSerializer.setNext(inputStreamSerializer);
 
-        this.root = bytesSerializer;
+        TemplateOutputSerializer templateOutputSerializer = new TemplateOutputSerializer();
+        templateOutputSerializer.setNext(bytesSerializer);
+
+        this.root = templateOutputSerializer;
     }
 
     /**

@@ -340,62 +340,49 @@ public class JsonAcceptTypeExample {
 ```
 ---------------------------------
 
-Example showing how to render a view from a template. Note that we are using `ModelAndView` class for setting the object and name/location of template. 
+Example showing how to render a view from a template. The route returns a `ModelAndView` with the model and the name of the template, and a template engine renders it.
 
-First of all we define a class which handles and renders output depending on template engine used. In this case [FreeMarker](http://freemarker.incubator.apache.org/).
+This example uses [jte](https://jte.gg/). Add the module, and the compiler of jte for the templates, to your dependencies (there are also modules for Thymeleaf and FreeMarker, see [Templates](./docs/templates.md)):
 
+```xml
+<dependency>
+    <groupId>io.github.instreest</groupId>
+    <artifactId>roast-java-template-jte</artifactId>
+    <version>3.0.0-SNAPSHOT</version>
+</dependency>
+<dependency>
+    <groupId>gg.jte</groupId>
+    <artifactId>jte</artifactId>
+    <version>3.2.5</version>
+</dependency>
+```
+
+Create the template `src/main/jte/hello.jte`:
+
+```html
+@param String message
+<h1>${message}</h1>
+```
 
 ```java
-public class FreeMarkerTemplateEngine extends TemplateEngine {
+import java.nio.file.Path;
+import java.util.Map;
 
-    private Configuration configuration;
+import io.github.instreest.roast.template.jte.JteTemplateEngine;
 
-    protected FreeMarkerTemplateEngine() {
-        this.configuration = createFreemarkerConfiguration();
-    }
+import static io.github.instreest.roast.Roast.*;
 
-    @Override
-    public String render(ModelAndView modelAndView) {
-        try {
-            StringWriter stringWriter = new StringWriter();
+public class JteExample {
 
-            Template template = configuration.getTemplate(modelAndView.getViewName());
-            template.process(modelAndView.getModel(), stringWriter);
-
-            return stringWriter.toString();
-        } catch (IOException e) {
-            throw new IllegalArgumentException(e);
-        } catch (TemplateException e) {
-            throw new IllegalArgumentException(e);
-        }
-    }
-
-    private Configuration createFreemarkerConfiguration() {
-        Configuration retVal = new Configuration();
-        retVal.setClassForTemplateLoading(FreeMarkerTemplateEngine.class, "freemarker");
-        return retVal;
+    public static void main(String[] args) {
+        get("/hello", (request, response) ->
+            modelAndView(Map.of("message", "Hello jte World"), "hello.jte"),
+            JteTemplateEngine.fromDirectory(Path.of("src/main/jte")));
     }
 }
 ```
 
-Then we can use it to generate our content. Note how we are setting model data and view name. Because we are using FreeMarker, in this case a `Map` and the name of the template is required:
-
-```java
-public class FreeMarkerExample {
-
-    public static void main(String args[]) {
-
-        get("/hello", (request, response) -> {
-            Map<String, Object> attributes = new HashMap<>();
-            attributes.put("message", "Hello FreeMarker World");
-
-            // The hello.ftl file is located in directory:
-            // roast-java/src/test/resources/io/github/instreest/roast/examples/templateview/freemarker
-            return modelAndView(attributes, "hello.ftl");
-        }, new FreeMarkerTemplateEngine());
-    }
-}
-```
+Templates are compiled when they are used, and again when you change them. For production, let the build compile them, see [Templates](./docs/templates.md#jte).
 
 ---------------------------------
 
@@ -436,6 +423,8 @@ Documents
 [Java 25 features](./docs/java-25.md)
 
 [The embedded server](./docs/embedded-server.md)
+
+[Templates](./docs/templates.md)
 
 [Debug screen](./docs/debugging.md)
 

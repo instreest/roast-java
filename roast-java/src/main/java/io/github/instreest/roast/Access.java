@@ -37,4 +37,12 @@ public final class Access {
         request.changeMatch(match);
     }
 
+    public static Object content(Response response) {
+        return response.content();
+    }
+
+    public static void content(Response response, TemplateOutput output) {
+        response.content(output);
+    }
+
 }

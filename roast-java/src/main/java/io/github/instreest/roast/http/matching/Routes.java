@@ -22,9 +22,11 @@
  */
 package io.github.instreest.roast.http.matching;
 
+import io.github.instreest.roast.Access;
 import io.github.instreest.roast.Request;
 import io.github.instreest.roast.RequestResponseFactory;
 import io.github.instreest.roast.RouteImpl;
+import io.github.instreest.roast.TemplateOutput;
 import io.github.instreest.roast.route.HttpMethod;
 import io.github.instreest.roast.routematch.RouteMatch;
 
@@ -79,6 +81,9 @@ final class Routes {
                     if (!contentStr.equals("")) {
                         context.responseWrapper().body(contentStr);
                     }
+                } else if (content instanceof TemplateOutput output && !output.isEmpty()) {
+                    // Filters can read and replace it, as if it were a String
+                    Access.content(context.response(), output);
                 }
             }
         }

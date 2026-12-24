@@ -24,6 +24,7 @@ package io.github.instreest.roast.http.matching;
 
 import java.util.List;
 
+import io.github.instreest.roast.Access;
 import io.github.instreest.roast.FilterImpl;
 import io.github.instreest.roast.Request;
 import io.github.instreest.roast.RequestResponseFactory;
@@ -60,7 +61,7 @@ final class AfterAfterFilters {
                 FilterImpl filter = (FilterImpl) filterTarget;
                 filter.handle(context.requestWrapper(), context.responseWrapper());
 
-                String bodyAfterFilter = context.response().body();
+                Object bodyAfterFilter = Access.content(context.response());
 
                 if (bodyAfterFilter != null) {
                     content = bodyAfterFilter;

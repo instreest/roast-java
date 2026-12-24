@@ -50,6 +50,10 @@
         <module>roast-java</module>
         <!-- debug screen for development -->
         <module>roast-java-debug</module>
+        <!-- template engines -->
+        <module>roast-java-template-freemarker</module>
+        <module>roast-java-template-jte</module>
+        <module>roast-java-template-thymeleaf</module>
     </modules>
 
     <properties>
@@ -64,6 +68,9 @@
         <maven.version>3.9.0</maven.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <freemarker.version>2.3.35</freemarker.version>
+        <jte.version>3.2.5</jte.version>
+        <thymeleaf.version>3.1.8.RELEASE</thymeleaf.version>
         <mockito.version>5.25.0</mockito.version>
     </properties>
 

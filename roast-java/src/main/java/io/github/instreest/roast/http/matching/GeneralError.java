@@ -26,6 +26,7 @@ package io.github.instreest.roast.http.matching;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import io.github.instreest.roast.Access;
 import io.github.instreest.roast.CustomErrorPages;
 import io.github.instreest.roast.ExceptionHandlerImpl;
 import io.github.instreest.roast.ExceptionMapper;
@@ -55,7 +56,7 @@ final class GeneralError {
 
         if (handler != null) {
             handler.handle(e, requestWrapper, responseWrapper);
-            String bodyAfterFilter = responseWrapper.getDelegate().body();
+            Object bodyAfterFilter = Access.content(responseWrapper.getDelegate());
 
             if (bodyAfterFilter != null) {
                 body.set(bodyAfterFilter);
